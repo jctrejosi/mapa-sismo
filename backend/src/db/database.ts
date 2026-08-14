@@ -9,8 +9,16 @@ export type Db = NodePgDatabase<typeof schema>;
 export function dbUrl(): string {
   return (
     process.env.DATABASE_URL ??
-    'postgres://mapa_user:mapa_pass_local@localhost:55432/mapa_necesidades'
+    'postgresql://postgres.idiypzqlbjeqgphjlabz:***REMOVED***@aws-0-us-west-2.pooler.supabase.com:6543/redsolidaria_db?pgbouncer=true'
   );
+}
+
+/** Opciones de conexión: SSL cuando se apunta a Supabase (DB_SSL=true). */
+export function poolOptions(): { family?: number; ssl?: { rejectUnauthorized: boolean } } {
+  return {
+    family: 4,
+    ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
+  };
 }
 
 @Global()
@@ -18,7 +26,8 @@ export function dbUrl(): string {
   providers: [
     {
       provide: DB,
-      useFactory: (): Db => drizzle(new Pool({ connectionString: dbUrl() }), { schema }),
+      useFactory: (): Db =>
+        drizzle(new Pool({ connectionString: dbUrl(), ...poolOptions() }), { schema }),
     },
   ],
   exports: [DB],
