@@ -48,5 +48,5 @@ docker run --env-file bot/.env -p 8000:8000 redsolidaria-ai
 # IA:   http://localhost:8000/ia/clasificar
 ```
 
-> En local con `node setup.js --dev` el bot (8000) y el ia-service (8100) se
+> En local con `node dev.js` el bot (8000) y el ia-service (8100) se
 > levantan por separado; este contenedor combinado es solo para Render.

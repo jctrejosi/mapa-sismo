@@ -1,2 +1,5 @@
-# Logs generados por node setup.js (se regeneran en cada ejecución)
+# Logs generados por node dev.js (se regeneran en cada ejecución)
 logs/
+
+# Respaldos generados por node dev.js --backup-db
+backups/*.dump

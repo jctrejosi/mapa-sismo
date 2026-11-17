@@ -2,6 +2,9 @@
   "name": "redsolidaria-backend",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "description": "API SolidaridadCO — NestJS + Drizzle + PostgreSQL",
   "scripts": {
     "build": "nest build",

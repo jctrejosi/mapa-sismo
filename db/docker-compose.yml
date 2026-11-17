@@ -1,8 +1,8 @@
 # SolidaridadCO — despliegue local de la aplicación.
 # En local se usa un PostgreSQL propio (servicio `db`); producción usa Supabase.
 #
-#   node setup.js            -> producción local (imágenes construidas: NestJS + nginx)
-#   node setup.js --dev      -> desarrollo (hot reload: nest start --watch + Vite HMR)
+#   node dev.js               -> desarrollo: BD en Docker + servicios en el host (hot reload)
+#   docker compose --profile prod up -d --build  -> producción local (NestJS + nginx)
 #
 # Perfiles:
 #   - "prod": servicios de producción local (servidos por nginx)
