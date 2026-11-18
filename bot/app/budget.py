@@ -202,6 +202,5 @@ def check() -> None:
             current["token_limit"],
         )
         raise BudgetExceeded(
-            "El asistente alcanzó su límite diario de uso. "
-            "Vuelve mañana para seguir recibiendo ayuda."
+            "límite diario de uso alcanzado; vuelve mañana para seguir recibiendo ayuda"
         )
