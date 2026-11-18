@@ -8,7 +8,7 @@
 set -Eeuo pipefail
 
 CONTAINER="${DB_CONTAINER:-monitor_db}"
-DB="${DB_NAME:-redsolidaria}"
+DB="${DB_NAME:-monitor_sismico}"
 OUT_DIR="${BACKUP_DIR:-/home/deploy/backups}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="$OUT_DIR/monitor-sismico_${STAMP}.dump"

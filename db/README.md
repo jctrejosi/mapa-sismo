@@ -31,7 +31,7 @@ docker compose -f db/docker-compose.yml up -d db   # PostgreSQL local en :5435
 db/scripts/backup.sh
 ```
 
-Genera `db/backups/redsolidaria_<fecha>.sql.gz` (volcado comprimido con fecha/hora).
+Genera `db/backups/monitor-sismico_<fecha>.sql.gz` (volcado comprimido con fecha/hora).
 Requiere la BD local arriba. Los backups no se suben a git (ver `db/.gitignore`).
 
 ## Traer datos de producción a local
@@ -54,7 +54,7 @@ node dev.js --init     # primer arranque: .env + dependencias + build + migracio
 node dev.js --stop     # detiene los servicios (la BD sigue corriendo)
 node dev.js --db-stop  # detiene PostgreSQL local (conserva los datos)
 node dev.js --migrate  # aplica migraciones y siembra backups/bk.sql si la BD está vacía
-node dev.js --backup-db            # respaldo en backups/redsolidaria_<fecha>.dump
+node dev.js --backup-db            # respaldo en backups/monitor-sismico_<fecha>.dump
 node dev.js --restore-db[=<ruta>]  # restaura un .dump (drop + create)
 ```
 

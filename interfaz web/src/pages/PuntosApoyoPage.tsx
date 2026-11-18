@@ -258,7 +258,7 @@ export default function PuntosApoyoPage({ store }: Props) {
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>🏪 Puntos de apoyo</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>
-              Lugares de la red solidaria donde puedes recibir o entregar ayuda en {ciudad}
+              Lugares de la red de Monitor sísmico donde puedes recibir o entregar ayuda en {ciudad}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

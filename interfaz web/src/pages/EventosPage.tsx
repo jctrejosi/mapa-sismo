@@ -439,7 +439,7 @@ export default function EventosPage({ store }: Props) {
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>📅 Eventos</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>
-              Actividades temporales de la red solidaria en {ciudad}. Para crearlos necesitas el PIN del punto de apoyo que los organiza.
+              Actividades temporales de la red de Monitor sísmico en {ciudad}. Para crearlos necesitas el PIN del punto de apoyo que los organiza.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

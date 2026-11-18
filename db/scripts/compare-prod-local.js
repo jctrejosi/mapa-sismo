@@ -11,7 +11,7 @@ if (fs.existsSync(envPath)) {
 }
 const { Pool } = require('pg');
 const PROD_URL = env.PROD_DATABASE_URL;
-const LOCAL_URL = env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5435/redsolidaria';
+const LOCAL_URL = env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5435/monitor_sismico';
 
 const TABLES = ['sectores', 'contactos', 'necesidades', 'ofrecimientos', 'mascotas_perdidas', 'centros_acopio', 'noticias', 'viviendas', 'reportes_danos', 'puntos_apoyo', 'eventos', 'voluntarios', 'visitas', 'auditoria'];
 

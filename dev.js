@@ -16,7 +16,7 @@
  *                          #   (la BD sigue corriendo; ver --db-stop).
  *   node dev.js --migrate  # Aplica migraciones y siembra bk.sql SOLO si la BD
  *                          #   está vacía (usa --force para re-sembrar) y sale.
- *   node dev.js --backup-db          # Vuelca la BD a backups/redsolidaria_<fecha>.dump
+ *   node dev.js --backup-db          # Vuelca la BD a backups/monitor-sismico_<fecha>.dump
  *   node dev.js --restore-db         # Deja la BD como el último .dump (drop + create)
  *   node dev.js --restore-db=<ruta>  # Ídem, con un respaldo concreto.
  *   node dev.js --db-stop            # Detiene PostgreSQL local (conserva los datos).
@@ -59,14 +59,14 @@ const PIDS_FILE = path.join(LOGS_DIR, '.pids.json');
 const BACKUPS_DIR = path.join(ROOT, 'backups');
 const BK_SQL = path.join(BACKUPS_DIR, 'bk.sql');
 const COMPOSE_FILE = path.join(ROOT, 'db', 'docker-compose.yml');
-// -p redsolidaria: nombre de proyecto fijo y único (evita chocar con otros
+// -p monitor_sismico: nombre de proyecto fijo y único (evita chocar con otros
 // compose que también viven en carpetas "db/", p. ej. mercaldas-ecommerce).
 // Los perfiles prod/dev se habilitan siempre para que compose valide las
 // dependencias entre servicios (bot → backend), aunque solo se levante `db`.
 const COMPOSE = [
   'compose',
   '-p',
-  'redsolidaria',
+  'monitor_sismico',
   '-f',
   COMPOSE_FILE,
   '--profile',
@@ -74,8 +74,8 @@ const COMPOSE = [
   '--profile',
   'dev',
 ];
-const DB_CONTAINER = 'redsolidaria-db';
-const DB_NAME = 'redsolidaria';
+const DB_CONTAINER = 'monitor-db';
+const DB_NAME = 'monitor_sismico';
 const DB_USER = 'postgres';
 const DB_PASS = 'postgres';
 const DB_PORT = 5435;
@@ -1082,7 +1082,7 @@ function printHelp() {
   out.push('  node dev.js --db-stop           → detiene PostgreSQL local (conserva los datos)');
   out.push('  node dev.js --migrate           → aplica migraciones y siembra bk.sql solo si la BD está vacía');
   out.push('  node dev.js --migrate --force   → re-siembra bk.sql (merge idempotente; no borra nada)');
-  out.push('  node dev.js --backup-db         → vuelca la BD a backups/redsolidaria_<fecha>.dump');
+  out.push('  node dev.js --backup-db         → vuelca la BD a backups/monitor-sismico_<fecha>.dump');
   out.push('  node dev.js --restore-db        → restaura el último .dump (drop + create) y sale');
   out.push('  node dev.js --restore-db=<ruta> → ídem, con un respaldo concreto');
   out.push('  node dev.js --help              → esta ayuda');

@@ -50,7 +50,7 @@ class UploadsService {
 
     if (cloudinaryConfigured) {
       try {
-        const result = await cloudinary.uploader.upload(s, { folder: 'redsolidaria' });
+        const result = await cloudinary.uploader.upload(s, { folder: 'monitor_sismico' });
         return { path: result.secure_url };
       } catch {
         throw new BadRequestException({ error: 'No se pudo subir la imagen a Cloudinary' });

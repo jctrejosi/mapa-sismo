@@ -28,7 +28,7 @@ if (typeof net.setDefaultAutoSelectFamily === 'function') {
 /** Pooler IPv4 del proyecto (región us-west-2). */
 const POOLER_HOST = 'aws-0-us-west-2.pooler.supabase.com';
 const POOLER_PORT = 6543;
-const TARGET_DB = 'redsolidaria_db';
+const TARGET_DB = 'monitor_sismico_db';
 
 /** ¿Es el host directo de Supabase (db.<ref>.supabase.co)? */
 function isDirectSupabaseHost(host: string): boolean {
@@ -50,7 +50,7 @@ export function resolveDbUrl(): string {
   if (!provided) {
     throw new Error(
       'Falta DATABASE_URL. Copia backend/.env.example a backend/.env y apunta a tu PostgreSQL ' +
-        'local (postgresql://postgres:postgres@localhost:5435/redsolidaria) o al de producción.',
+        'local (postgresql://postgres:postgres@localhost:5435/monitor_sismico) o al de producción.',
     );
   }
   try {

@@ -2,5 +2,5 @@ fastapi==0.141.1
 uvicorn[standard]==0.52.1
 python-dotenv==1.2.2
 
-# HTTP client (DeepSeek API + backend de redsolidaria)
+# HTTP client (DeepSeek API + backend de monitor_sismico)
 httpx==0.28.1

@@ -24,7 +24,7 @@ services:
     container_name: monitor_db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: redsolidaria
+      POSTGRES_DB: monitor_sismico
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
     volumes:
@@ -32,7 +32,7 @@ services:
     networks:
       - internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d redsolidaria"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d monitor_sismico"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -46,7 +46,7 @@ services:
     container_name: monitor_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@db:5432/redsolidaria
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@db:5432/monitor_sismico
       DB_SSL: "false"
       PORT: "3000"
       UPLOAD_DIR: /app/uploads

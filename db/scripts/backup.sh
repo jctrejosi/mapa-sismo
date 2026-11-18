@@ -4,7 +4,7 @@
 #   db/scripts/backup.sh
 #
 # Genera un volcado comprimido con fecha/hora en db/backups/:
-#   db/backups/redsolidaria_YYYYMMDD_HHMMSS.sql.gz
+#   db/backups/monitor-sismico_YYYYMMDD_HHMMSS.sql.gz
 #
 # Requiere el contenedor de PostgreSQL local arriba (node dev.js o
 # docker compose -f db/docker-compose.yml up -d db).
@@ -12,10 +12,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKUPS_DIR="$ROOT/db/backups"
-CONTAINER="${1:-redsolidaria-db}"
-DB="${2:-redsolidaria}"
+CONTAINER="${1:-monitor-db}"
+DB="${2:-monitor_sismico}"
 STAMP="$(date +%Y%m%d_%H%M%S)"
-OUT="$BACKUPS_DIR/redsolidaria_${STAMP}.sql.gz"
+OUT="$BACKUPS_DIR/monitor-sismico_${STAMP}.sql.gz"
 
 mkdir -p "$BACKUPS_DIR"
 

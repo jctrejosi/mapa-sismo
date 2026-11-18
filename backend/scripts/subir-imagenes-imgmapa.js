@@ -31,7 +31,7 @@ function loadEnv(file) {
 }
 
 const env = loadEnv(path.join(__dirname, '..', '.env'));
-const LOCAL = env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5435/redsolidaria';
+const LOCAL = env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5435/monitor_sismico';
 const PROD = env.PROD_DATABASE_URL || '';
 const LOCAL_ONLY = process.argv.includes('--local-only');
 
@@ -99,7 +99,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     try {
       const publicId = archivo.replace(/\.jpg$/i, '');
       const res = await cloudinary.uploader.upload(filePath, {
-        folder: 'redsolidaria',
+        folder: 'monitor_sismico',
         public_id: publicId,
         overwrite: true,
       });
