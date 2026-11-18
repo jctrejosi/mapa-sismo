@@ -40,7 +40,6 @@ Ningún puerto de la aplicación se publica al host: todo entra por el edge.
 | `deploy/backup-db.sh` | Respaldo `pg_dump` con retención de 30 días |
 | `deploy/seed-from-backup.sh` | Siembra inicial desde `backups/bk.sql` (idempotente) |
 | `deploy/docker-compose.yml` | Prueba local del contenedor único (desarrollo) |
-| `.github/workflows/ci-cd.yml` | CI en pushes a `dev`/`master` |
 
 ## Primer despliegue
 
@@ -144,18 +143,17 @@ Programar el respaldo diario (usuario `deploy`):
 15 3 * * * cd /home/deploy/monitor-sismico && bash deploy/backup-db.sh >> /home/deploy/backups/monitor-sismico.log 2>&1
 ```
 
-## CI
+## Despliegue continuo (CI/CD)
 
-`.github/workflows/ci-cd.yml` valida en cada push a `dev`/`master`:
+No hay workflows de GitHub: el despliegue lo hace el propio VPS.
+`jcti-autodeploy.timer` corre cada 2 minutos, compara `origin/dev` con
+`/home/deploy/.autodeploy/monitor-sismico.ok` y, si cambió, ejecuta
+`deploy/deploy.sh`. No necesita runners, tokens ni abrir puertos.
 
-- build + typecheck del backend;
-- build + typecheck de la web y del admin;
-- sintaxis del bot/IA;
-- construcción de las tres imágenes de producción.
-
-El **despliegue** no lo hace GitHub: lo dispara el timer del VPS. El job
-`deploy` del workflow queda deshabilitado salvo que se active un runner
-self-hosted (`SELF_HOSTED_DEPLOY=true`).
+- Un fallo queda en `.failed` y no se reintenta en bucle; se espera a un push
+  nuevo o a un despliegue manual.
+- Si más adelante quieres CI en GitHub (compilar en cada push), basta añadir un
+  workflow que ejecute builds; no es necesario para desplegar.
 
 ## Troubleshooting
 
