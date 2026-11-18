@@ -6,3 +6,10 @@ backups/*.dump
 
 # Secretos de despliegue (solo en el servidor)
 .env
+
+# Estado local del presupuesto por API key
+.llm-usage.json
+
+# Python
+__pycache__/
+*.pyc

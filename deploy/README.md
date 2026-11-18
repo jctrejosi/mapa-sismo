@@ -118,31 +118,36 @@ El sondeo compara `origin/dev` con `/home/deploy/.autodeploy/monitor-sismico.ok`
 y ejecuta `deploy/deploy.sh` solo si cambió. Un fallo queda en `.failed` y no se
 reintenta en bucle.
 
-## Límite de gasto del bot (DeepSeek)
+## Límite de gasto por API key (DeepSeek)
 
-El bot Anay acumula en `monitor_bot_state` (JSON persistente) los tokens
-reportados por DeepSeek y calcula el costo real con las tarifas de
-`deepseek-flash`. El presupuesto diario se controla en UTC y por defecto es
-de **$0.20 USD**: al agotarlo, `POST /api/bot/chat` responde **429** con un
-mensaje claro y el widget lo muestra tal cual.
+El presupuesto está atado a la **API key**, no a un servicio: cualquier
+proceso que use la misma clave suma al mismo contador. Así el bot Anay y la
+clasificación de reportes del ia-service comparten el límite y un externo no
+puede seguir gastando la clave entrando por otra vía.
+
+El estado se guarda en un JSON persistente indexado por la huella SHA-256 de
+la clave (nunca se guarda la clave en claro), con lock de archivo para que
+varios procesos lo compartan. El día se reinicia a medianoche UTC.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `BOT_DAILY_BUDGET_USD` | `0.20` | Gasto máximo por día |
-| `BOT_DAILY_TOKEN_LIMIT` | `0` | Tope duro de tokens; `0` lo deriva del presupuesto ($0.20 / $1.20 × 1M ≈ 166.667) |
-| `BOT_USAGE_FILE` | `/app/state/bot-usage.json` | Estado persistente del consumo |
-| `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo (modo thinking desactivado por costo) |
+| `LLM_DAILY_BUDGET_USD` | `0.20` | Gasto máximo por API key y día |
+| `LLM_DAILY_TOKEN_LIMIT` | `0` | Tope duro de tokens; `0` lo deriva del presupuesto ($0.20 / $1.20 × 1M ≈ 166.667) |
+| `LLM_USAGE_FILE` | `/app/state/llm-usage.json` | Estado persistente (volumen `monitor_bot_state`) |
+| `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo (thinking desactivado por costo) |
 
-El gasto y los tokens restantes se ven en `GET /health` del bot. Para cambiarlo:
+Al agotarse el presupuesto, `POST /api/bot/chat` y `POST /ia/clasificar`
+responden **429**. El backend ignora el 429 de la clasificación y deja el
+reporte con el tipo original, así que el registro no se rompe. El consumo y el
+saldo restante se ven en el `/health` del bot y del ia-service.
+
+Para cambiarlo:
 
 ```bash
 # en el servidor
-nano .env      # BOT_DAILY_BUDGET_USD=0.20
+nano .env      # LLM_DAILY_BUDGET_USD=0.20
 docker compose up -d backend
 ```
-
-La clasificación del ia-service usa la misma clave de DeepSeek, pero son
-llamadas cortas y no están incluidas en este contador.
 
 ## Operación
 
@@ -189,6 +194,6 @@ No hay workflows de GitHub: el despliegue lo hace el propio VPS.
 | 502 en el dominio | Contenedor caído o nombre de host no coincide: `docker ps`, `docker logs monitor_web`. |
 | La API reinicia en bucle | DB no lista o migraciones fallan: `docker logs monitor_api`; revisa `.env`. |
 | 503 en el chat | Falta `DEEPSEEK_API_KEY_BOT` en `.env`; tras añadirla, `docker compose up -d backend`. |
-| 429 en el chat | Se agotó `BOT_DAILY_BUDGET_USD` del día (UTC). Se reinicia solo a medianoche UTC o se ajusta en `.env`. |
+| 429 en el chat o la clasificación | Se agotó `LLM_DAILY_BUDGET_USD` para esa API key (UTC). Se reinicia solo a medianoche UTC o se ajusta en `.env`. |
 | El deploy no actualiza | Revisa `systemctl list-timers jcti-autodeploy.timer` y `journalctl -u jcti-autodeploy.service`. |
 | `dubious ownership` en git | Ejecuta como `deploy` (el script ya usa `safe.directory`). |

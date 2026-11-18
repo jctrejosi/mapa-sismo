@@ -1,6 +1,5 @@
 """Configuración del bot desde variables de entorno."""
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -28,22 +27,3 @@ CORS_ORIGINS = [
 MAX_HISTORY = int(os.getenv("BOT_MAX_HISTORY", "12"))
 MAX_TOKENS = int(os.getenv("BOT_MAX_TOKENS", "2000"))
 MAX_TOOL_ROUNDS = int(os.getenv("BOT_MAX_TOOL_ROUNDS", "6"))
-
-# ── Control de gasto diario ──────────────────────────────────────────────
-# Presupuesto en USD por día (UTC). Al alcanzarlo, /chat responde 429.
-BOT_DAILY_BUDGET_USD = float(os.getenv("BOT_DAILY_BUDGET_USD", "0.20"))
-# Tope duro de tokens por día. Si es 0 se deriva del presupuesto usando el
-# precio de salida en hora pico (el caso más caro): $0.20 / $1.20 por 1M.
-BOT_DAILY_TOKEN_LIMIT = int(os.getenv("BOT_DAILY_TOKEN_LIMIT", "0"))
-# Archivo JSON donde se persiste el consumo del día (sobrevive reinicios).
-BOT_USAGE_FILE = os.getenv(
-    "BOT_USAGE_FILE", str(Path(__file__).resolve().parent.parent / ".usage.json")
-)
-# Tarifas oficiales deepseek-flash por 1M de tokens (USD).
-# Fuente: https://api-docs.deepseek.com/quick_start/pricing
-BOT_PRICE_HIT_OFFPEAK = float(os.getenv("BOT_PRICE_HIT_OFFPEAK", "0.003"))
-BOT_PRICE_HIT_PEAK = float(os.getenv("BOT_PRICE_HIT_PEAK", "0.006"))
-BOT_PRICE_MISS_OFFPEAK = float(os.getenv("BOT_PRICE_MISS_OFFPEAK", "0.15"))
-BOT_PRICE_MISS_PEAK = float(os.getenv("BOT_PRICE_MISS_PEAK", "0.30"))
-BOT_PRICE_OUTPUT_OFFPEAK = float(os.getenv("BOT_PRICE_OUTPUT_OFFPEAK", "0.60"))
-BOT_PRICE_OUTPUT_PEAK = float(os.getenv("BOT_PRICE_OUTPUT_PEAK", "1.20"))
