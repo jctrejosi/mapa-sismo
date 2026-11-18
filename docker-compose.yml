@@ -57,6 +57,11 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-https://monitor-sismico.jcti.xyz}
       DEEPSEEK_API_KEY_BOT: ${DEEPSEEK_API_KEY_BOT:-}
       DEEPSEEK_API_KEY_IA_SERVICE: ${DEEPSEEK_API_KEY_IA_SERVICE:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      # Gasto máximo del bot por día (UTC). El bot responde 429 al agotarlo.
+      BOT_DAILY_BUDGET_USD: ${BOT_DAILY_BUDGET_USD:-0.20}
+      BOT_DAILY_TOKEN_LIMIT: ${BOT_DAILY_TOKEN_LIMIT:-0}
+      BOT_USAGE_FILE: ${BOT_USAGE_FILE:-/app/state/bot-usage.json}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
@@ -64,6 +69,8 @@ services:
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
     volumes:
       - monitor_uploads:/app/uploads
+      # Estado del bot (consumo diario de DeepSeek); persiste entre despliegues.
+      - monitor_bot_state:/app/state
       # Dump legado para la siembra inicial (ver deploy/seed-from-backup.sh).
       - ./backups:/app/legacy-backups:ro
     depends_on:
@@ -130,6 +137,8 @@ volumes:
     name: monitor_db_data
   monitor_uploads:
     name: monitor_uploads
+  monitor_bot_state:
+    name: monitor_bot_state
 
 networks:
   internal:

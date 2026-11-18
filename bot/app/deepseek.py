@@ -4,7 +4,7 @@ import logging
 
 import httpx
 
-from . import config, tools
+from . import budget, config, tools
 
 log = logging.getLogger("bot.deepseek")
 
@@ -36,11 +36,15 @@ async def _call_chat(messages: list[dict]) -> dict:
     if not config.DEEPSEEK_API_KEY:
         raise RuntimeError("DEEPSEEK_API_KEY_BOT no está configurada")
 
+    # Se corta ANTES de la llamada si el presupuesto del día ya se agotó.
+    budget.check()
+
     body: dict = {
         "model": config.DEEPSEEK_MODEL,
         "messages": messages,
         "temperature": 0.7,
         "max_tokens": config.MAX_TOKENS,
+        "thinking": {"type": "enabled" if config.DEEPSEEK_THINKING else "disabled"},
         "tools": tools.TOOLS,
     }
     async with httpx.AsyncClient(
@@ -52,7 +56,11 @@ async def _call_chat(messages: list[dict]) -> dict:
     ) as client:
         resp = await client.post(f"{config.DEEPSEEK_API_URL}/chat/completions", json=body)
         resp.raise_for_status()
-        return resp.json()
+        data = resp.json()
+
+    # Contabiliza tokens reales del día (input/output/caché) para el límite.
+    budget.record(data.get("usage"))
+    return data
 
 
 async def chat_with_tools(
@@ -96,6 +104,13 @@ async def chat_with_tools(
             {
                 "role": "assistant",
                 "content": msg.get("content") or "",
+                # En modo thinking hay que devolver el razonamiento cuando se
+                # usan herramientas; si está desactivado viene ausente.
+                **(
+                    {"reasoning_content": msg["reasoning_content"]}
+                    if msg.get("reasoning_content")
+                    else {}
+                ),
                 "tool_calls": tool_calls,
             }
         )

@@ -118,6 +118,32 @@ El sondeo compara `origin/dev` con `/home/deploy/.autodeploy/monitor-sismico.ok`
 y ejecuta `deploy/deploy.sh` solo si cambió. Un fallo queda en `.failed` y no se
 reintenta en bucle.
 
+## Límite de gasto del bot (DeepSeek)
+
+El bot Anay acumula en `monitor_bot_state` (JSON persistente) los tokens
+reportados por DeepSeek y calcula el costo real con las tarifas de
+`deepseek-flash`. El presupuesto diario se controla en UTC y por defecto es
+de **$0.20 USD**: al agotarlo, `POST /api/bot/chat` responde **429** con un
+mensaje claro y el widget lo muestra tal cual.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `BOT_DAILY_BUDGET_USD` | `0.20` | Gasto máximo por día |
+| `BOT_DAILY_TOKEN_LIMIT` | `0` | Tope duro de tokens; `0` lo deriva del presupuesto ($0.20 / $1.20 × 1M ≈ 166.667) |
+| `BOT_USAGE_FILE` | `/app/state/bot-usage.json` | Estado persistente del consumo |
+| `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo (modo thinking desactivado por costo) |
+
+El gasto y los tokens restantes se ven en `GET /health` del bot. Para cambiarlo:
+
+```bash
+# en el servidor
+nano .env      # BOT_DAILY_BUDGET_USD=0.20
+docker compose up -d backend
+```
+
+La clasificación del ia-service usa la misma clave de DeepSeek, pero son
+llamadas cortas y no están incluidas en este contador.
+
 ## Operación
 
 ```bash
@@ -163,5 +189,6 @@ No hay workflows de GitHub: el despliegue lo hace el propio VPS.
 | 502 en el dominio | Contenedor caído o nombre de host no coincide: `docker ps`, `docker logs monitor_web`. |
 | La API reinicia en bucle | DB no lista o migraciones fallan: `docker logs monitor_api`; revisa `.env`. |
 | 503 en el chat | Falta `DEEPSEEK_API_KEY_BOT` en `.env`; tras añadirla, `docker compose up -d backend`. |
+| 429 en el chat | Se agotó `BOT_DAILY_BUDGET_USD` del día (UTC). Se reinicia solo a medianoche UTC o se ajusta en `.env`. |
 | El deploy no actualiza | Revisa `systemctl list-timers jcti-autodeploy.timer` y `journalctl -u jcti-autodeploy.service`. |
 | `dubious ownership` en git | Ejecuta como `deploy` (el script ya usa `safe.directory`). |

@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import config, deepseek
+from . import budget, config, deepseek
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("bot.main")
@@ -57,7 +57,11 @@ class ChatResponse(BaseModel):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "model": config.DEEPSEEK_MODEL}
+    return {
+        "status": "ok",
+        "model": config.DEEPSEEK_MODEL,
+        "budget": budget.status(),
+    }
 
 
 @app.post("/chat", response_model=ChatResponse)
@@ -76,6 +80,9 @@ async def chat(req: ChatRequest):
             history=history,
             contexto=contexto,
         )
+    except budget.BudgetExceeded as exc:
+        # 429: el widget muestra este mensaje tal cual.
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         log.exception("Error procesando chat")
         raise HTTPException(status_code=502, detail=f"Error del proveedor de IA: {exc}") from exc
