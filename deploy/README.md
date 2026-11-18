@@ -1,66 +1,169 @@
-# deploy — Backend + Bot + IA en un solo servicio de Render (Docker)
+# deploy — Monitor sísmico en el VPS (Debian 12 + Docker)
 
-Un **único contenedor** corre los tres servicios del backend de Monitor sísmico:
+Despliegue de producción en `srv-prod` (169.58.255.64), detrás del **edge
+compartido** de Caddy y Cloudflare.
 
-| Componente | Cómo corre | Puerto |
-|---|---|---|
-| Backend NestJS (`/api`, `/uploads`, `/bot/chat`) | `node dist/src/main.js` | `$PORT` de Render (público) |
-| Bot Anay + ia-service (app combinada de `deploy-ai`) | `uvicorn app:app` | `8000` (interno) |
+```
+Internet ── :80/:443 ──> edge_caddy (shared_edge) ──> monitor_web:80    (sitio público)
+                                                  └─> monitor_admin:80  (panel admin)
+                                                          │
+                                                          │ /api → backend:3000
+                                                          ▼
+                                                     monitor_api  (NestJS + bot + IA)
+                                                          │
+                                                          ▼
+                                                     monitor_db   (PostgreSQL 16)
+```
 
-El frontend habla con este servicio por el **mismo origen** (el chat del bot ya
-va por `POST /bot/chat` → el backend lo proxya al bot interno). La clasificación
-del tipo de reporte (`/ia/clasificar`) también la hace el backend contra la app
-combinada por `localhost` — nada más se expone hacia afuera.
+## Servicios
 
-## Rutas públicas
+| Contenedor | Qué corre | Red | Puerto |
+|---|---|---|---|
+| `monitor_db` | PostgreSQL 16 (volumen `monitor_db_data`) | interna | — |
+| `monitor_api` | Backend NestJS + bot Anay + ia-service (`deploy/Dockerfile`) | interna | — |
+| `monitor_web` | SPA pública servida por nginx | interna + `shared_edge` | — |
+| `monitor_admin` | SPA de administración (nginx) | interna + `shared_edge` | — |
+| `edge_caddy` | TLS y 80/443 de todos los proyectos | `shared_edge` | 80/443 |
 
-| Ruta | Qué sirve |
+Ningún puerto de la aplicación se publica al host: todo entra por el edge.
+`monitor_web` y `monitor_admin` proxyean `/api` y `/uploads` a `backend:3000`
+(nginx.conf de cada SPA).
+
+## Archivos
+
+| Ruta | Para qué |
 |---|---|
-| `/api/*` | API NestJS (incluye el proxy `POST /bot/chat` → bot) |
-| `/uploads/*` | Imágenes subidas |
-| `/api/public/reportes` | **Datos abiertos**: JSON con todos los reportes (sin auth) |
-| `/api/stats?ciudad=manizales` | Health check recomendado (verifica DB) |
+| `docker-compose.yml` (raíz) | Stack de producción |
+| `.env.example` | Plantilla de `.env` (los secretos viven solo en el servidor) |
+| `deploy/deploy.sh` | Fetch + checkout de `origin/dev` + build + recreate + healthchecks |
+| `deploy/sites/monitor-sismico.caddy` | Bloque del edge para los dos dominios |
+| `deploy/backup-db.sh` | Respaldo `pg_dump` con retención de 30 días |
+| `deploy/seed-from-backup.sh` | Siembra inicial desde `backups/bk.sql` (idempotente) |
+| `deploy/docker-compose.yml` | Prueba local del contenedor único (desarrollo) |
+| `.github/workflows/ci-cd.yml` | CI en pushes a `dev`/`master` |
 
-## Crear el servicio en Render
+## Primer despliegue
 
-1. **New Web Service** → conectar el repo → Runtime **Docker**.
-2. **Root Directory**: dejar vacío (raíz del repo). **Dockerfile Path**: `deploy/Dockerfile`.
-3. **Health Check Path**: `/api/stats?ciudad=manizales` (y “Fail if health check returns non-2xx”).
-4. Variables de entorno (dashboard de Render):
-
-   | Variable | Obligatoria | Descripción |
-   |---|---|---|
-   | `DATABASE_URL` | ✅ | Supabase (pooler, con IPv4) |
-   | `DB_SSL` | ✅ | `true` |
-   | `ADMIN_PASSWORD` | ✅ | Contraseña del panel admin |
-   | `ADMIN_EDIT` | | Llave de edición universal (si no, cae a ADMIN_PASSWORD) |
-   | `OWNER_PASSWORD` | | Contraseña del rol **owner** (ve visitas y auditoría). Si no se define, **nadie** es owner y esas secciones quedan ocultas |
-   | `FRONTEND_ORIGIN` | ✅ | Orígenes de los frontends (CORS), separados por coma |
-   | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | | Subida de imágenes |
-   | `DEEPSEEK_API_KEY_BOT` | ✅ | API key de DeepSeek del bot Anay |
-   | `DEEPSEEK_API_KEY_IA_SERVICE` | ✅ | API key de DeepSeek del clasificador de reportes |
-   | `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` / `FRONTEND_URL` | | Confirmaciones por WhatsApp (opcional) |
-
-   No hace falta configurar `BOT_SERVICE_URL`, `IA_SERVICE_URL` ni `BACKEND_URL`:
-   el `entrypoint.sh` los arma internamente.
-
-## Frontend
-
-En el build del frontend (Render static site / Docker), apuntar:
-
-```
-VITE_API_URL=https://<nombre-del-servicio>.onrender.com
-```
-
-El cliente normaliza (agrega `/api` solo). El chat del bot ya funciona por
-`/bot/chat` del mismo origen.
-
-## Probar en local
+### 1. Clon en el servidor (usuario `deploy`)
 
 ```bash
-docker compose -f deploy/docker-compose.yml up -d --build
-# API:   http://localhost:8080/api/stats?ciudad=manizales
-# Chat:  curl -X POST http://localhost:8080/bot/chat -H 'Content-Type: application/json' -d '{"message":"hola"}'
+ssh deploy@169.58.255.64
+git clone git@github.com:jctrejosi/mapa-sismo.git /home/deploy/monitor-sismico
+cd /home/deploy/monitor-sismico
+git checkout -B dev origin/dev
 ```
 
-El compose local apunta a tu PostgreSQL local de desarrollo (puerto 5435).
+### 2. `.env` (solo en el servidor, permisos 600)
+
+```bash
+cp .env.example .env
+chmod 600 .env
+$EDITOR .env
+```
+
+- `POSTGRES_PASSWORD`: aleatoria, **solo letras y números** (entra en la URL).
+- `ADMIN_PASSWORD`, `ADMIN_EDIT`, `OWNER_PASSWORD`.
+- `DEEPSEEK_API_KEY_BOT` / `DEEPSEEK_API_KEY_IA_SERVICE` (sin ellas el chat y
+  la clasificación responden 503 con un mensaje claro).
+- Cloudinary/WhatsApp si se usan.
+
+### 3. Red del edge y arranque
+
+```bash
+docker network inspect shared_edge >/dev/null   # debe existir (lo crea el edge)
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+La API aplica las migraciones de Drizzle al arrancar. Para cargar los datos del
+dump legado (una sola vez):
+
+```bash
+bash deploy/seed-from-backup.sh
+```
+
+### 4. Sitio en el edge
+
+```bash
+cp deploy/sites/monitor-sismico.caddy /home/deploy/edge/sites/
+bash /home/deploy/edge/deploy.sh
+```
+
+El edge valida la configuración antes de recargar; si algo falla, sigue sirviendo
+la anterior. TLS usa el certificado de **origen** de Cloudflare que ya usa el
+resto del servidor.
+
+### 5. DNS (Cloudflare, zona `jcti.xyz`)
+
+Crear registros **A proxied (naranja)** → `169.58.255.64`:
+
+- `monitor-sismico.jcti.xyz`
+- `monitor-sismico-admin.jcti.xyz`
+
+Los hosts deben ser de **un solo nivel** bajo `jcti.xyz` (Universal SSL cubre
+`jcti.xyz` y `*.jcti.xyz`).
+
+### 6. Auto-despliegue (CI/CD)
+
+El servidor ya tiene `jcti-autodeploy.timer` (cada 2 minutos). Añadir el
+proyecto a la lista:
+
+```bash
+sudo nano /etc/systemd/system/jcti-autodeploy.service.d/10-proyectos.conf
+# Environment="AUTODEPLOY_PROJECTS=ecommerce ... haures monitor-sismico"
+sudo systemctl daemon-reload
+```
+
+El sondeo compara `origin/dev` con `/home/deploy/.autodeploy/monitor-sismico.ok`
+y ejecuta `deploy/deploy.sh` solo si cambió. Un fallo queda en `.failed` y no se
+reintenta en bucle.
+
+## Operación
+
+```bash
+# Despliegue manual
+bash deploy/deploy.sh                 # origin/dev
+bash deploy/deploy.sh <sha>           # commit concreto
+
+# Estado
+docker compose ps
+docker logs --tail 100 monitor_api
+docker logs --tail 100 monitor_db
+
+# Salud (por el edge, una vez exista DNS)
+curl -fsS https://monitor-sismico.jcti.xyz/api/stats?ciudad=manizales
+
+# Respaldo
+bash deploy/backup-db.sh
+```
+
+Programar el respaldo diario (usuario `deploy`):
+
+```cron
+15 3 * * * cd /home/deploy/monitor-sismico && bash deploy/backup-db.sh >> /home/deploy/backups/monitor-sismico.log 2>&1
+```
+
+## CI
+
+`.github/workflows/ci-cd.yml` valida en cada push a `dev`/`master`:
+
+- build + typecheck del backend;
+- build + typecheck de la web y del admin;
+- sintaxis del bot/IA;
+- construcción de las tres imágenes de producción.
+
+El **despliegue** no lo hace GitHub: lo dispara el timer del VPS. El job
+`deploy` del workflow queda deshabilitado salvo que se active un runner
+self-hosted (`SELF_HOSTED_DEPLOY=true`).
+
+## Troubleshooting
+
+| Síntoma | Causa / arreglo |
+|---|---|
+| `shared_edge not found` | El edge no está levantado: `cd /home/deploy/edge && docker compose up -d`. |
+| 502 en el dominio | Contenedor caído o nombre de host no coincide: `docker ps`, `docker logs monitor_web`. |
+| La API reinicia en bucle | DB no lista o migraciones fallan: `docker logs monitor_api`; revisa `.env`. |
+| 503 en el chat | Falta `DEEPSEEK_API_KEY_BOT` en `.env`; tras añadirla, `docker compose up -d backend`. |
+| El deploy no actualiza | Revisa `systemctl list-timers jcti-autodeploy.timer` y `journalctl -u jcti-autodeploy.service`. |
+| `dubious ownership` en git | Ejecuta como `deploy` (el script ya usa `safe.directory`). |

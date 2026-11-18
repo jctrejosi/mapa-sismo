@@ -1,0 +1,36 @@
+# Edge Caddy — Monitor sísmico
+#
+# Copiar a /home/deploy/edge/sites/monitor-sismico.caddy y recargar:
+#   bash /home/deploy/edge/deploy.sh
+#
+# DNS (Cloudflare, proxied/naranja): A → 169.58.255.64
+#   monitor-sismico.jcti.xyz        (sitio público)
+#   monitor-sismico-admin.jcti.xyz  (panel admin)
+#
+# El TLS usa el certificado de ORIGEN de Cloudflare que ya usa el edge.
+
+monitor-sismico.jcti.xyz {
+	import edge_headers
+
+	log {
+		output stdout
+		format json
+	}
+
+	tls /etc/caddy/edge-tls/origin.pem /etc/caddy/edge-tls/origin.key
+
+	reverse_proxy monitor_web:80
+}
+
+monitor-sismico-admin.jcti.xyz {
+	import edge_headers
+
+	log {
+		output stdout
+		format json
+	}
+
+	tls /etc/caddy/edge-tls/origin.pem /etc/caddy/edge-tls/origin.key
+
+	reverse_proxy monitor_admin:80
+}

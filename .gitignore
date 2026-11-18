@@ -3,3 +3,6 @@ logs/
 
 # Respaldos generados por node dev.js --backup-db
 backups/*.dump
+
+# Secretos de despliegue (solo en el servidor)
+.env

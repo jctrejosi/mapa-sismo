@@ -1,0 +1,140 @@
+# Producción en el VPS (Debian 12 + Docker).
+#
+# - PostgreSQL local con volumen propio.
+# - Un solo contenedor para API + bot + IA (`deploy/Dockerfile`).
+# - web y admin como SPAs servidas por nginx; ellos proxyean /api al backend.
+# - El edge compartido (Caddy) publica 80/443 y entra por la red `shared_edge`.
+#
+# Ningún puerto se publica al host: todo el tráfico entra por el edge.
+#
+# Uso (en el servidor, desde /home/deploy/monitor-sismico):
+#   docker compose build
+#   docker compose up -d
+name: monitor-sismico
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: monitor_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: redsolidaria
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - monitor_db_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d redsolidaria"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: *default-logging
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: monitor-api:local
+    container_name: monitor_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@db:5432/redsolidaria
+      DB_SSL: "false"
+      PORT: "3000"
+      UPLOAD_DIR: /app/uploads
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}
+      ADMIN_EDIT: ${ADMIN_EDIT:-}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz}
+      FRONTEND_URL: ${FRONTEND_URL:-https://monitor-sismico.jcti.xyz}
+      DEEPSEEK_API_KEY_BOT: ${DEEPSEEK_API_KEY_BOT:-}
+      DEEPSEEK_API_KEY_IA_SERVICE: ${DEEPSEEK_API_KEY_IA_SERVICE:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+    volumes:
+      - monitor_uploads:/app/uploads
+      # Dump legado para la siembra inicial (ver deploy/seed-from-backup.sh).
+      - ./backups:/app/legacy-backups:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/stats?ciudad=manizales').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    logging: *default-logging
+
+  web:
+    build:
+      context: "interfaz web"
+    image: monitor-web:local
+    container_name: monitor_web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+      - shared_edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging: *default-logging
+
+  admin:
+    build:
+      context: "interfaz web admin"
+    image: monitor-admin:local
+    container_name: monitor_admin
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+      - shared_edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging: *default-logging
+
+volumes:
+  monitor_db_data:
+    name: monitor_db_data
+  monitor_uploads:
+    name: monitor_uploads
+
+networks:
+  internal:
+  # La crea el edge compartido (`/home/deploy/edge`). Caddy llega a
+  # monitor_web / monitor_admin por esta red.
+  shared_edge:
+    external: true
+    name: shared_edge
