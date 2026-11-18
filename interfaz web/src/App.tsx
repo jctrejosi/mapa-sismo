@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useStore } from './store'
 import Header from './components/Header'
-import Footer from './components/Footer'
 import NotificationToasts from './components/NotificationToasts'
 import MapPage from './pages/MapPage'
 import OfrecimientosPage from './pages/OfrecimientosPage'
@@ -9,7 +8,6 @@ import MascotasPage from './pages/MascotasPage'
 import DanosPage from './pages/DanosPage'
 import PuntosApoyoPage from './pages/PuntosApoyoPage'
 import EventosPage from './pages/EventosPage'
-import ContactoPage from './pages/ContactoPage'
 import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
 
@@ -32,7 +30,6 @@ const ALL_NAV = [
   { id: 'danos',         icon: '🏚️', label: 'Daños (Manizales)' },
   { id: 'dashboard',     icon: '📊', label: 'Impacto' },
   { id: 'ayuda',         icon: '❓', label: 'Cómo usar' },
-  { id: 'contacto',      icon: '📞', label: 'Contáctanos' },
 ]
 
 export default function App() {
@@ -76,12 +73,8 @@ export default function App() {
         {page === 'mascotas'      && <MascotasPage store={store} />}
         {page === 'danos'         && <DanosPage store={store} />}
         {page === 'dashboard'     && <DashboardPage store={store} />}
-        {page === 'contacto'      && <ContactoPage />}
         {page === 'ayuda'         && <AyudaPage setPage={navigate} />}
       </main>
-
-      {/* Footer con créditos DSI: siempre visible en el pie de página */}
-      <Footer />
 
       {/* ── Mobile bottom tab bar ── */}
       <nav className="bottom-tab-bar">
@@ -107,7 +100,7 @@ export default function App() {
           <nav className="nav-drawer" onClick={e => e.stopPropagation()}>
             <div style={{ padding: '20px 20px 10px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 16, color: '#003893' }}>🇨🇴 Estamos contigo</div>
+                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 16, color: '#5f7a1a' }}>🇨🇴 Monitor sísmico</div>
                 <div style={{ fontSize: 11, color: '#9AA0AC', marginTop: 2 }}>Ciudad: {store.ciudad}</div>
               </div>
               <button onClick={() => setDrawerOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6 }} aria-label="Cerrar">
@@ -124,10 +117,10 @@ export default function App() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
                     width: '100%', textAlign: 'left',
-                    background: page === n.id ? '#e8eeff' : 'none',
-                    color: page === n.id ? '#003893' : '#1f2430',
+                    background: page === n.id ? '#eef3df' : 'none',
+                    color: page === n.id ? '#5f7a1a' : '#1f2430',
                     border: 'none',
-                    borderLeft: page === n.id ? '3px solid #003893' : '3px solid transparent',
+                    borderLeft: page === n.id ? '3px solid #5f7a1a' : '3px solid transparent',
                     padding: '13px 20px',
                     fontSize: 15, fontWeight: 600,
                     cursor: 'pointer', fontFamily: "'Nunito', sans-serif",

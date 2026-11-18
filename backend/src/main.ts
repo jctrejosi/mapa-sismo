@@ -54,7 +54,7 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
-  console.log(`✔ API SolidaridadCO en http://localhost:${port}/api`);
+  console.log(`✔ API Monitor sísmico en http://localhost:${port}/api`);
 }
 
 bootstrap().catch((e) => {

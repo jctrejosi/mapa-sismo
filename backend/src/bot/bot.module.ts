@@ -17,9 +17,12 @@ export class BotController {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
+        // Se propaga el estado real del bot (p. ej. 503 si falta la API key)
+        // en lugar de convertirlo siempre en 502.
+        const status = res.status >= 400 && res.status <= 599 ? res.status : HttpStatus.BAD_GATEWAY;
         throw new HttpException(
           (data && (data.detail || data.error)) || `El bot respondió con ${res.status}`,
-          res.status >= 400 && res.status < 500 ? res.status : HttpStatus.BAD_GATEWAY,
+          status,
         );
       }
       return data;

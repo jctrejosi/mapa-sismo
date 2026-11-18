@@ -1,5 +1,5 @@
 /**
- * Cliente HTTP para la API de SolidaridadCO (NestJS).
+ * Cliente HTTP para la API de Monitor sísmico (NestJS).
  * - En producción nginx proxya /api y /uploads al backend.
  * - En desarrollo Vite proxya /api (ver vite.config.ts).
  */

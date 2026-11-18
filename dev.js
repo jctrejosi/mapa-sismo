@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * SolidaridadCO — lanzador de servicios (LOCAL).
+ * Monitor sísmico — lanzador de servicios (LOCAL).
  *
  * Uso:
  *   node dev.js            # Monta los servicios YA instalados (PostgreSQL en
@@ -365,6 +365,36 @@ function killPort(port) {
       } catch {
         /* ya terminó */
       }
+    }
+  }
+}
+
+/**
+ * Mata procesos de servicio de ESTE proyecto que hayan quedado huérfanos
+ * (supervisores `nest --watch`, vite o uvicorn de ejecuciones anteriores).
+ * Sin esto, varios watchers se pelean por el mismo puerto y Vite responde
+ * 502 de forma intermitente en todas las rutas /api/*.
+ */
+function killStaleServiceProcesses() {
+  if (WIN) return;
+  const r = spawnSync('ps', ['-eo', 'pid=,args='], { encoding: 'utf8' });
+  if (r.status !== 0) return;
+  const needles = [
+    path.join(ROOT, 'backend', 'node_modules', '.bin', 'nest'),
+    path.join(ROOT, 'backend', 'dist', 'src', 'main'),
+    path.join(ROOT, 'interfaz web', 'node_modules', '.bin', 'vite'),
+    path.join(ROOT, 'interfaz web admin', 'node_modules', '.bin', 'vite'),
+    path.join(ROOT, 'bot', '.venv', 'bin', 'python'),
+    path.join(ROOT, 'ia-service', '.venv', 'bin', 'python'),
+  ];
+  for (const line of String(r.stdout || '').split('\n')) {
+    const m = line.trim().match(/^(\d+)\s+(.+)$/);
+    if (!m) continue;
+    if (!needles.some((needle) => m[2].includes(needle))) continue;
+    try {
+      process.kill(Number(m[1]), 'SIGKILL');
+    } catch {
+      /* ya terminó */
     }
   }
 }
@@ -824,6 +854,9 @@ function stopAll() {
 
   // Red de seguridad: liberar los puertos de los servicios.
   for (const svc of SERVICES) killPort(svc.port);
+  // Y matar supervisores viejos que pudieran quedar fuera de `.pids.json`
+  // (p. ej. varios `nest --watch` peleando por el puerto → 502 intermitentes).
+  killStaleServiceProcesses();
 
   try {
     fs.unlinkSync(PIDS_FILE);
@@ -1039,7 +1072,7 @@ function helpDeps(name) {
 
 function printHelp() {
   const out = [];
-  out.push('🧪 SolidaridadCO launcher — comandos implementados (node dev.js en la raíz)');
+  out.push('🧪 Monitor sísmico launcher — comandos implementados (node dev.js en la raíz)');
   out.push('');
   out.push('USO');
   out.push('  node dev.js                     → SOLO monta los servicios ya instalados (no instala ni compila)');
@@ -1141,8 +1174,15 @@ async function mount() {
   const wantDb = plan === null || plan.includes('db');
 
   console.log(
-    `🧪 SolidaridadCO — modo DEV · selección: ${selectionLabel(plan)}  (logs → logs/*.log)\n`,
+    `🧪 Monitor sísmico — modo DEV · selección: ${selectionLabel(plan)}  (logs → logs/*.log)\n`,
   );
+
+  // Si hay una ejecución anterior registrada, se detiene antes de montar: así
+  // no quedan supervisores viejos peleando por los mismos puertos.
+  if (Object.keys(readPids()).length) {
+    console.log('🔁 Deteniendo la ejecución anterior antes de montar...');
+    stopAll();
+  }
 
   if (!ensureDocker()) return 1;
   if (wantDb && !assertLocalDatabase()) return 1;
@@ -1181,6 +1221,9 @@ async function mount() {
     const ok = await prepareDatabase({ init: INIT });
     if (!ok) return 1;
   }
+
+  // Limpieza final de cualquier proceso huérfano de este proyecto.
+  killStaleServiceProcesses();
 
   for (const svc of services) {
     if (skipped.has(svc.name)) continue;

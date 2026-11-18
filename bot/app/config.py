@@ -10,7 +10,7 @@ DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com")
 DEEPSEEK_TIMEOUT = float(os.getenv("DEEPSEEK_TIMEOUT", "45"))
 
-# Backend de SolidaridadCO (NestJS): el bot guarda/consulta a través de su API
+# Backend de Monitor sísmico (NestJS): el bot guarda/consulta a través de su API
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:3000").rstrip("/")
 BACKEND_TIMEOUT = float(os.getenv("BACKEND_TIMEOUT", "20"))
 

@@ -19,7 +19,7 @@ interface Props {
 }
 
 /**
- * Chatbot "Anay" de SolidaridadCO.
+ * Chatbot "Anay" de Monitor sísmico.
  * - Botón flotante con el ícono del bot sobre el mapa.
  * - En escritorio abre un panel flotante; en móvil el chat ocupa TODA la pantalla.
  * - El backend del bot tiene 2 funciones: realizar_reporte y buscar_ayuda.
@@ -67,10 +67,13 @@ export default function ChatbotWidget({ ciudad }: Props) {
       if (data.session_id) sessionRef.current = data.session_id
       setMessages(prev => [...prev, { role: 'assistant', content: data.reply }])
       historyRef.current.push({ role: 'assistant', content: data.reply })
-    } catch {
+    } catch (e) {
+      const detail = e instanceof Error ? e.message.trim() : ''
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: 'Lo siento, no pude conectar con el asistente. Inténtalo de nuevo en unos segundos.',
+        content: detail
+          ? `El asistente no está disponible: ${detail}.`
+          : 'Lo siento, no pude conectar con el asistente. Inténtalo de nuevo en unos segundos.',
       }])
     } finally {
       setLoading(false)
@@ -110,8 +113,8 @@ export default function ChatbotWidget({ ciudad }: Props) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <img src={botImg} alt="Anay" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 15, color: '#003893' }}>Anay</div>
-                  <div style={{ fontSize: 11, color: '#2E9E5B' }}>● En línea — SolidaridadCO</div>
+                  <div style={{ fontWeight: 800, fontSize: 15, color: '#5f7a1a' }}>Anay</div>
+                  <div style={{ fontSize: 11, color: '#647e1e' }}>● En línea — Monitor sísmico</div>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: '#9AA0AC', padding: '0 2px', lineHeight: 1 }} aria-label="Cerrar chat">

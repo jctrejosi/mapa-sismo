@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import { useStore } from './store'
 import AdminPage from './pages/AdminPage'
+import logoUn from '../assets/logo-un.svg'
 
 /**
  * Interfaz de ADMINISTRACIÓN (separada del cliente público).
@@ -24,8 +25,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
       return (
         <div style={{ padding: 40, fontFamily: 'Nunito, sans-serif', maxWidth: 720, margin: '0 auto' }}>
           <p style={{ fontSize: 26 }}>😵</p>
-          <h1 style={{ fontSize: 18, fontWeight: 800, color: '#CE1126', margin: '0 0 8px' }}>Ocurrió un error al mostrar el panel</h1>
-          <pre style={{ background: '#fde8eb', color: '#7f1d1d', padding: 14, borderRadius: 10, fontSize: 12.5, whiteSpace: 'pre-wrap', overflow: 'auto' }}>
+          <h1 style={{ fontSize: 18, fontWeight: 800, color: '#3f5410', margin: '0 0 8px' }}>Ocurrió un error al mostrar el panel</h1>
+          <pre style={{ background: '#eef3df', color: '#3f5410', padding: 14, borderRadius: 10, fontSize: 12.5, whiteSpace: 'pre-wrap', overflow: 'auto' }}>
             {String(this.state.error?.stack ?? this.state.error?.message ?? this.state.error)}
           </pre>
           <button className="btn btn-primary" onClick={() => this.setState({ error: null })}>Reintentar</button>
@@ -48,15 +49,20 @@ export default function App() {
             padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
           }}
         >
-          <span style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 15, color: '#003893' }}>
-            🔐 Estamos contigo · Administración
+          <img
+            src={logoUn}
+            alt="Universidad Nacional de Colombia"
+            style={{ height: 30, width: 30, objectFit: 'contain' }}
+          />
+          <span style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 15, color: '#5F7A1A' }}>
+            Monitor sísmico · Administración
           </span>
           <div style={{ flex: 1 }} />
-          <a href="/" style={{ fontSize: 13, color: '#003893', fontWeight: 600, textDecoration: 'none' }}>
+          <a href="/" style={{ fontSize: 13, color: '#5F7A1A', fontWeight: 600, textDecoration: 'none' }}>
             ← Ver sitio público
           </a>
         </header>
-        <div className="tricolor-band" />
+        <div className="brand-band" />
         <AdminPage store={store} />
       </div>
     </ErrorBoundary>

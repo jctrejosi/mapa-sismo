@@ -1,4 +1,4 @@
-"""Servicio de IA de SolidaridadCO — clasificación inteligente de reportes.
+"""Servicio de IA de Monitor sísmico — clasificación inteligente de reportes.
 
 Clasifica el tipo de ayuda de un reporte de necesidad usando la API de
 DeepSeek. Es un servicio INTERNO: lo llama el backend al crear un reporte
@@ -21,7 +21,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 log = logging.getLogger("ia.main")
 
 app = FastAPI(
-    title="SolidaridadCO IA Service",
+    title="Monitor sísmico IA Service",
     description="Clasificación inteligente del tipo de ayuda de reportes (DeepSeek).",
     version="0.1.0",
 )

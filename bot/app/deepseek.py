@@ -8,7 +8,7 @@ from . import config, tools
 
 log = logging.getLogger("bot.deepseek")
 
-SYSTEM_PROMPT = """Eres "Anay", la asistente solidaria de SolidaridadCO, el mapa de sectores afectados por el sismo.
+SYSTEM_PROMPT = """Eres "Anay", la asistente solidaria de Monitor sísmico, el mapa de sectores afectados por el sismo.
 
 Ayudas a las personas con DOS cosas:
 1. REALIZAR UN REPORTE de lo que necesitan (usando la función realizar_reporte).

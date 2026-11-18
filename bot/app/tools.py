@@ -1,4 +1,4 @@
-"""Herramientas del bot (function calling) contra el backend de SolidaridadCO.
+"""Herramientas del bot (function calling) contra el backend de Monitor sísmico.
 
 El bot NO toca la base de datos directamente: usa la API REST del backend
 NestJS, que ya valida, guarda en PostgreSQL/Supabase, genera los PIN y emite
@@ -33,7 +33,7 @@ CITY_CENTERS: dict[str, tuple[float, float]] = {
 
 
 async def _backend(method: str, path: str, **kwargs) -> httpx.Response:
-    """Llamada HTTP al backend de SolidaridadCO."""
+    """Llamada HTTP al backend de Monitor sísmico."""
     async with httpx.AsyncClient(timeout=config.BACKEND_TIMEOUT) as client:
         return await client.request(method, f"{config.BACKEND_URL}/api{path}", **kwargs)
 

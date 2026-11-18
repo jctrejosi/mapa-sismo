@@ -1,6 +1,6 @@
 # deploy — Backend + Bot + IA en un solo servicio de Render (Docker)
 
-Un **único contenedor** corre los tres servicios del backend de SolidaridadCO:
+Un **único contenedor** corre los tres servicios del backend de Monitor sísmico:
 
 | Componente | Cómo corre | Puerto |
 |---|---|---|

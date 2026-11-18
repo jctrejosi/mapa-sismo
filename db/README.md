@@ -1,4 +1,4 @@
-# SolidaridadCO — Carpeta `db`
+# Monitor sísmico — Carpeta `db`
 
 Orquesta la **base de datos local (PostgreSQL en Docker)** y guarda los datos y
 las herramientas relacionadas. Los servicios (backend, web, admin, bot, IA) los

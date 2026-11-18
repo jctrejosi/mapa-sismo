@@ -31,7 +31,7 @@ export default function ImageInput({ value, onChange }: Props) {
           <button
             type="button"
             onClick={() => { onChange(undefined); if (ref.current) ref.current.value = "" }}
-            style={{ position: "absolute", top: -6, right: -6, background: "#CE1126", color: "#fff", border: "none", borderRadius: "50%", width: 20, height: 20, fontSize: 12, cursor: "pointer", lineHeight: 1 }}
+            style={{ position: "absolute", top: -6, right: -6, background: "#3f5410", color: "#fff", border: "none", borderRadius: "50%", width: 20, height: 20, fontSize: 12, cursor: "pointer", lineHeight: 1 }}
           >✕</button>
         </div>
       ) : (

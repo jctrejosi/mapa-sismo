@@ -156,7 +156,7 @@ export default function DanosPage({ store }: Props) {
         </div>
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-          {[{ id: 'todos', label: 'Todos' }, { id: 'pendiente', label: '🔴 Pendientes' }, { id: 'visita_programada', label: '🟠 Con visita' }, { id: 'visitado', label: '✅ Visitados' }].map(f => (
+          {[{ id: 'todos', label: 'Todos' }, { id: 'pendiente', label: '⚪ Pendientes' }, { id: 'visita_programada', label: '🟢 Con visita' }, { id: 'visitado', label: '✅ Visitados' }].map(f => (
             <button key={f.id} className={`chip ${filter === f.id ? 'active' : ''}`} onClick={() => setFilter(f.id)}>{f.label}</button>
           ))}
         </div>
@@ -179,7 +179,7 @@ export default function DanosPage({ store }: Props) {
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
                   <span className={`tag ${d.estado === 'pendiente' ? 'tag-red' : d.estado === 'visita_programada' ? 'tag-orange' : 'tag-green'}`}>
-                    {d.estado === 'pendiente' ? '🔴 Pendiente' : d.estado === 'visita_programada' ? '🟠 Visita prog.' : '✅ Visitado'}
+                    {d.estado === 'pendiente' ? '⚪ Pendiente' : d.estado === 'visita_programada' ? '🟢 Visita prog.' : '✅ Visitado'}
                   </span>
                   <span className={`tag ${nivelColor[d.nivel_percibido] || 'tag-gray'}`} style={{ fontSize: 11 }}>
                     {d.nivel_percibido.toUpperCase()}
@@ -192,7 +192,7 @@ export default function DanosPage({ store }: Props) {
                 </p>
                 {d.descripcion && <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 8px' }}>{d.descripcion}</p>}
                 {d.resultado_visita && (
-                  <p style={{ fontSize: 12, color: '#2E9E5B', margin: '4px 0 0' }}>✅ {d.resultado_visita}</p>
+                  <p style={{ fontSize: 12, color: '#647e1e', margin: '4px 0 0' }}>✅ {d.resultado_visita}</p>
                 )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                   {d.telefono_reportante && (
@@ -278,15 +278,15 @@ export default function DanosPage({ store }: Props) {
           {consultaResult && (
             <div style={{ background: '#f4f5f7', borderRadius: 8, padding: 14 }}>
               <span className={`tag ${consultaResult.estado === 'pendiente' ? 'tag-red' : consultaResult.estado === 'visita_programada' ? 'tag-orange' : 'tag-green'}`} style={{ marginBottom: 8, display: 'inline-block' }}>
-                {consultaResult.estado === 'pendiente' ? '🔴 Pendiente' : consultaResult.estado === 'visita_programada' ? '🟠 Visita programada' : '✅ Visitado'}
+                {consultaResult.estado === 'pendiente' ? '⚪ Pendiente' : consultaResult.estado === 'visita_programada' ? '🟢 Visita programada' : '✅ Visitado'}
               </span>
               <p style={{ fontSize: 14, margin: '8px 0 4px' }}><strong>{consultaResult.tipo_inmueble}</strong> — {consultaResult.direccion}</p>
               <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 4px' }}>Nivel: {consultaResult.nivel_percibido} · {fmtFecha(consultaResult.fecha)}</p>
               {consultaResult.fecha_visita && (
-                <p style={{ fontSize: 13, color: '#E08E00', margin: '0 0 4px' }}>📅 Visita: {consultaResult.fecha_visita}</p>
+                <p style={{ fontSize: 13, color: '#647e1e', margin: '0 0 4px' }}>📅 Visita: {consultaResult.fecha_visita}</p>
               )}
               {consultaResult.resultado_visita ? (
-                <p style={{ fontSize: 13, color: '#2E9E5B', margin: 0 }}>✅ {consultaResult.resultado_visita}</p>
+                <p style={{ fontSize: 13, color: '#647e1e', margin: 0 }}>✅ {consultaResult.resultado_visita}</p>
               ) : (
                 <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>Aún sin resultado de visita.</p>
               )}
@@ -346,8 +346,8 @@ export default function DanosPage({ store }: Props) {
               <div className="form-group">
                 <label className="form-label">Estado</label>
                 <select className="form-select" value={eForm.estado} onChange={e => setEForm(p => ({ ...p, estado: e.target.value as any }))}>
-                  <option value="pendiente">🔴 Pendiente</option>
-                  <option value="visita_programada">🟠 Visita programada</option>
+                  <option value="pendiente">⚪ Pendiente</option>
+                  <option value="visita_programada">🟢 Visita programada</option>
                   <option value="visitado">✅ Visitado</option>
                 </select>
               </div>

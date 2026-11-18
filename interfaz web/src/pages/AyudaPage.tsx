@@ -2,7 +2,7 @@ interface Props { setPage: (p: string) => void }
 
 const Step = ({ n, text }: { n: number; text: string }) => (
   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
-    <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#003893', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, flexShrink: 0, marginTop: 1 }}>{n}</span>
+    <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#5f7a1a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, flexShrink: 0, marginTop: 1 }}>{n}</span>
     <span style={{ fontSize: 14, color: '#1f2430', lineHeight: 1.6 }}>{text}</span>
   </div>
 )
@@ -131,9 +131,9 @@ export default function AyudaPage({ setPage }: Props) {
           </p>
         </Block>
 
-        <Block icon="📞" title="Noticias y contacto">
+        <Block icon="📰" title="Noticias">
           <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>
-            En <strong>📰 Noticias</strong> se publican los comunicados oficiales. En <strong>📞 Contáctanos</strong> están las líneas de apoyo (314 885 4358 — línea de apoyo solidario y 310 381 7213 — coordinación general) con botones para llamar o escribir por WhatsApp.
+            En <strong>📰 Noticias</strong> se publican los comunicados oficiales de la emergencia.
           </p>
         </Block>
 
@@ -148,7 +148,6 @@ export default function AyudaPage({ setPage }: Props) {
             { icon: '🐾', label: 'Mascotas perdidas', page: 'mascotas' },
             { icon: '🏚️', label: 'Reportar daño', page: 'danos' },
             { icon: '📊', label: 'Ver impacto', page: 'dashboard' },
-            { icon: '📞', label: 'Contáctanos', page: 'contacto' },
           ].map(b => (
             <button key={b.page + b.label} className="btn btn-primary" onClick={() => setPage(b.page)}>
               {b.icon} {b.label}

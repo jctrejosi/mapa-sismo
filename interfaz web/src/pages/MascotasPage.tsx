@@ -39,18 +39,18 @@ function MapaMascotas({ mascotas }: { mascotas: any[] }) {
       const encontrada = m.estado === 'encontrado'
       const icon = L.divIcon({
         className: '',
-        html: `<div style="width:28px;height:28px;border-radius:50%;background:${encontrada ? '#2E9E5B' : '#7C3AED'};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px">🐾</div>`,
+        html: `<div style="width:28px;height:28px;border-radius:50%;background:${encontrada ? '#647e1e' : '#647e1e'};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px">🐾</div>`,
         iconSize: [28, 28], iconAnchor: [14, 14],
       })
       const nombre = m.nombre || m.tipo_animal
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
-          <span style="background:${encontrada ? '#e6f5ec' : '#f3e8ff'};color:${encontrada ? '#2E9E5B' : '#7C3AED'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${encontrada ? '✅ ENCONTRADA' : '🐾 PERDIDA'}</span>
+          <span style="background:${encontrada ? '#eef3df' : '#eef3df'};color:${encontrada ? '#647e1e' : '#647e1e'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${encontrada ? '✅ ENCONTRADA' : '🐾 PERDIDA'}</span>
           <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${nombre}</h4>
           ${m.senas ? `<p style="font-size:12px;color:#6b7280;margin:0 0 4px">${m.senas}</p>` : ''}
           ${m.lugar_visto ? `<p style="font-size:12px;margin:0 0 4px">📍 ${m.lugar_visto}</p>` : ''}
           ${m.nombre_reporta ? `<p style="font-size:12px;margin:0 0 8px">📞 ${m.nombre_reporta}${m.telefono_reporta ? ' · ' + m.telefono_reporta : ''}</p>` : ''}
-          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:#f0f4ff;color:#003893;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:#f3f6e9;color:#5f7a1a;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -171,7 +171,7 @@ export default function MascotasPage({ store }: Props) {
         </div>
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-          {[{ id: 'todos', label: 'Todas' }, { id: 'perdido', label: '🔴 Perdidas' }, { id: 'encontrado', label: '✅ Encontradas' }].map(f => (
+          {[{ id: 'todos', label: 'Todas' }, { id: 'perdido', label: '⚪ Perdidas' }, { id: 'encontrado', label: '✅ Encontradas' }].map(f => (
             <button key={f.id} className={`chip ${filter === f.id ? 'active' : ''}`} onClick={() => setFilter(f.id)}>{f.label}</button>
           ))}
         </div>
@@ -194,7 +194,7 @@ export default function MascotasPage({ store }: Props) {
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <span className={`tag ${m.estado === 'perdido' ? 'tag-red' : 'tag-green'}`}>
-                    {m.estado === 'perdido' ? '🔴 Perdida' : '✅ Encontrada'}
+                    {m.estado === 'perdido' ? '⚪ Perdida' : '✅ Encontrada'}
                   </span>
                   <span style={{ fontSize: 12, color: '#9AA0AC' }}>{fmtFecha(m.fecha_visto + 'T00:00:00Z')}</span>
                 </div>

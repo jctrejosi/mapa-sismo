@@ -40,7 +40,7 @@ export default function ImageInput({ value, onChange, capture }: ImageInputProps
           <img src={value} alt="Vista previa" style={{ width: 120, height: 90, objectFit: "cover", borderRadius: 8, border: "1px solid #e1e4e9" }} />
           <button
             onClick={clear}
-            style={{ position: "absolute", top: -6, right: -6, background: "#CE1126", color: "#fff", border: "none", borderRadius: "50%", width: 20, height: 20, fontSize: 12, cursor: "pointer", lineHeight: 1 }}
+            style={{ position: "absolute", top: -6, right: -6, background: "#3f5410", color: "#fff", border: "none", borderRadius: "50%", width: 20, height: 20, fontSize: 12, cursor: "pointer", lineHeight: 1 }}
           >✕</button>
         </div>
       ) : capture ? (
@@ -53,7 +53,7 @@ export default function ImageInput({ value, onChange, capture }: ImageInputProps
         <div
           onClick={() => galleryRef.current?.click()}
           style={{ border: "1.5px dashed #e1e4e9", borderRadius: 8, padding: "20px", textAlign: "center", cursor: "pointer", color: "#9AA0AC", fontSize: "0.85rem", transition: "border-color 0.15s" }}
-          onMouseEnter={e => (e.currentTarget.style.borderColor = "#003893")}
+          onMouseEnter={e => (e.currentTarget.style.borderColor = "#5f7a1a")}
           onMouseLeave={e => (e.currentTarget.style.borderColor = "#e1e4e9")}
         >
           📷 Agregar foto (opcional)

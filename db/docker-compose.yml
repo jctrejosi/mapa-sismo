@@ -1,4 +1,4 @@
-# SolidaridadCO — despliegue local de la aplicación.
+# Monitor sísmico — despliegue local de la aplicación.
 # En local se usa un PostgreSQL propio (servicio `db`); producción usa Supabase.
 #
 #   node dev.js               -> desarrollo: BD en Docker + servicios en el host (hot reload)

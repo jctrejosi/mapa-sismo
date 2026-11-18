@@ -42,7 +42,7 @@ function Toast({ t, onDismiss }: { t: Notificacion; onDismiss: (id: string) => v
 
   return (
     <div className="card" style={{
-      padding: '12px 14px', borderLeft: '4px solid #003893',
+      padding: '12px 14px', borderLeft: '4px solid #5f7a1a',
       boxShadow: '0 8px 28px rgba(0,0,0,0.22)',
       display: 'flex', gap: 10, alignItems: 'flex-start',
       pointerEvents: 'auto', animation: 'toast-in 0.25s ease',

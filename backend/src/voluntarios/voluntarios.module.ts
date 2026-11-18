@@ -219,7 +219,7 @@ class VoluntariosService {
     if (to && whatsappConfigured()) {
       whatsapp = true;
       const cuerpo = [
-        '🤝 Estamos contigo — ¡Alguien quiere ayudarte!',
+        '🤝 Monitor sísmico — ¡Alguien quiere ayudarte!',
         `🙋 ${nombre} · 📞 ${telefono}`,
         'Coordina la ayuda por WhatsApp o llamada.',
       ].join('\n');

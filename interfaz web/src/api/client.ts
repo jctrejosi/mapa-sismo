@@ -1,5 +1,5 @@
 /**
- * Cliente HTTP para la API de SolidaridadCO (NestJS).
+ * Cliente HTTP para la API de Monitor sísmico (NestJS).
  * - En producción nginx proxya /api y /uploads al backend.
  * - En desarrollo Vite proxya /api (ver vite.config.ts).
  */
@@ -76,7 +76,7 @@ export async function request<T = unknown>(
   }
 
   if (!res.ok) {
-    throw new ApiError(data?.error ?? `Error del servidor (${res.status})`, res.status)
+    throw new ApiError(data?.detail ?? data?.error ?? `Error del servidor (${res.status})`, res.status)
   }
   return data as T
 }
