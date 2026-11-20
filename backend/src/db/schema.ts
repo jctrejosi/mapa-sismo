@@ -89,7 +89,12 @@ export const necesidades = pgTable(
     visitorId: varchar('visitor_id', { length: 64 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     // Última vez que se le preguntó por WhatsApp si la solicitud ya se resolvió.
-    seguimientoEnviadoAt: timestamp('seguimiento_enviado_at', { withTimezone: true }),  },
+    seguimientoEnviadoAt: timestamp('seguimiento_enviado_at', { withTimezone: true }),
+    // Posible duplicado detectado al crear (lo confirma o descarta el operador).
+    posibleDuplicadoDe: integer('posible_duplicado_de'),
+    similitudDuplicado: numeric('similitud_duplicado', { precision: 3, scale: 2 }),
+    senalesDuplicado: jsonb('senales_duplicado'),
+  },
   (t) => [index('idx_necesidades_sector').on(t.sectorId)],
 );
 
@@ -233,6 +238,10 @@ export const reportesDanos = pgTable(
     fecha: date('fecha').notNull(),
     visitorId: varchar('visitor_id', { length: 64 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    // Posible duplicado detectado al crear (lo confirma o descarta el operador).
+    posibleDuplicadoDe: integer('posible_duplicado_de'),
+    similitudDuplicado: numeric('similitud_duplicado', { precision: 3, scale: 2 }),
+    senalesDuplicado: jsonb('senales_duplicado'),
   },
   (t) => [
     uniqueIndex('uq_reportes_danos_radicado').on(t.radicado),

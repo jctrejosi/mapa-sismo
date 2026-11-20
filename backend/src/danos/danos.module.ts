@@ -26,6 +26,7 @@ import { emitAppEvent } from '../events/events.module';
 import { asDate, asNum } from '../common/serialize';
 import { genRadicado, isAdminEdit, str, toDate, toInt, toNum, today } from '../common/util';
 import { notifyReporteWhatsapp } from '../common/whatsapp';
+import { camposDuplicado, detectarDano } from '../duplicados/duplicados.module';
 import { registrarAuditoria } from '../common/audit';
 
 // Ciudades con convenio para visita técnica (coincide con la app anterior)
@@ -76,6 +77,10 @@ class DanosService {
       fecha: asDate(d.fecha),
       fecha_visita: d.fechaVisita ? asDate(d.fechaVisita) : null,
       resultado_visita: d.resultadoVisita,
+      // Posible duplicado (lo decide el operador): id del reporte parecido, puntaje y señales.
+      posible_duplicado_de: d.posibleDuplicadoDe ?? null,
+      similitud_duplicado: d.similitudDuplicado == null ? null : Number(d.similitudDuplicado),
+      senales_duplicado: (d.senalesDuplicado as unknown[] | null) ?? [],
     };
   }
 
@@ -138,7 +143,7 @@ class DanosService {
 
     const existentes = await this.db.select({ radicado: reportesDanos.radicado }).from(reportesDanos);
     const radicado = genRadicado(existentes.map((r) => r.radicado));
-    const [d] = await this.db
+    const [creado] = await this.db
       .insert(reportesDanos)
       .values({
         radicado,
@@ -164,6 +169,12 @@ class DanosService {
         visitorId: str(b.visitor_id)?.slice(0, 64) || null,
       })
       .returning();
+    // Marca de posible duplicado: nunca debe impedir que el reporte se cree.
+    const dup = await detectarDano(this.db, creado).catch((e) => {
+      console.warn('[duplicados] daño:', (e as Error).message);
+      return null;
+    });
+    const d = { ...creado, ...camposDuplicado(dup) };
     emitAppEvent({
       type: 'dano',
       mensaje: `Nuevo reporte de daños: ${tipoInmueble}`,
