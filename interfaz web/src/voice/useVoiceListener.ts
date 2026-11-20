@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react'
+
+/**
+ * Escucha el micrófono y entrega cada FRASE hablada como un WAV (16 kHz, mono).
+ *
+ * Detección de voz por energía (VAD simple): cuando el volumen supera el ruido
+ * de fondo empieza a grabar (con ~0,4 s previos para no cortar la primera
+ * sílaba) y termina tras ~0,9 s de silencio. Mientras `paused` es true (Anay
+ * está hablando o se procesa una frase) el audio se ignora, para que el
+ * asistente no se escuche a sí mismo.
+ */
+
+export type ListenerState = 'apagado' | 'iniciando' | 'escuchando' | 'grabando' | 'error'
+
+interface Options {
+  enabled: boolean
+  paused: boolean
+  onUtterance: (wav: Blob) => void
+}
+
+const TARGET_RATE = 16_000
+const MIN_THRESHOLD = 0.012
+const NOISE_FACTOR = 2.5
+const PREROLL_MS = 400
+const SILENCE_END_MS = 900
+const MIN_SPEECH_MS = 350
+const MAX_UTTERANCE_MS = 15_000
+
+function rms(buf: Float32Array): number {
+  let sum = 0
+  for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
+  return Math.sqrt(sum / buf.length)
+}
+
+/** Une los fragmentos, baja a 16 kHz y codifica WAV PCM de 16 bits. */
+export function encodeWav(chunks: Float32Array[], inputRate: number): Blob {
+  const total = chunks.reduce((n, c) => n + c.length, 0)
+  const ratio = inputRate / TARGET_RATE
+  const outLen = Math.floor(total / ratio)
+  const merged = new Float32Array(total)
+  let offset = 0
+  for (const c of chunks) { merged.set(c, offset); offset += c.length }
+
+  const view = new DataView(new ArrayBuffer(44 + outLen * 2))
+  const writeStr = (pos: number, s: string) => { for (let i = 0; i < s.length; i++) view.setUint8(pos + i, s.charCodeAt(i)) }
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + outLen * 2, true); writeStr(8, 'WAVE')
+  writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true)
+  view.setUint32(24, TARGET_RATE, true); view.setUint32(28, TARGET_RATE * 2, true)
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true)
+  writeStr(36, 'data'); view.setUint32(40, outLen * 2, true)
+
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio)
+    const end = Math.min(Math.floor((i + 1) * ratio), total)
+    let acc = 0
+    for (let j = start; j < end; j++) acc += merged[j]
+    const s = Math.max(-1, Math.min(1, acc / Math.max(1, end - start)))
+    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+  }
+  return new Blob([view], { type: 'audio/wav' })
+}
+
+export function useVoiceListener({ enabled, paused, onUtterance }: Options) {
+  const [state, setState] = useState<ListenerState>('apagado')
+  const [error, setError] = useState<string | null>(null)
+  const pausedRef = useRef(paused)
+  const onUtteranceRef = useRef(onUtterance)
+  pausedRef.current = paused
+  onUtteranceRef.current = onUtterance
+
+  useEffect(() => {
+    if (!enabled) { setState('apagado'); return }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setState('error')
+      setError('Este navegador no permite usar el micrófono aquí (se necesita https o localhost).')
+      return
+    }
+
+    let cancelled = false
+    let cleanup = () => {}
+    setState('iniciando')
+    setError(null)
+
+    navigator.mediaDevices
+      .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(stream => {
+        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
+        cleanup = startProcessing(stream)
+        setState('escuchando')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setState('error')
+        setError('No hay permiso para usar el micrófono. Actívalo en el navegador e inténtalo de nuevo.')
+      })
+
+    function startProcessing(stream: MediaStream): () => void {
+      const ctx = new AudioContext()
+      const source = ctx.createMediaStreamSource(stream)
+      const processor = ctx.createScriptProcessor(4096, 1, 1)
+      const mute = ctx.createGain()
+      mute.gain.value = 0
+      const bufferMs = (4096 / ctx.sampleRate) * 1000
+      const prerollMax = Math.ceil(PREROLL_MS / bufferMs)
+
+      let noiseFloor = MIN_THRESHOLD / NOISE_FACTOR
+      let preroll: Float32Array[] = []
+      let speech: Float32Array[] | null = null
+      let speechMs = 0
+      let silenceMs = 0
+
+      const finish = () => {
+        const chunks = speech
+        const voicedMs = speechMs
+        speech = null
+        speechMs = 0
+        silenceMs = 0
+        setState('escuchando')
+        if (chunks && voicedMs >= MIN_SPEECH_MS) onUtteranceRef.current(encodeWav(chunks, ctx.sampleRate))
+      }
+
+      processor.onaudioprocess = e => {
+        if (pausedRef.current) { if (speech) { speech = null; setState('escuchando') } preroll = []; return }
+        const buf = new Float32Array(e.inputBuffer.getChannelData(0))
+        const level = rms(buf)
+        const threshold = Math.max(MIN_THRESHOLD, noiseFloor * NOISE_FACTOR)
+        const loud = level > threshold
+
+        if (!speech) {
+          noiseFloor = noiseFloor * 0.95 + level * 0.05
+          preroll = [...preroll, buf].slice(-prerollMax)
+          if (loud) { speech = [...preroll]; speechMs = bufferMs; silenceMs = 0; setState('grabando') }
+          return
+        }
+        speech.push(buf)
+        if (loud) { speechMs += bufferMs; silenceMs = 0 } else { silenceMs += bufferMs }
+        const totalMs = speech.length * bufferMs
+        if (silenceMs >= SILENCE_END_MS || totalMs >= MAX_UTTERANCE_MS) finish()
+      }
+
+      source.connect(processor)
+      processor.connect(mute)
+      mute.connect(ctx.destination)
+
+      return () => {
+        processor.onaudioprocess = null
+        source.disconnect()
+        processor.disconnect()
+        mute.disconnect()
+        stream.getTracks().forEach(t => t.stop())
+        void ctx.close()
+      }
+    }
+
+    return () => { cancelled = true; cleanup() }
+  }, [enabled])
+
+  return { state, error }
+}

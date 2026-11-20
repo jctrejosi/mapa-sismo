@@ -17,6 +17,7 @@ import { StatsModule } from './stats/stats.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { ExportModule } from './export/export.module';
 import { BotModule } from './bot/bot.module';
+import { VozModule } from './voz/voz.module';
 import { VisitasModule } from './visitas/visitas.module';
 import { AuditoriaModule } from './audit/audit.module';
 import { PuntosApoyoModule } from './puntos-apoyo/puntos-apoyo.module';
@@ -47,6 +48,7 @@ import { PublicoModule } from './publico/publico.module';
     UploadsModule,
     ExportModule,
     BotModule,
+    VozModule,
     VisitasModule,
     AuditoriaModule,
     PuntosApoyoModule,
