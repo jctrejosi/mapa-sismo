@@ -27,6 +27,7 @@ import { asDate, asNum } from '../common/serialize';
 import { genRadicado, isAdminEdit, str, toDate, toInt, toNum, today } from '../common/util';
 import { notifyReporteWhatsapp } from '../common/whatsapp';
 import { camposDuplicado, detectarDano } from '../duplicados/duplicados.module';
+import { verificarImagen } from '../imagenes/imagenes.module';
 import { registrarAuditoria } from '../common/audit';
 
 // Ciudades con convenio para visita técnica (coincide con la app anterior)
@@ -81,6 +82,7 @@ class DanosService {
       posible_duplicado_de: d.posibleDuplicadoDe ?? null,
       similitud_duplicado: d.similitudDuplicado == null ? null : Number(d.similitudDuplicado),
       senales_duplicado: (d.senalesDuplicado as unknown[] | null) ?? [],
+      verificacion_imagen: d.verificacionImagen ?? null,
     };
   }
 
@@ -175,6 +177,8 @@ class DanosService {
       return null;
     });
     const d = { ...creado, ...camposDuplicado(dup) };
+    // Verificación de la foto en segundo plano (foto repetida + Groq); no retrasa la respuesta.
+    if (d.imagen) void verificarImagen(this.db, 'reportes_danos', d.id);
     emitAppEvent({
       type: 'dano',
       mensaje: `Nuevo reporte de daños: ${tipoInmueble}`,

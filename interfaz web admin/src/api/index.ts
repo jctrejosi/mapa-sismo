@@ -94,6 +94,10 @@ export const setNecesidadEstado = (id: number, estado: 'requiere' | 'atendida'):
 export const setResponsable = (id: number, nombre: string, telefono: string): Promise<Necesidad> =>
   request(`/necesidades/${id}/responsable`, { method: 'POST', body: { nombre, telefono } })
 
+/** El operador descarta la marca de posible duplicado. */
+export const descartarDuplicado = (tabla: 'necesidades' | 'reportes_danos', id: number): Promise<{ ok: boolean }> =>
+  request(`/duplicados/${tabla}/${id}/descartar`, { method: 'POST' })
+
 export const deleteNecesidad = (id: number): Promise<{ ok: boolean }> =>
   request(`/necesidades/${id}`, { method: 'DELETE' })
 

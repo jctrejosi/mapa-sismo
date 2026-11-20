@@ -10,7 +10,21 @@ export interface Sector {
   contactos: Contacto[]
 }
 
-export interface Necesidad {
+/** Marcas de verificación que agrega el backend (duplicados y foto). */
+export interface SenalDuplicado { nombre: string; detalle: string; peso: number }
+export interface VerificacionImagen {
+  estado: 'verificada' | 'sospechosa' | 'sin_verificar'
+  puntaje: number | null; tipo_imagen: string | null; motivos: string[]
+  repetida_de: { tabla: string; id: number } | null
+}
+export interface MarcasVerificacion {
+  posible_duplicado_de?: number | null
+  similitud_duplicado?: number | null
+  senales_duplicado?: SenalDuplicado[]
+  verificacion_imagen?: VerificacionImagen | null
+}
+
+export interface Necesidad extends MarcasVerificacion {
   id: number; sector_id: number; tipo: string; descripcion: string
   imagen: string | null; fecha: string; cantidad: string
   prioridad: 'alta' | 'media' | 'baja'
@@ -78,7 +92,7 @@ export interface Vivienda {
   pin: string | null
 }
 
-export interface ReporteDano {
+export interface ReporteDano extends MarcasVerificacion {
   id: number; radicado: string; ciudad: string
   tipo_inmueble: string; direccion: string
   lat: number; lng: number
