@@ -53,6 +53,7 @@ import java.util.UUID;
         @Permission(
             alias = "ble",
             strings = {
+                Manifest.permission.BLUETOOTH_SCAN,
                 Manifest.permission.BLUETOOTH_ADVERTISE,
                 Manifest.permission.BLUETOOTH_CONNECT
             }
@@ -95,6 +96,30 @@ public class SosBeaconPlugin extends Plugin {
         } else {
             call.reject("Permisos de Bluetooth denegados");
         }
+    }
+
+    /**
+     * Chequeo/solicitud de permisos para el arranque de la app.
+     * (ubicación y escaneo los pide el plugin BLE oficial; aquí advertise/connect)
+     */
+    @PluginMethod
+    public void requestPermissions(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            && getPermissionState("ble") != PermissionState.GRANTED) {
+            requestPermissionForAlias("ble", call, "onPermissionsResult");
+            return;
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("granted", true);
+        call.resolve(ret);
+    }
+
+    @PermissionCallback
+    private void onPermissionsResult(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", getPermissionState("ble") == PermissionState.GRANTED);
+        call.resolve(ret);
     }
 
     private void doStart(PluginCall call) {

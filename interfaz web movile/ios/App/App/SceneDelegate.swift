@@ -21,6 +21,7 @@ public class SosBeaconPlugin: CAPPlugin, CAPBridgedPlugin, CBPeripheralManagerDe
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "startAdvertising", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopAdvertising", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startPowerGesture", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopPowerGesture", returnType: CAPPluginReturnPromise)
     ]
@@ -86,6 +87,14 @@ public class SosBeaconPlugin: CAPPlugin, CAPBridgedPlugin, CBPeripheralManagerDe
         manager?.stopAdvertising()
         manager?.removeAllServices()
         call.resolve(["ok": true])
+    }
+
+    /// Inicializa CBPeripheralManager para disparar el permiso de Bluetooth.
+    @objc func requestPermissions(_ call: CAPPluginCall) {
+        if manager == nil {
+            manager = CBPeripheralManager(delegate: self, queue: nil)
+        }
+        call.resolve(["granted": true])
     }
 
     // iOS no permite detectar el botón de bloqueo; se resuelve con no-op y la

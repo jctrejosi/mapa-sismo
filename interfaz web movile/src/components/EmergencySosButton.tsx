@@ -40,8 +40,8 @@ export default function EmergencySosButton() {
   return (
     <div
       style={{
-        position: 'fixed', left: 14, bottom: 78, zIndex: 2200,
-        display: 'grid', gap: 6, justifyItems: 'start',
+        position: 'fixed', right: 12, bottom: 190, zIndex: 2200,
+        display: 'grid', gap: 6, justifyItems: 'end',
       }}
     >
       {msg && (

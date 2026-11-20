@@ -24,6 +24,43 @@ const RECONNECT_COOLDOWN_MS = 15000
 const seen = new Map<string, number>()
 let scannerInstalled = false
 let emitterInstalled = false
+let btInitialized = false
+
+/**
+ * Asegura que BLE esté inicializado y Bluetooth encendido antes de emitir.
+ * En Android, si está apagado, muestra el diálogo del sistema para activarlo.
+ */
+async function ensureBluetooth(): Promise<void> {
+  if (!btInitialized) {
+    await BleClient.initialize()
+    btInitialized = true
+  }
+
+  let enabled = true
+  try {
+    enabled = await BleClient.isEnabled()
+  } catch {
+    enabled = true
+  }
+
+  if (!enabled) {
+    try {
+      await BleClient.requestEnable()
+    } catch {
+      /* iOS no permite activarlo desde la app */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    try {
+      enabled = await BleClient.isEnabled()
+    } catch {
+      enabled = true
+    }
+  }
+
+  if (!enabled) {
+    throw new Error('Activa Bluetooth para usar el SOS')
+  }
+}
 
 function getHelperId(): string {
   try {
@@ -136,6 +173,7 @@ export async function installSosEmitter(): Promise<void> {
   registerSosEmitter({
     name: 'BLE',
     async emit(m) {
+      await ensureBluetooth()
       await SosBeacon.startAdvertising({ payload: buildPayload(m) })
     },
     async stop() {

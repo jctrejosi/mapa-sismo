@@ -12,6 +12,7 @@ export interface PluginListenerHandle {
 export interface SosBeaconPlugin {
   startAdvertising(options: { payload: string }): Promise<{ ok: boolean }>
   stopAdvertising(): Promise<{ ok: boolean }>
+  requestPermissions(): Promise<{ granted: boolean }>
   startPowerGesture(): Promise<{ ok: boolean }>
   stopPowerGesture(): Promise<{ ok: boolean }>
   addListener(
