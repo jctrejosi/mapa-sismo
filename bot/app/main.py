@@ -57,17 +57,20 @@ class ChatResponse(BaseModel):
 
 @app.get("/health")
 async def health():
+    api_key = await config.get_api_key()
     return {
         "status": "ok",
         "model": config.DEEPSEEK_MODEL,
-        "budget": budget.status(),
+        "api_key_configurada": bool(api_key),
+        "budget": budget.status(api_key),
     }
 
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest):
-    if not config.DEEPSEEK_API_KEY:
-        raise HTTPException(status_code=503, detail="DEEPSEEK_API_KEY_BOT no está configurada")
+    api_key = await config.get_api_key()
+    if not api_key:
+        raise HTTPException(status_code=503, detail="La API key de DeepSeek no está configurada")
 
     session_id = req.session_id or str(uuid.uuid4())
     history = [h.model_dump() for h in req.history]
@@ -77,6 +80,7 @@ async def chat(req: ChatRequest):
         result = await deepseek.chat_with_tools(
             session_id=session_id,
             user_message=req.message,
+            api_key=api_key,
             history=history,
             contexto=contexto,
         )

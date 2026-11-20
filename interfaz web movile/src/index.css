@@ -879,7 +879,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 .app-root > header {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: max(env(safe-area-inset-top, 0px), 24px);
 }
 
 /* ── Muescas y barras del sistema (iOS y Android edge-to-edge) ───────────
@@ -887,7 +887,7 @@ html, body {
    barra de gestos. En dispositivos sin insets el valor es 0, así que no
    cambia nada en escritorio. */
 .nav-drawer {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: max(env(safe-area-inset-top, 0px), 24px);
 }
 @media (max-width: 720px) {
   .bot-panel {

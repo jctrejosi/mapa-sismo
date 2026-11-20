@@ -32,6 +32,27 @@ export const cityLabel = (id: string): string => BY_ID.get(id) ?? id
 export const verifyAdmin = (admin_password: string): Promise<{ ok: boolean; rol?: 'owner' | 'admin' | null }> =>
   request('/auth/verify', { method: 'POST', body: { admin_password } })
 
+// ── Ajustes administrables (API key de DeepSeek) ────────────────────────────
+
+export interface IaConfig {
+  configurada: boolean
+  origen: 'db' | 'env' | 'ninguna'
+  preview: string
+  actualizado_en: string | null
+}
+
+/** Estado de la API key de IA (nunca devuelve la clave completa). */
+export const getIaConfig = (): Promise<IaConfig> =>
+  request('/admin/ajustes/ia')
+
+/** Guarda en la base de datos la API key administrada desde el panel. */
+export const saveIaKey = (api_key: string): Promise<IaConfig> =>
+  request('/admin/ajustes/ia', { method: 'PUT', body: { api_key } })
+
+/** Borra la clave del panel; bot e IA vuelven a la de su .env. */
+export const clearIaKey = (): Promise<IaConfig> =>
+  request('/admin/ajustes/ia', { method: 'DELETE' })
+
 // ── Sectores / contactos ────────────────────────────────────────────────────
 
 export const listSectores = (ciudadLabel: string, admin = false): Promise<Sector[]> =>

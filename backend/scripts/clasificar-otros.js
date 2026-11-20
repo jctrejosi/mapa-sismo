@@ -74,12 +74,33 @@ const botEnv = loadEnv(path.join(ROOT, 'bot', '.env'));
 
 const DATABASE_URL = backendEnv.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5435/monitor_sismico';
 const PROD_DATABASE_URL = backendEnv.PROD_DATABASE_URL || '';
-const API_KEY = botEnv.DEEPSEEK_API_KEY_BOT || process.env.DEEPSEEK_API_KEY_BOT || '';
+const API_KEY_DESDE_ENV = botEnv.DEEPSEEK_API_KEY_BOT || process.env.DEEPSEEK_API_KEY_BOT || '';
+let API_KEY = API_KEY_DESDE_ENV;
 const MODEL = botEnv.DEEPSEEK_MODEL || 'deepseek-chat';
 const API_URL = (botEnv.DEEPSEEK_API_URL || 'https://api.deepseek.com') + '/chat/completions';
 
 const DRY_RUN = process.argv.includes('--dry-run');
 const OUT_FILE = path.join(__dirname, 'clasificacion-otros-resultado.json');
+
+/**
+ * La clave de DeepSeek se administra desde el panel (base de datos). Si no
+ * está en bot/.env, se pide al backend por el endpoint interno usando el
+ * token compartido (INTERNAL_TOKEN o ADMIN_PASSWORD de backend/.env).
+ */
+async function resolveApiKey() {
+  if (API_KEY) return API_KEY;
+  const token = backendEnv.INTERNAL_TOKEN || backendEnv.ADMIN_PASSWORD || process.env.INTERNAL_TOKEN || process.env.ADMIN_PASSWORD || '';
+  const base = (backendEnv.BACKEND_URL || process.env.BACKEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  if (!token) return '';
+  try {
+    const res = await fetch(`${base}/api/internal/llm-key`, { headers: { 'x-internal-token': token } });
+    if (!res.ok) return '';
+    const data = await res.json();
+    return String(data?.api_key || '').trim();
+  } catch {
+    return '';
+  }
+}
 
 async function classify(descripcion, cantidad) {
   const user = `Descripción del reporte: ${descripcion || '(sin descripción)'}${cantidad ? `\nCantidad: ${cantidad}` : ''}\n\nClasifícalo en una de las categorías.`;
@@ -156,8 +177,12 @@ async function main() {
     return;
   }
 
+  if (!API_KEY) API_KEY = await resolveApiKey();
   if (!API_KEY) {
-    console.error('✖ No se encontró DEEPSEEK_API_KEY_BOT (revisa bot/.env)');
+    console.error(
+      '✖ No hay API key de DeepSeek: configúrala en el panel de administración ' +
+        '(Configuración → API key) o en bot/.env (DEEPSEEK_API_KEY_BOT)',
+    );
     process.exit(1);
   }
 

@@ -12,6 +12,8 @@ RUN pip install --no-cache-dir -r /app/requirements-bot.txt -r /app/requirements
 # paquete "app" (los imports relativos de cada proyecto siguen funcionando).
 COPY bot/app /app/bot_app
 COPY ia-service/app /app/ia_app
+# Presupuesto y clave administrada (shared/llm_*.py), compartidos por ambas apps.
+COPY shared /app/shared
 COPY deploy-ai/app.py /app/app.py
 
 # Render inyecta $PORT y exige escuchar ahí.

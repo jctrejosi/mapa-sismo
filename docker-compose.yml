@@ -55,9 +55,14 @@ services:
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz,https://localhost,capacitor://localhost}
       FRONTEND_URL: ${FRONTEND_URL:-https://monitor-sismico.jcti.xyz}
+      # Las claves de DeepSeek se administran desde el panel web (se guardan en
+      # la BD). Estas variables quedan solo como respaldo si el panel está vacío.
       DEEPSEEK_API_KEY_BOT: ${DEEPSEEK_API_KEY_BOT:-}
       DEEPSEEK_API_KEY_IA_SERVICE: ${DEEPSEEK_API_KEY_IA_SERVICE:-}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      # Token interno para que bot e IA lean la clave del panel (si falta, se
+      # usa ADMIN_PASSWORD). Debe ser igual en backend, bot e ia-service.
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
       # Presupuesto diario de la API key de DeepSeek (lo comparten bot e IA).
       LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-0.20}
       LLM_DAILY_TOKEN_LIMIT: ${LLM_DAILY_TOKEN_LIMIT:-0}

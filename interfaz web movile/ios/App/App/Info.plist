@@ -71,6 +71,16 @@
 	<string>Para tomar la foto de un reporte, una mascota o un daño.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para adjuntar una foto desde tu galería a un reporte.</string>
+	<!-- Baliza BLE del modo buscador (anuncio y escaneo de auxilio). -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Para enviar y recibir señales de auxilio de teléfonos cercanos sin conexión.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Para anunciar señales de auxilio a teléfonos cercanos sin conexión.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+	</array>
 	<!-- La app está diseñada en claro: evita que el modo oscuro del sistema
 	     vuelva ilegibles la barra de estado y los controles del WebView. -->
 	<key>UIUserInterfaceStyle</key>

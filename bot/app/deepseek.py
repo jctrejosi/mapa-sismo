@@ -32,12 +32,12 @@ ESTILO:
 - Nunca menciones "función", "tool", "base de datos" ni términos técnicos."""
 
 
-async def _call_chat(messages: list[dict]) -> dict:
-    if not config.DEEPSEEK_API_KEY:
-        raise RuntimeError("DEEPSEEK_API_KEY_BOT no está configurada")
+async def _call_chat(messages: list[dict], api_key: str) -> dict:
+    if not api_key:
+        raise RuntimeError("La API key de DeepSeek no está configurada")
 
     # Se corta ANTES de la llamada si el presupuesto del día ya se agotó.
-    budget.check()
+    budget.check(api_key)
 
     body: dict = {
         "model": config.DEEPSEEK_MODEL,
@@ -49,7 +49,7 @@ async def _call_chat(messages: list[dict]) -> dict:
     }
     async with httpx.AsyncClient(
         headers={
-            "Authorization": f"Bearer {config.DEEPSEEK_API_KEY}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
         timeout=config.DEEPSEEK_TIMEOUT,
@@ -59,13 +59,14 @@ async def _call_chat(messages: list[dict]) -> dict:
         data = resp.json()
 
     # Contabiliza tokens reales del día (input/output/caché) para el límite.
-    budget.record(data.get("usage"))
+    budget.record(api_key, data.get("usage"))
     return data
 
 
 async def chat_with_tools(
     session_id: str,
     user_message: str,
+    api_key: str,
     history: list[dict] | None = None,
     contexto: dict | None = None,
 ) -> dict:
@@ -90,7 +91,7 @@ async def chat_with_tools(
     messages.append({"role": "user", "content": user_message})
 
     for _round in range(config.MAX_TOOL_ROUNDS):
-        data = await _call_chat(messages)
+        data = await _call_chat(messages, api_key)
         msg = data["choices"][0]["message"]
 
         tool_calls = msg.get("tool_calls") or []
