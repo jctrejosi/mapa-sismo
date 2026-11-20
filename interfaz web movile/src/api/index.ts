@@ -5,8 +5,8 @@
  */
 import { getVisitorId, request } from './client'
 import type {
-  CentroAcopio, Evento, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
-  ReporteDano, Sector, Vivienda, Voluntario,
+  CentroAcopio, Evento, LecturaCo2, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
+  ReporteDano, Sector, Vivienda, Voluntario, ZonaCo2,
 } from './types'
 
 // ── Ciudades ────────────────────────────────────────────────────────────────
@@ -287,3 +287,139 @@ export const verPin = (tabla: string, id: number): Promise<{ pin: string | null 
 
 export const restablecerPin = (tabla: string, id: number): Promise<{ pin: string }> =>
   request(`/admin/pins/${tabla}/${id}/reset`, { method: 'POST', body: {} })
+
+// ── Monitoreo ionosférico CO₂ (Patente UNAL NC2022-0005468) ────────────────
+
+export const listZonasCo2 = (ciudadLabel: string): Promise<ZonaCo2[]> =>
+  request(`/co2/zonas?ciudad=${encodeURIComponent(cityId(ciudadLabel))}`)
+
+export const listLecturasCo2 = (estacionId: number, limit = 15): Promise<LecturaCo2[]> =>
+  request(`/co2/lecturas?estacion_id=${estacionId}&limit=${limit}`)
+
+interface FallbackSeed {
+  id: number
+  codigo: string
+  ciudad: string
+  nombre: string
+  barrio: string
+  zona: 'zona_1' | 'zona_2'
+  lat: number
+  lng: number
+  radio_m: number
+  baseAnePct: number
+  oscilacionPct: number
+  fase: number
+  f0RefMhz: number
+}
+
+const FALLBACK_CO2_SEEDS: FallbackSeed[] = [
+  { id: 9001, codigo: '100b-MZL-REF', ciudad: 'manizales', nombre: 'Reserva Forestal Río Blanco (Zona 2 · Referencia)', barrio: 'Río Blanco', zona: 'zona_2', lat: 5.0785, lng: -75.4375, radio_m: 950, baseAnePct: 0, oscilacionPct: 0, fase: 0, f0RefMhz: 14.6 },
+  { id: 9002, codigo: '100a-MZL-IND', ciudad: 'manizales', nombre: 'Zona Industrial Maltería (Dispositivo 100a)', barrio: 'Maltería', zona: 'zona_1', lat: 5.0342, lng: -75.4495, radio_m: 1250, baseAnePct: 15.8, oscilacionPct: 2.8, fase: 0.4, f0RefMhz: 14.6 },
+  { id: 9003, codigo: '100c-MZL-CEN', ciudad: 'manizales', nombre: 'Centro Histórico / Plaza de Bolívar (Dispositivo 100c)', barrio: 'Centro', zona: 'zona_1', lat: 5.0689, lng: -75.5174, radio_m: 1050, baseAnePct: 11.4, oscilacionPct: 3.2, fase: 1.1, f0RefMhz: 14.6 },
+  { id: 9004, codigo: '100d-MZL-CAB', ciudad: 'manizales', nombre: 'Sector El Cable / Av. Santander (Dispositivo 100d)', barrio: 'El Cable', zona: 'zona_1', lat: 5.0562, lng: -75.4865, radio_m: 950, baseAnePct: 6.1, oscilacionPct: 1.6, fase: 2.1, f0RefMhz: 14.6 },
+  { id: 9005, codigo: '100e-MZL-YAR', ciudad: 'manizales', nombre: 'Ecoparque Los Yarumos / La Nubia (Dispositivo 100e)', barrio: 'Los Yarumos', zona: 'zona_1', lat: 5.0395, lng: -75.4715, radio_m: 900, baseAnePct: 1.15, oscilacionPct: 0.45, fase: 0.7, f0RefMhz: 14.6 },
+  { id: 9006, codigo: '100b-PEI-REF', ciudad: 'pereira', nombre: 'Santuario Otún Quimbaya (Zona 2 · Referencia)', barrio: 'La Florida', zona: 'zona_2', lat: 4.7365, lng: -75.587, radio_m: 950, baseAnePct: 0, oscilacionPct: 0, fase: 0.2, f0RefMhz: 14.5 },
+  { id: 9007, codigo: '100a-PEI-IND', ciudad: 'pereira', nombre: 'Corredor Dosquebradas / La Popa (Dispositivo 100a)', barrio: 'La Popa', zona: 'zona_1', lat: 4.8285, lng: -75.6768, radio_m: 1200, baseAnePct: 13.9, oscilacionPct: 2.3, fase: 1.7, f0RefMhz: 14.5 },
+  { id: 9008, codigo: '100b-AXM-REF', ciudad: 'armenia', nombre: 'Bosque Jardín Botánico del Quindío (Zona 2 · Referencia)', barrio: 'Calarcá / Sur', zona: 'zona_2', lat: 4.5045, lng: -75.6505, radio_m: 900, baseAnePct: 0, oscilacionPct: 0, fase: 0.5, f0RefMhz: 14.4 },
+  { id: 9009, codigo: '100a-AXM-CEN', ciudad: 'armenia', nombre: 'Corredor Vial Terminal / Centro (Dispositivo 100a)', barrio: 'Centro', zona: 'zona_1', lat: 4.5339, lng: -75.6811, radio_m: 1050, baseAnePct: 7.4, oscilacionPct: 2.2, fase: 1.3, f0RefMhz: 14.4 },
+  { id: 9010, codigo: '100b-CLO-REF', ciudad: 'cali', nombre: 'Ecoparque Cerro de las Tres Cruces (Zona 2 · Referencia)', barrio: 'Normandía', zona: 'zona_2', lat: 3.4675, lng: -76.555, radio_m: 1000, baseAnePct: 0, oscilacionPct: 0, fase: 0.3, f0RefMhz: 14.8 },
+  { id: 9011, codigo: '100a-CLO-ACO', ciudad: 'cali', nombre: 'Zona Industrial Acopi / Yumbo Sur (Dispositivo 100a)', barrio: 'Acopi', zona: 'zona_1', lat: 3.4955, lng: -76.5085, radio_m: 1350, baseAnePct: 16.4, oscilacionPct: 2.7, fase: 0.9, f0RefMhz: 14.8 },
+]
+
+function simularZonasCo2Fallback(ciudadLabel: string): ZonaCo2[] {
+  const cId = cityId(ciudadLabel)
+  const tick = Math.floor(Date.now() / 35_000)
+  const nowIso = new Date().toISOString()
+  const ciudadSeeds = FALLBACK_CO2_SEEDS.filter(s => s.ciudad === cId)
+  if (!ciudadSeeds.length) return []
+
+  const ref = ciudadSeeds.find(s => s.zona === 'zona_2')
+  const f0Ref = (ref?.f0RefMhz ?? 14.6) + 0.08 * Math.sin(tick * 0.4 + (ref?.fase ?? 0))
+  const neRef = Number(((f0Ref * f0Ref) / 9).toFixed(4))
+
+  return ciudadSeeds.map((s) => {
+    const fMod = Number((335 + 30 * Math.sin(tick * 0.7 + s.fase)).toFixed(1))
+    if (s.zona === 'zona_2') {
+      const m = [f0Ref - 0.03, f0Ref, f0Ref + 0.04].map(f => Number(((f * f) / 9).toFixed(4)))
+      return {
+        id: s.id,
+        codigo: s.codigo,
+        ciudad: s.ciudad,
+        nombre: s.nombre,
+        barrio: s.barrio,
+        zona: s.zona,
+        lat: s.lat,
+        lng: s.lng,
+        radio_m: s.radio_m,
+        activa: true,
+        ultima_lectura: {
+          id: tick * 100 + s.id,
+          estacion_id: s.id,
+          referencia_id: s.id,
+          vm_mv: Number((f0Ref / 10).toFixed(4)),
+          f_mod_hz: fMod,
+          f0_mhz: Number(f0Ref.toFixed(4)),
+          muestras_ne: m,
+          ne_zona: neRef,
+          ne_referencia: neRef,
+          asimetria_pct: 0,
+          nivel: 'baja',
+          alerta_activa: false,
+          origen: 'simulado',
+          created_at: nowIso,
+        },
+      }
+    }
+
+    const rawAne = s.baseAnePct + s.oscilacionPct * Math.sin(tick * 0.55 + s.fase)
+    const targetAne = Math.max(0.3, Math.min(24, rawAne))
+    const ratio = targetAne / 100
+    const ne1Target = neRef * ((1 - ratio) / (1 + ratio))
+    const f0Center = Math.sqrt(9 * ne1Target)
+    const muestrasF0 = [f0Center - 0.04, f0Center + 0.02, f0Center + 0.01]
+    const muestrasNe = muestrasF0.map(f => Number(((f * f) / 9).toFixed(4)))
+    const neZona = Number((muestrasNe.reduce((a, b) => a + b, 0) / 3).toFixed(4))
+    const f0Avg = Number((muestrasF0.reduce((a, b) => a + b, 0) / 3).toFixed(4))
+    const ane = Number(((Math.abs(neZona - neRef) / (neZona + neRef)) * 100).toFixed(2))
+    const nivel: LecturaCo2['nivel'] = ane > 10 ? 'alta' : ane >= 2 ? 'sin_definir' : 'baja'
+
+    return {
+      id: s.id,
+      codigo: s.codigo,
+      ciudad: s.ciudad,
+      nombre: s.nombre,
+      barrio: s.barrio,
+      zona: s.zona,
+      lat: s.lat,
+      lng: s.lng,
+      radio_m: s.radio_m,
+      activa: true,
+      referencia_nombre: ref?.nombre,
+      ultima_lectura: {
+        id: tick * 100 + s.id,
+        estacion_id: s.id,
+        referencia_id: ref?.id ?? null,
+        vm_mv: Number((f0Avg / 10).toFixed(4)),
+        f_mod_hz: fMod,
+        f0_mhz: f0Avg,
+        muestras_ne: muestrasNe,
+        ne_zona: neZona,
+        ne_referencia: neRef,
+        asimetria_pct: ane,
+        nivel,
+        alerta_activa: nivel === 'alta',
+        origen: 'simulado',
+        created_at: nowIso,
+      },
+    }
+  })
+}
+
+export const listZonasCo2Safe = async (ciudadLabel: string): Promise<ZonaCo2[]> => {
+  try {
+    const res = await listZonasCo2(ciudadLabel)
+    return Array.isArray(res) && res.length > 0 ? res : simularZonasCo2Fallback(ciudadLabel)
+  } catch {
+    return simularZonasCo2Fallback(ciudadLabel)
+  }
+}

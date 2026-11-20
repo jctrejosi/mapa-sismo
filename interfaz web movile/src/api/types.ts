@@ -100,3 +100,35 @@ export interface Voluntario {
   nombre: string; telefono: string; mensaje: string
   fecha: string
 }
+
+export interface LecturaCo2 {
+  id: number
+  estacion_id: number
+  referencia_id: number | null
+  vm_mv: number
+  f_mod_hz: number
+  f0_mhz: number
+  muestras_ne: number[]
+  ne_zona: number
+  ne_referencia: number
+  asimetria_pct: number
+  nivel: 'baja' | 'sin_definir' | 'alta'
+  alerta_activa: boolean
+  origen: 'simulado' | 'hardware'
+  created_at: string
+}
+
+export interface ZonaCo2 {
+  id: number
+  codigo: string
+  ciudad: string
+  nombre: string
+  barrio: string
+  zona: 'zona_1' | 'zona_2'
+  lat: number
+  lng: number
+  radio_m: number
+  activa: boolean
+  referencia_nombre?: string
+  ultima_lectura: LecturaCo2 | null
+}

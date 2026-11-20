@@ -401,3 +401,61 @@ export const clics = pgTable(
 );
 
 export type Clic = typeof clics.$inferSelect;
+
+// ── Monitoreo ionosférico CO₂ (Patente UNAL NC2022-0005468) ────────────────
+// Sistema diferencial entre Zona 1 (estudio) y Zona 2 (referencia limpia).
+// Mide frecuencia de corte f₀ (1–20 MHz), densidad de electrones Nₑ = f₀²/9
+// (3 estimaciones consecutivas) y asimetría Aₙₑ = |(Nₑ₁ − Nₑ₂)/(Nₑ₁ + Nₑ₂)| × 100 %.
+
+export const estacionesCo2 = pgTable(
+  'estaciones_co2',
+  {
+    id: serial('id').primaryKey(),
+    codigo: varchar('codigo', { length: 40 }).notNull(),
+    ciudad: varchar('ciudad', { length: 50 }).notNull().default('manizales'),
+    nombre: varchar('nombre', { length: 150 }).notNull(),
+    barrio: varchar('barrio', { length: 150 }),
+    zona: varchar('zona', { length: 20 }).notNull().default('zona_1'), // 'zona_1' | 'zona_2'
+    lat: numeric('lat', { precision: 10, scale: 7 }).notNull(),
+    lng: numeric('lng', { precision: 10, scale: 7 }).notNull(),
+    radioM: integer('radio_m').notNull().default(1100),
+    activa: boolean('activa').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('uq_estaciones_co2_codigo').on(t.codigo),
+    index('idx_estaciones_co2_ciudad').on(t.ciudad),
+  ],
+);
+
+export type EstacionCo2 = typeof estacionesCo2.$inferSelect;
+
+export const lecturasCo2 = pgTable(
+  'lecturas_co2',
+  {
+    id: serial('id').primaryKey(),
+    estacionId: integer('estacion_id')
+      .notNull()
+      .references(() => estacionesCo2.id, { onDelete: 'cascade' }),
+    referenciaId: integer('referencia_id').references(() => estacionesCo2.id, {
+      onDelete: 'set null',
+    }),
+    vmMv: numeric('vm_mv', { precision: 8, scale: 4 }).notNull(),
+    fModHz: numeric('f_mod_hz', { precision: 6, scale: 2 }).notNull().default('350'),
+    f0Mhz: numeric('f0_mhz', { precision: 8, scale: 4 }).notNull(),
+    muestrasNe: jsonb('muestras_ne').notNull(),
+    neZona: numeric('ne_zona', { precision: 12, scale: 4 }).notNull(),
+    neReferencia: numeric('ne_referencia', { precision: 12, scale: 4 }).notNull(),
+    asimetriaPct: numeric('asimetria_pct', { precision: 6, scale: 2 }).notNull(),
+    nivel: varchar('nivel', { length: 20 }).notNull(), // 'baja' | 'sin_definir' | 'alta'
+    alertaActiva: boolean('alerta_activa').notNull().default(false),
+    origen: varchar('origen', { length: 20 }).notNull().default('simulado'), // 'simulado' | 'hardware'
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('idx_lecturas_co2_estacion').on(t.estacionId),
+    index('idx_lecturas_co2_created').on(t.createdAt),
+  ],
+);
+
+export type LecturaCo2 = typeof lecturasCo2.$inferSelect;
