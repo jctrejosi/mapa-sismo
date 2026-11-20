@@ -106,6 +106,20 @@
       "when": 1795300000000,
       "tag": "0014_co2_ionosfera",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795212421934,
+      "tag": "0015_necesidades_seguimiento",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795216783016,
+      "tag": "0016_duplicados",
+      "breakpoints": true
     }
   ]
 }

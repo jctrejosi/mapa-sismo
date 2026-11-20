@@ -1,7 +1,9 @@
 /**
- * Notificaciones por WhatsApp (WhatsApp Business Cloud API de Meta).
+ * Notificaciones por WhatsApp: vía Vassago (whatsapp_history, WhatsApp Web)
+ * o vía WhatsApp Business Cloud API de Meta.
  *
  * Configuración por variables de entorno:
+ *   VASSAGO_URL               -> URL de Vassago (p. ej. http://127.0.0.1:10000); si existe, tiene prioridad
  *   WHATSAPP_TOKEN            -> token de acceso de la app de Meta
  *   WHATSAPP_PHONE_NUMBER_ID  -> id del número de WhatsApp Business
  *   FRONTEND_URL              -> URL pública del frontend (para incluir en el mensaje)
@@ -12,7 +14,9 @@
  */
 
 export function whatsappConfigured(): boolean {
-  return Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
+  return Boolean(
+    process.env.VASSAGO_URL || (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
+  );
 }
 
 /** Normaliza teléfonos colombianos a formato internacional (57XXXXXXXXXX). */
@@ -28,6 +32,17 @@ export function toWhatsappNumber(phone: unknown): string | null {
 export async function sendWhatsappText(to: string, body: string): Promise<boolean> {
   if (!whatsappConfigured()) return false;
   try {
+    if (process.env.VASSAGO_URL) {
+      const res = await fetch(`${process.env.VASSAGO_URL.replace(/\/+$/, '')}/api/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: to, message: body }),
+        // WhatsApp Web puede tardar más que la API de Meta en resolver el chat.
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) console.warn(`⚠ Vassago respondió ${res.status}: ${await res.text()}`);
+      return res.ok;
+    }
     const res = await fetch(
       `https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
       {
@@ -47,7 +62,8 @@ export async function sendWhatsappText(to: string, body: string): Promise<boolea
       },
     );
     return res.ok;
-  } catch {
+  } catch (e) {
+    console.warn(`⚠ WhatsApp: fallo al enviar: ${(e as Error).message}`);
     return false;
   }
 }

@@ -26,6 +26,7 @@ import { checkEditCode, genPin, isAdminEdit, str, toDate, toInt, today } from '.
 import { notifyReporteWhatsapp, sendWhatsappText, toWhatsappNumber, whatsappConfigured } from '../common/whatsapp';
 import { registrarAuditoria } from '../common/audit';
 import { clasificarTipo } from '../common/clasificar';
+import { camposDuplicado, detectarNecesidad } from '../duplicados/duplicados.module';
 
 type NecesidadBody = {
   pin?: string;
@@ -91,6 +92,10 @@ class NecesidadesService {
       responsable: nested(n.responsableNombre, n.responsableTelefono, n.fechaCompromiso),
       reportado_por: n.reportadoPor ?? '',
       telefono_reporta: n.telefonoReporta ?? '',
+      // Posible duplicado (lo decide el operador): id del reporte parecido, puntaje y señales.
+      posible_duplicado_de: n.posibleDuplicadoDe ?? null,
+      similitud_duplicado: n.similitudDuplicado == null ? null : Number(n.similitudDuplicado),
+      senales_duplicado: (n.senalesDuplicado as unknown[] | null) ?? [],
       // El PIN nunca viaja en los listados públicos: se entrega solo al crear
       // (y el admin lo consulta por el endpoint protegido /admin/pins).
     };
@@ -127,7 +132,7 @@ class NecesidadesService {
 
     const existentes = await this.db.select({ pin: necesidades.pin }).from(necesidades);
     const pin = genPin(existentes.map((r) => r.pin));
-    const [n] = await this.db
+    const [creada] = await this.db
       .insert(necesidades)
       .values({
         pin,
@@ -144,6 +149,12 @@ class NecesidadesService {
         visitorId: str(b.visitor_id)?.slice(0, 64) || null,
       })
       .returning();
+    // Marca de posible duplicado: nunca debe impedir que el reporte se cree.
+    const dup = await detectarNecesidad(this.db, creada).catch((e) => {
+      console.warn('[duplicados] necesidad:', (e as Error).message);
+      return null;
+    });
+    const n = { ...creada, ...camposDuplicado(dup) };
 
     const sectorRow = await this.db
       .select({ ciudad: sectores.ciudad })
