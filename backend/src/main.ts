@@ -29,7 +29,9 @@ async function bootstrap() {
 
   // 3) CORS para los frontends (lista separada por comas; se normaliza
   //    quitando espacios y la barra final para evitar errores de origen).
-  const origins = (process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173')
+  //    `https://localhost` (Android) y `capacitor://localhost` (iOS) son los
+  //    orígenes del WebView dentro de la APK/app (Capacitor).
+  const origins = (process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173,https://localhost,capacitor://localhost')
     .split(',')
     .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);

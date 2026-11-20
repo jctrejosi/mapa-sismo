@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Monitor sísmico</string>
+    <string name="title_activity_main">Monitor sísmico</string>
+    <string name="package_name">xyz.jcti.monitorsismico</string>
+    <string name="custom_url_scheme">xyz.jcti.monitorsismico</string>
+</resources>

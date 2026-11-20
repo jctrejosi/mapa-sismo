@@ -53,7 +53,7 @@ services:
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
       PORT: "3000"
       UPLOAD_DIR: /app/uploads
-      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081
+      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081,https://localhost,capacitor://localhost
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
@@ -140,7 +140,7 @@ services:
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
       PORT: "3000"
       UPLOAD_DIR: /app/uploads
-      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081
+      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081,https://localhost,capacitor://localhost
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}

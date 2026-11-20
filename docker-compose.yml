@@ -53,7 +53,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}
       ADMIN_EDIT: ${ADMIN_EDIT:-}
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz,https://localhost,capacitor://localhost}
       FRONTEND_URL: ${FRONTEND_URL:-https://monitor-sismico.jcti.xyz}
       DEEPSEEK_API_KEY_BOT: ${DEEPSEEK_API_KEY_BOT:-}
       DEEPSEEK_API_KEY_IA_SERVICE: ${DEEPSEEK_API_KEY_IA_SERVICE:-}
