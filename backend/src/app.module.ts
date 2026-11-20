@@ -26,6 +26,7 @@ import { VoluntariosModule } from './voluntarios/voluntarios.module';
 import { BuscarModule } from './buscar/buscar.module';
 import { ClicsModule } from './clics/clics.module';
 import { PublicoModule } from './publico/publico.module';
+import { Co2Module } from './co2/co2.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { PublicoModule } from './publico/publico.module';
     BuscarModule,
     ClicsModule,
     PublicoModule,
+    Co2Module,
   ],
   providers: [
     {
