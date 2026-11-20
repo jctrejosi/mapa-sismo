@@ -60,6 +60,7 @@ services:
       # WhatsApp Business Cloud API — confirmaciones de reportes por WhatsApp
       WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      VASSAGO_URL: ${VASSAGO_URL:-}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
       # El backend es el único que habla con el chatbot (FastAPI)
       BOT_SERVICE_URL: ${BOT_SERVICE_URL:-http://bot:8000}
@@ -147,6 +148,7 @@ services:
       # WhatsApp Business Cloud API — confirmaciones de reportes por WhatsApp
       WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      VASSAGO_URL: ${VASSAGO_URL:-}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
       # El backend es el único que habla con el chatbot (FastAPI)
       BOT_SERVICE_URL: ${BOT_SERVICE_URL:-http://bot:8000}
