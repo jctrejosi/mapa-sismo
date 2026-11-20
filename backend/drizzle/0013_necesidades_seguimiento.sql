@@ -1,0 +1,1 @@
+ALTER TABLE "necesidades" ADD COLUMN "seguimiento_enviado_at" timestamp with time zone;

@@ -88,7 +88,8 @@ export const necesidades = pgTable(
     telefonoReporta: varchar('telefono_reporta', { length: 50 }),
     visitorId: varchar('visitor_id', { length: 64 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  },
+    // Última vez que se le preguntó por WhatsApp si la solicitud ya se resolvió.
+    seguimientoEnviadoAt: timestamp('seguimiento_enviado_at', { withTimezone: true }),  },
   (t) => [index('idx_necesidades_sector').on(t.sectorId)],
 );
 
