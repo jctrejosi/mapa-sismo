@@ -4,6 +4,10 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { useStore } from './store'
 import Header from './components/Header'
 import NotificationToasts from './components/NotificationToasts'
+import SosAlert from './components/SosAlert'
+import EmergencyBanner from './components/EmergencyBanner'
+import EmergencySosButton from './components/EmergencySosButton'
+import { installSosEmitter } from './services/bleTransport'
 import MapPage from './pages/MapPage'
 import OfrecimientosPage from './pages/OfrecimientosPage'
 import MascotasPage from './pages/MascotasPage'
@@ -12,6 +16,7 @@ import PuntosApoyoPage from './pages/PuntosApoyoPage'
 import EventosPage from './pages/EventosPage'
 import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
+import BuscadorPage from './pages/BuscadorPage'
 
 const MAP_PAGES = new Set(['mapa'])
 
@@ -26,6 +31,7 @@ const BOTTOM_TABS = [
 const ALL_NAV = [
   { id: 'mapa',          icon: '🗺️', label: 'Mapa' },
   { id: 'reportes',      icon: '📋', label: 'Reportes' },
+  { id: 'buscador',      icon: '🆘', label: 'Modo buscador' },
   { id: 'puntos',        icon: '🏪', label: 'Puntos de apoyo' },
   { id: 'eventos',       icon: '📅', label: 'Eventos' },
   { id: 'ofrecimientos', icon: '🤝', label: 'Ofrecimientos' },
@@ -41,6 +47,11 @@ export default function App() {
   const [reportesTick, setReportesTick] = useState(0)
   const store = useStore()
   const isMapPage = MAP_PAGES.has(page)
+
+  // Emisor SOS + gesto de triple apagado de pantalla (no pide permiso de escaneo).
+  useEffect(() => {
+    void installSosEmitter()
+  }, [])
 
   // Botón "atrás" de Android: cierra el menú, vuelve al mapa o minimiza la app.
   useEffect(() => {
@@ -79,6 +90,7 @@ export default function App() {
 
   return (
     <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: '#f4f5f7' }}>
+      <EmergencyBanner />
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
 
       <main style={{
@@ -96,6 +108,7 @@ export default function App() {
         {page === 'danos'         && <DanosPage store={store} />}
         {page === 'dashboard'     && <DashboardPage store={store} />}
         {page === 'ayuda'         && <AyudaPage setPage={navigate} />}
+        {page === 'buscador'      && <BuscadorPage />}
       </main>
 
       {/* ── Mobile bottom tab bar ── */}
@@ -160,6 +173,9 @@ export default function App() {
       {store.toasts.length > 0 && (
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
+      {/* Alerta global del modo buscador */}
+      <SosAlert />
+      <EmergencySosButton />
     </div>
   )
 }

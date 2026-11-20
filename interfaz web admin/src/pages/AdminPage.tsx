@@ -4,7 +4,8 @@ import { fmtFecha } from '../store'
 import Modal from '../components/Modal'
 import ImageInput from '../components/ImageInput'
 import logoUn from '../../assets/logo-un.svg'
-import { restablecerPin, verPin, cityId, CITIES, listVisitas, visitasResumen, listAuditoria, clicsResumen, verifyAdmin } from '../api'
+import { restablecerPin, verPin, cityId, CITIES, listVisitas, visitasResumen, listAuditoria, clicsResumen, verifyAdmin, getIaConfig, saveIaKey, clearIaKey } from '../api'
+import type { IaConfig } from '../api'
 import { getAdminRol, getAdminPass, API_URL } from '../api/client'
 import type { Necesidad, ReporteDano } from '../api/types'
 
@@ -268,6 +269,12 @@ export default function AdminPage({ store }: Props) {
   const [auditLoading, setAuditLoading] = useState(false)
   const [auditDetail, setAuditDetail] = useState<any | null>(null)
 
+  // Configuración de IA (API key de DeepSeek administrada desde el panel)
+  const [iaCfg, setIaCfg] = useState<IaConfig | null>(null)
+  const [iaKeyInput, setIaKeyInput] = useState('')
+  const [iaLoading, setIaLoading] = useState(false)
+  const [iaMsg, setIaMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
   // Confirmación de acciones destructivas: pide la contraseña de admin antes de eliminar.
   const [confirmDel, setConfirmDel] = useState<{ label: string; fn: () => Promise<unknown> | unknown } | null>(null)
   const [confirmPass, setConfirmPass] = useState('')
@@ -346,6 +353,41 @@ export default function AdminPage({ store }: Props) {
     try { setAuditoria(await listAuditoria(200)) } catch (e) { alert(e instanceof Error ? e.message : String(e)) }
     setAuditLoading(false)
   }
+
+  const loadIaConfig = async () => {
+    setIaLoading(true)
+    try { setIaCfg(await getIaConfig()) } catch (e) { setIaMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }) }
+    setIaLoading(false)
+  }
+
+  const handleSaveIaKey = async () => {
+    const key = iaKeyInput.trim()
+    if (!key) return
+    setIaLoading(true)
+    setIaMsg(null)
+    try {
+      setIaCfg(await saveIaKey(key))
+      setIaKeyInput('')
+      setIaMsg({ ok: true, text: 'Clave guardada. El bot y la clasificación la tomarán en menos de 30 segundos.' })
+    } catch (e) {
+      setIaMsg({ ok: false, text: e instanceof Error ? e.message : String(e) })
+    }
+    setIaLoading(false)
+  }
+
+  const handleClearIaKey = async () => {
+    setIaLoading(true)
+    setIaMsg(null)
+    try {
+      setIaCfg(await clearIaKey())
+      setIaMsg({ ok: true, text: 'Clave eliminada del panel. Se usará la del .env (si existe).' })
+    } catch (e) {
+      setIaMsg({ ok: false, text: e instanceof Error ? e.message : String(e) })
+    }
+    setIaLoading(false)
+  }
+
+  useEffect(() => { if (authed && section === 'configuracion') loadIaConfig() }, [authed, section])
 
   useEffect(() => { if (authed && section === 'visitas') { loadVisitas(); loadClics() } }, [authed, section])
   useEffect(() => { if (authed && section === 'auditoria') loadAuditoria() }, [authed, section])
@@ -683,6 +725,7 @@ export default function AdminPage({ store }: Props) {
     { id: 'noticias', icon: '📰', label: 'Noticias' },
     { id: 'visitas', icon: '👥', label: 'Visitas' },
     { id: 'auditoria', icon: '🧾', label: 'Auditoría' },
+    { id: 'configuracion', icon: '⚙️', label: 'Configuración' },
     // Visitas y auditoría son solo para el rol owner.
   ].filter(n => (n.id !== 'visitas' && n.id !== 'auditoria') || rol === 'owner')
 
@@ -1250,6 +1293,78 @@ export default function AdminPage({ store }: Props) {
               ))}
             </tbody>
           </table>
+        </Section>
+      )
+    }
+
+    if (section === 'configuracion') {
+      return (
+        <Section title="Configuración de IA" icon="⚙️" count={iaCfg?.configurada ? 1 : 0}>
+          <div style={{ padding: 16, maxWidth: 760 }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: '#1f2430' }}>API key de DeepSeek</h3>
+            <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 16px' }}>
+              La clave se guarda en la base de datos y la usan el bot <strong>Anay</strong> y la
+              clasificación automática de reportes. Si se deja vacía, se usa la que esté en el <code>.env</code>.
+            </p>
+
+            <div style={{ background: '#f8f9fb', border: '1px solid #e1e4e9', borderRadius: 10, padding: '12px 14px', marginBottom: 18 }}>
+              {iaLoading && !iaCfg ? (
+                <p style={{ margin: 0, fontSize: 13, color: '#6b7280' }}>Consultando estado…</p>
+              ) : !iaCfg ? (
+                <p style={{ margin: 0, fontSize: 13, color: '#6b7280' }}>Sin información. Pulsa «Actualizar».</p>
+              ) : (
+                <>
+                  <p style={{ margin: 0, fontSize: 13, color: '#1f2430' }}>
+                    {iaCfg.configurada
+                      ? <span className="tag tag-green">✓ Configurada</span>
+                      : <span className="tag tag-gray">Sin clave en el panel</span>}
+                    {iaCfg.configurada && (
+                      <span style={{ marginLeft: 10 }}>
+                        <code style={{ fontSize: 12.5 }}>{iaCfg.preview}</code>
+                      </span>
+                    )}
+                  </p>
+                  <p style={{ margin: '6px 0 0', fontSize: 12.5, color: '#6b7280' }}>
+                    Origen: {iaCfg.origen === 'db' ? 'panel de administración' : iaCfg.origen === 'env' ? 'archivo .env (respaldo)' : '—'}
+                    {iaCfg.actualizado_en && <> · Actualizada: {fmtDateTime(iaCfg.actualizado_en)}</>}
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Nueva API key</label>
+              <input
+                className="form-input"
+                type="password"
+                value={iaKeyInput}
+                autoComplete="new-password"
+                placeholder="sk-…"
+                disabled={iaLoading}
+                onChange={e => { setIaKeyInput(e.target.value); setIaMsg(null) }}
+                onKeyDown={e => { if (e.key === 'Enter') handleSaveIaKey() }}
+              />
+              <p style={{ fontSize: 12, color: '#6b7280', margin: '4px 0 0' }}>
+                Se guarda completa en la base de datos, pero el panel solo muestra los últimos 4 caracteres.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+              <button className="btn btn-primary" disabled={iaLoading || !iaKeyInput.trim()} onClick={handleSaveIaKey}>
+                {iaLoading ? 'Guardando…' : 'Guardar clave'}
+              </button>
+              <button className="btn btn-outline" disabled={iaLoading} onClick={loadIaConfig}>↻ Actualizar</button>
+              {iaCfg?.origen === 'db' && (
+                <button className="btn btn-red" disabled={iaLoading} onClick={handleClearIaKey}>
+                  Quitar (volver al .env)
+                </button>
+              )}
+            </div>
+
+            {iaMsg && (
+              <p style={{ fontSize: 13, margin: '14px 0 0', color: iaMsg.ok ? '#3f5410' : '#b42318' }}>{iaMsg.text}</p>
+            )}
+          </div>
         </Section>
       )
     }

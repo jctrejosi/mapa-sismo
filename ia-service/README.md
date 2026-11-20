@@ -53,14 +53,18 @@ Respuesta:
 
 ## Configuración
 
-Copiar `.env.example` a `.env` y poner la `DEEPSEEK_API_KEY_IA_SERVICE`.
+Copiar `.env.example` a `.env`. La API key se administra desde el panel web
+(`Configuración → API key`); `DEEPSEEK_API_KEY_IA_SERVICE` queda como respaldo
+si el panel no tiene una configurada.
 
 | Variable | Default | Descripción |
 |---|---|---|
-| `DEEPSEEK_API_KEY_IA_SERVICE` | — | API key de DeepSeek del servicio de IA |
+| `DEEPSEEK_API_KEY_IA_SERVICE` | — | API key de respaldo (la del panel tiene prioridad) |
 | `DEEPSEEK_MODEL` | `deepseek-chat` | Modelo a usar |
 | `DEEPSEEK_API_URL` | `https://api.deepseek.com` | URL base de la API |
 | `DEEPSEEK_TIMEOUT` | `30` | Timeout de la llamada (segundos) |
+| `BACKEND_URL` | `http://127.0.0.1:3000` | Backend del que se lee la clave del panel |
+| `INTERNAL_TOKEN` | — | Token interno (si falta, se usa `ADMIN_PASSWORD`) |
 | `IA_SERVICE_PORT` | `8100` | Puerto del servicio |
 | `CORS_ORIGIN` | `http://localhost:3000,...` | Orígenes permitidos |
 

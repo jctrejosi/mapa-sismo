@@ -62,8 +62,10 @@ $EDITOR .env
 
 - `POSTGRES_PASSWORD`: aleatoria, **solo letras y números** (entra en la URL).
 - `ADMIN_PASSWORD`, `ADMIN_EDIT`, `OWNER_PASSWORD`.
-- `DEEPSEEK_API_KEY_BOT` / `DEEPSEEK_API_KEY_IA_SERVICE` (sin ellas el chat y
-  la clasificación responden 503 con un mensaje claro).
+- La **API key de DeepSeek se configura desde el panel web** (`Configuración →
+  API key`), no hace falta fijarla en el `.env`. `DEEPSEEK_API_KEY_BOT` /
+  `DEEPSEEK_API_KEY_IA_SERVICE` quedan solo como respaldo (si el panel está
+  vacío) y `INTERNAL_TOKEN` es opcional (por defecto se usa `ADMIN_PASSWORD`).
 - Cloudinary/WhatsApp si se usan.
 
 ### 3. Red del edge y arranque
@@ -193,7 +195,7 @@ No hay workflows de GitHub: el despliegue lo hace el propio VPS.
 | `shared_edge not found` | El edge no está levantado: `cd /home/deploy/edge && docker compose up -d`. |
 | 502 en el dominio | Contenedor caído o nombre de host no coincide: `docker ps`, `docker logs monitor_web`. |
 | La API reinicia en bucle | DB no lista o migraciones fallan: `docker logs monitor_api`; revisa `.env`. |
-| 503 en el chat | Falta `DEEPSEEK_API_KEY_BOT` en `.env`; tras añadirla, `docker compose up -d backend`. |
+| 503 en el chat | No hay API key de DeepSeek: configúrala en el panel web (`Configuración → API key`) o define `DEEPSEEK_API_KEY_BOT` en `.env` como respaldo. |
 | 429 en el chat o la clasificación | Se agotó `LLM_DAILY_BUDGET_USD` para esa API key (UTC). Se reinicia solo a medianoche UTC o se ajusta en `.env`. |
 | El deploy no actualiza | Revisa `systemctl list-timers jcti-autodeploy.timer` y `journalctl -u jcti-autodeploy.service`. |
 | `dubious ownership` en git | Ejecuta como `deploy` (el script ya usa `safe.directory`). |

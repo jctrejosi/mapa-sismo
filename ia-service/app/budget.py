@@ -2,13 +2,14 @@
 
 Delega en `shared.llm_budget`: si usa la misma API key que el bot, ambos suman
 al mismo límite diario (el límite es por clave, no por servicio).
+
+La clave se recibe por parámetro (no se lee de la configuración aquí) porque
+puede venir del panel admin y cambiar en caliente.
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
-
-from . import config
 
 
 def _bootstrap_shared() -> None:
@@ -27,16 +28,16 @@ from shared import llm_budget as _budget  # noqa: E402
 BudgetExceeded = _budget.BudgetExceeded
 
 
-def check() -> None:
-    _budget.check(config.DEEPSEEK_API_KEY)
+def check(api_key: str) -> None:
+    _budget.check(api_key)
 
 
-def record(usage: dict | None) -> dict:
-    return _budget.record(config.DEEPSEEK_API_KEY, usage)
+def record(api_key: str, usage: dict | None) -> dict:
+    return _budget.record(api_key, usage)
 
 
-def status() -> dict:
-    return _budget.status(config.DEEPSEEK_API_KEY)
+def status(api_key: str) -> dict:
+    return _budget.status(api_key)
 
 
 def token_limit() -> int:

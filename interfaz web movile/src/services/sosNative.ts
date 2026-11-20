@@ -1,0 +1,23 @@
+import { registerPlugin } from '@capacitor/core'
+
+export interface PluginListenerHandle {
+  remove: () => Promise<void>
+}
+
+/**
+ * Plugin nativo local "SosBeacon" (ver SosBeaconPlugin.java / SosBeaconPlugin.swift).
+ * Anuncia una baliza BLE con el mensaje de auxilio y permite confirmar (ACK)
+ * desde el dispositivo cercano.
+ */
+export interface SosBeaconPlugin {
+  startAdvertising(options: { payload: string }): Promise<{ ok: boolean }>
+  stopAdvertising(): Promise<{ ok: boolean }>
+  startPowerGesture(): Promise<{ ok: boolean }>
+  stopPowerGesture(): Promise<{ ok: boolean }>
+  addListener(
+    eventName: 'acknowledged' | 'powerTriple',
+    listener: (data: any) => void,
+  ): Promise<PluginListenerHandle>
+}
+
+export const SosBeacon = registerPlugin<SosBeaconPlugin>('SosBeacon')

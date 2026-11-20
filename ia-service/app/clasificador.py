@@ -88,6 +88,7 @@ async def clasificar(
     descripcion: str,
     tipo_actual: str | None,
     tipos_posibles: list[str],
+    api_key: str,
 ) -> str:
     """Clasifica la descripción y devuelve un tipo de la lista permitida."""
     tipo_actual_limpio = (tipo_actual or "").strip()
@@ -113,11 +114,11 @@ async def clasificar(
     }
 
     # Si la API key agotó su presupuesto diario, se corta antes de la llamada.
-    budget.check()
+    budget.check(api_key)
 
     async with httpx.AsyncClient(
         headers={
-            "Authorization": f"Bearer {config.DEEPSEEK_API_KEY}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
         timeout=config.DEEPSEEK_TIMEOUT,
@@ -127,7 +128,7 @@ async def clasificar(
         data = resp.json()
 
     # Contabiliza el consumo en el presupuesto de la API key (compartido con el bot).
-    budget.record(data.get("usage"))
+    budget.record(api_key, data.get("usage"))
 
     contenido = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
     return _match_tipo(contenido, tipos_posibles)
