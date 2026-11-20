@@ -24,9 +24,10 @@ puerto por servicio, así que ambas apps FastAPI se montan en una app ASGI
 
    | Variable | Valor |
    |---|---|
-   | `DEEPSEEK_API_KEY_BOT` | la API key de DeepSeek del bot |
+   | `DEEPSEEK_API_KEY_BOT` | clave de respaldo (la del panel admin tiene prioridad) |
    | `DEEPSEEK_MODEL` | `deepseek-chat` (default) |
    | `BACKEND_URL` | `https://monitor-sismico.jcti.xyz` (sin `/api`) |
+   | `INTERNAL_TOKEN` | token interno para leer la clave del panel (si falta, `ADMIN_PASSWORD`) |
    | `CORS_ORIGIN` | orígenes de los frontends (default en código) |
 
 4. Deploy. El servicio escucha en el `$PORT` que inyecta Render.

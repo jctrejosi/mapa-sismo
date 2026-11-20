@@ -54,17 +54,20 @@ class ClasificarResponse(BaseModel):
 
 @app.get("/health")
 async def health():
+    api_key = await config.get_api_key()
     return {
         "status": "ok",
         "model": config.DEEPSEEK_MODEL,
-        "budget": budget.status(),
+        "api_key_configurada": bool(api_key),
+        "budget": budget.status(api_key),
     }
 
 
 @app.post("/clasificar", response_model=ClasificarResponse)
 async def clasificar(req: ClasificarRequest):
-    if not config.DEEPSEEK_API_KEY:
-        raise HTTPException(status_code=503, detail="DEEPSEEK_API_KEY_IA_SERVICE no está configurada")
+    api_key = await config.get_api_key()
+    if not api_key:
+        raise HTTPException(status_code=503, detail="La API key de DeepSeek no está configurada")
 
     tipos = clasificador.normalizar_tipos(req.tipos_posibles)
     try:
@@ -72,6 +75,7 @@ async def clasificar(req: ClasificarRequest):
             descripcion=req.descripcion,
             tipo_actual=req.tipo_actual,
             tipos_posibles=tipos,
+            api_key=api_key,
         )
     except budget.BudgetExceeded as exc:
         # La API key agotó su presupuesto diario. El backend ignora este error

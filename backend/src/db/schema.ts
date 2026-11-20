@@ -401,3 +401,16 @@ export const clics = pgTable(
 );
 
 export type Clic = typeof clics.$inferSelect;
+
+// ── Ajustes administrables desde el panel ───────────────────────────────────
+// Pares clave/valor para configuración que no debe vivir fija en el .env
+// (p. ej. la API key de DeepSeek). Los escribe el panel admin y los leen el
+// bot y el ia-service por el endpoint interno del backend.
+
+export const ajustes = pgTable('ajustes', {
+  clave: varchar('clave', { length: 80 }).primaryKey(),
+  valor: text('valor').notNull(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Ajuste = typeof ajustes.$inferSelect;
