@@ -36,7 +36,8 @@ COPY --from=backend-build /build/dist /app/backend/dist
 COPY backend/package.json /app/backend/package.json
 COPY backend/drizzle /app/backend/drizzle
 
-# Bot + IA (app combinada de deploy-ai)
+# Bot + IA (app combinada de deploy-ai) + presupuesto compartido por API key
+COPY shared /app/shared
 COPY bot/app /app/bot_app
 COPY ia-service/app /app/ia_app
 COPY deploy-ai/app.py /app/app.py

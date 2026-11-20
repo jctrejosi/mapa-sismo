@@ -1,2 +1,15 @@
-# Logs generados por node setup.js (se regeneran en cada ejecución)
+# Logs generados por node dev.js (se regeneran en cada ejecución)
 logs/
+
+# Respaldos generados por node dev.js --backup-db
+backups/*.dump
+
+# Secretos de despliegue (solo en el servidor)
+.env
+
+# Estado local del presupuesto por API key
+.llm-usage.json
+
+# Python
+__pycache__/
+*.pyc

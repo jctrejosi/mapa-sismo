@@ -1,8 +1,9 @@
-# SolidaridadCO — despliegue local de la aplicación.
-# En local se usa un PostgreSQL propio (servicio `db`); producción usa Supabase.
+# Monitor sísmico — despliegue local de la aplicación.
+# En local se usa un PostgreSQL propio (servicio `db`); producción usa
+# PostgreSQL en el VPS (ver docker-compose.yml de la raíz).
 #
-#   node setup.js            -> producción local (imágenes construidas: NestJS + nginx)
-#   node setup.js --dev      -> desarrollo (hot reload: nest start --watch + Vite HMR)
+#   node dev.js               -> desarrollo: BD en Docker + servicios en el host (hot reload)
+#   docker compose --profile prod up -d --build  -> producción local (NestJS + nginx)
 #
 # Perfiles:
 #   - "prod": servicios de producción local (servidos por nginx)
@@ -10,18 +11,18 @@
 #
 # Nombre de proyecto único: evita colisionar con otros compose del equipo que
 # también se ejecutan desde una carpeta llamada "db" (mercaldas-ecommerce, tesis).
-name: redsolidaria
+name: monitor_sismico
 
 services:
   # ── PostgreSQL local (solo desarrollo) ────────────────────────────────
-  # Producción apunta a Supabase; en local se usa este Postgres para no tocar
-  # los datos reales. El backend aplica las migraciones al arrancar.
+  # Producción usa PostgreSQL en el VPS; en local se usa este contenedor para
+  # no tocar los datos reales. El backend aplica las migraciones al arrancar.
   db:
     image: postgres:16-alpine
-    container_name: redsolidaria-db
+    container_name: monitor-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: redsolidaria
+      POSTGRES_DB: monitor_sismico
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -29,7 +30,7 @@ services:
     volumes:
       - local_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d redsolidaria"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d monitor_sismico"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -37,7 +38,7 @@ services:
   # ── Producción local (build) ─────────────────────────────────────────
   backend:
     build: ../backend
-    container_name: redsolidaria-backend
+    container_name: monitor-backend
     profiles: ["prod"]
     restart: unless-stopped
     depends_on:
@@ -45,14 +46,14 @@ services:
         condition: service_healthy
     environment:
       # PostgreSQL local (solo desarrollo)
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/redsolidaria
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/monitor_sismico
       DB_SSL: "false"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       ADMIN_EDIT: ${ADMIN_EDIT:-admin-edit-2026}
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
       PORT: "3000"
       UPLOAD_DIR: /app/uploads
-      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081
+      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081,https://localhost,capacitor://localhost
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
@@ -74,7 +75,7 @@ services:
 
   frontend:
     build: "../interfaz web"
-    container_name: redsolidaria-frontend
+    container_name: monitor-frontend
     profiles: ["prod"]
     restart: unless-stopped
     depends_on:
@@ -84,7 +85,7 @@ services:
 
   frontend-admin:
     build: "../interfaz web admin"
-    container_name: redsolidaria-admin
+    container_name: monitor-admin
     profiles: ["prod"]
     restart: unless-stopped
     depends_on:
@@ -95,7 +96,7 @@ services:
   # ── Chatbot Anay (FastAPI + DeepSeek) — lo usa el frontend vía /bot/* ──
   bot:
     build: ../bot
-    container_name: redsolidaria-bot
+    container_name: monitor-bot
     restart: unless-stopped
     depends_on:
       - backend
@@ -112,7 +113,7 @@ services:
   # ── Servicio de IA (clasificación de reportes con DeepSeek) — lo usa el backend ──
   ia-service:
     build: ../ia-service
-    container_name: redsolidaria-ia
+    container_name: monitor-ia
     restart: unless-stopped
     # Las credenciales de DeepSeek viven en ia-service/.env (no se duplican).
     env_file: ../ia-service/.env
@@ -129,18 +130,18 @@ services:
     build:
       context: ../backend
       target: build
-    container_name: redsolidaria-backend-dev
+    container_name: monitor-backend-dev
     profiles: ["dev"]
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/redsolidaria
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/monitor_sismico
       DB_SSL: "false"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       ADMIN_EDIT: ${ADMIN_EDIT:-admin-edit-2026}
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
       PORT: "3000"
       UPLOAD_DIR: /app/uploads
-      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081
+      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:8081,https://localhost,capacitor://localhost
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
@@ -165,7 +166,7 @@ services:
     build:
       context: "../interfaz web"
       target: build
-    container_name: redsolidaria-frontend-dev
+    container_name: monitor-frontend-dev
     profiles: ["dev"]
     restart: unless-stopped
     depends_on:
@@ -185,7 +186,7 @@ services:
     build:
       context: "../interfaz web admin"
       target: build
-    container_name: redsolidaria-admin-dev
+    container_name: monitor-admin-dev
     profiles: ["dev"]
     restart: unless-stopped
     depends_on:

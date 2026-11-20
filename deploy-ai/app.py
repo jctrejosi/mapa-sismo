@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
+# `shared/` (presupuesto por API key) vive en /app/shared junto a app.py.
+sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / "bot_app"))
 sys.path.insert(0, str(BASE / "ia_app"))
 

@@ -32,7 +32,7 @@ function PuntoMapa({ punto, necesidades, eventos, sectores }: { punto: PuntoApoy
       })
       : L.divIcon({
         className: '',
-        html: '<div style="width:32px;height:32px;border-radius:50%;background:#003893;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px">🏪</div>',
+        html: '<div style="width:32px;height:32px;border-radius:50%;background:#5f7a1a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px">🏪</div>',
         iconSize: [32, 32], iconAnchor: [16, 16],
       })
     L.marker([punto.lat, punto.lng], { icon: iconP }).addTo(map).bindPopup(`<b>${punto.nombre}</b>`)
@@ -51,21 +51,21 @@ function PuntoMapa({ punto, necesidades, eventos, sectores }: { punto: PuntoApoy
       if (!s) continue
       const atendida = n.estado === 'atendida'
       const enProceso = n.estado === 'requiere' && !!n.responsable
-      const color = atendida ? '#2E9E5B' : enProceso ? '#EAB308' : '#CE1126'
+      const color = atendida ? '#94b43b' : enProceso ? '#7e9a2f' : '#3f5410'
       const blink = atendida ? '' : ' marker-blink'
       const icon = L.divIcon({
         className: '',
         html: `<div class="marker-dot${blink}" style="background:${color}"></div>`,
         iconSize: [16, 16], iconAnchor: [8, 8],
       })
-      const label = atendida ? '✅ Atendida' : enProceso ? '🟠 En proceso' : '🔴 Pendiente'
+      const label = atendida ? '✅ Atendida' : enProceso ? '🟢 En proceso' : '⚪ Pendiente'
       const mk = L.marker([s.lat, s.lng], { icon }).addTo(map)
       mk.bindPopup(`<b>${n.tipo}</b> — ${label}<br>${(n.descripcion || '').slice(0, 120)}`)
       markersRef.current.push(mk)
     }
     // Eventos del punto: azul = activo (titila), gris = terminado.
     for (const ev of eventos) {
-      const color = ev.activo ? '#2563EB' : '#9AA0AC'
+      const color = ev.activo ? '#647e1e' : '#9AA0AC'
       const blink = ev.activo ? ' marker-blink' : ''
       const icon = L.divIcon({
         className: '',
@@ -112,18 +112,18 @@ export default function DashboardPage({ store }: Props) {
   const pct = total > 0 ? Math.round((atendidas / total) * 100) : 0
 
   const pieData = [
-    { name: 'Atendidas', value: atendidas, color: '#2E9E5B' },
-    { name: 'En proceso', value: enProceso, color: '#E08E00' },
-    { name: 'Sin asignar', value: sinAsignar, color: '#CE1126' },
+    { name: 'Atendidas', value: atendidas, color: '#647e1e' },
+    { name: 'En proceso', value: enProceso, color: '#647e1e' },
+    { name: 'Sin asignar', value: sinAsignar, color: '#5f7a1a' },
   ].filter(d => d.value > 0)
 
   const stats = [
-    { key: 'sectores', icon: '📍', label: 'Sectores activos', value: ciudadSectores.length, color: '#003893' },
+    { key: 'sectores', icon: '📍', label: 'Sectores activos', value: ciudadSectores.length, color: '#5f7a1a' },
     { key: 'necesidades', icon: '📋', label: 'Necesidades reportadas', value: total, color: '#1f2430' },
-    { key: 'sin_asignar', icon: '🟥', label: 'Sin asignar', value: sinAsignar, color: '#CE1126' },
-    { key: 'en_proceso', icon: '🟧', label: 'En proceso', value: enProceso, color: '#E08E00' },
-    { key: 'atendidas', icon: '✅', label: 'Atendidas', value: atendidas, color: '#2E9E5B' },
-    { key: 'ofrecimientos', icon: '🤝', label: 'Ofrecimientos disponibles', value: ciudadOfrecimientos.length, color: '#003893' },
+    { key: 'sin_asignar', icon: '🟥', label: 'Sin asignar', value: sinAsignar, color: '#5f7a1a' },
+    { key: 'en_proceso', icon: '🟧', label: 'En proceso', value: enProceso, color: '#647e1e' },
+    { key: 'atendidas', icon: '✅', label: 'Atendidas', value: atendidas, color: '#647e1e' },
+    { key: 'ofrecimientos', icon: '🤝', label: 'Ofrecimientos disponibles', value: ciudadOfrecimientos.length, color: '#5f7a1a' },
   ]
 
   const sectorNombre = (id: number) => sectores.find(s => s.id === id)?.nombre ?? 'Sector'
@@ -268,15 +268,15 @@ export default function DashboardPage({ store }: Props) {
                     </PieChart>
                   </ResponsiveContainer>
                   <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                    <span style={{ fontSize: 32, fontWeight: 800, color: '#003893', fontFamily: "'Work Sans', sans-serif" }}>{pct}%</span>
+                    <span style={{ fontSize: 32, fontWeight: 800, color: '#5f7a1a', fontFamily: "'Work Sans', sans-serif" }}>{pct}%</span>
                     <span style={{ fontSize: 11, color: '#6b7280', fontWeight: 600 }}>atendido</span>
                   </div>
                 </div>
                 <div style={{ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {[
-                    { label: 'Atendidas', value: atendidas, color: '#2E9E5B' },
-                    { label: 'En proceso', value: enProceso, color: '#E08E00' },
-                    { label: 'Sin asignar', value: sinAsignar, color: '#CE1126' },
+                    { label: 'Atendidas', value: atendidas, color: '#647e1e' },
+                    { label: 'En proceso', value: enProceso, color: '#647e1e' },
+                    { label: 'Sin asignar', value: sinAsignar, color: '#5f7a1a' },
                   ].map(item => (
                     <button
                       key={item.label}
@@ -314,13 +314,13 @@ export default function DashboardPage({ store }: Props) {
                       onClick={() => setPuntoModal(p)}
                       title="Ver reportes atendidos y eventos del punto"
                       style={{ padding: 14, border: '1px solid #e1e4e9', cursor: 'pointer', transition: 'box-shadow .15s, transform .15s' }}
-                      onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,56,147,0.15)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
+                      onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(95,122,26,0.15)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
                       onMouseLeave={e => { e.currentTarget.style.boxShadow = ''; e.currentTarget.style.transform = '' }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         {p.imagen
                           ? <img src={p.imagen} alt={p.nombre} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', border: '1px solid #e1e4e9', flexShrink: 0 }} />
-                          : <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#e8eeff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>🏪</div>}
+                          : <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#eef3df', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>🏪</div>}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 14, fontWeight: 800, color: '#1f2430', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.nombre}</div>
                           <div style={{ fontSize: 11.5, color: '#6b7280' }}>{p.tipo || 'Punto de apoyo'}</div>
@@ -329,7 +329,7 @@ export default function DashboardPage({ store }: Props) {
                       </div>
                       <div style={{ marginTop: 10, fontSize: 12.5, color: '#6b7280', display: 'flex', flexDirection: 'column', gap: 3 }}>
                         <div>📋 Necesidades asignadas: <strong style={{ color: '#1f2430' }}>{total}</strong></div>
-                        <div>🔴 Pendientes: <strong style={{ color: '#CE1126' }}>{sinAsignar}</strong> · 🟠 En proceso: <strong style={{ color: '#E08E00' }}>{enProceso}</strong> · ✅ Atendidas: <strong style={{ color: '#2E9E5B' }}>{atendidas}</strong></div>
+                        <div>⚪ Pendientes: <strong style={{ color: '#5f7a1a' }}>{sinAsignar}</strong> · 🟢 En proceso: <strong style={{ color: '#647e1e' }}>{enProceso}</strong> · ✅ Atendidas: <strong style={{ color: '#647e1e' }}>{atendidas}</strong></div>
                         <div>📅 Eventos: <strong style={{ color: '#1f2430' }}>{evs}</strong></div>
                       </div>
                     </div>
@@ -351,9 +351,9 @@ export default function DashboardPage({ store }: Props) {
                         <span style={{ fontSize: 12, color: '#6b7280' }}>{t.atendidas}/{t.total} atendidas</span>
                       </div>
                       <div style={{ height: 10, borderRadius: 999, background: '#f0f0f0', overflow: 'hidden', display: 'flex' }}>
-                        {t.atendidas > 0 && <div style={{ width: `${(t.atendidas / t.total) * 100}%`, background: '#2E9E5B', transition: 'width 0.3s' }} />}
-                        {t.enProceso > 0 && <div style={{ width: `${(t.enProceso / t.total) * 100}%`, background: '#E08E00' }} />}
-                        {t.sinAsignar > 0 && <div style={{ width: `${(t.sinAsignar / t.total) * 100}%`, background: '#CE1126' }} />}
+                        {t.atendidas > 0 && <div style={{ width: `${(t.atendidas / t.total) * 100}%`, background: '#647e1e', transition: 'width 0.3s' }} />}
+                        {t.enProceso > 0 && <div style={{ width: `${(t.enProceso / t.total) * 100}%`, background: '#647e1e' }} />}
+                        {t.sinAsignar > 0 && <div style={{ width: `${(t.sinAsignar / t.total) * 100}%`, background: '#5f7a1a' }} />}
                       </div>
                     </div>
                   ))}
@@ -374,9 +374,9 @@ export default function DashboardPage({ store }: Props) {
                         <span style={{ fontSize: 12, color: '#6b7280' }}>{s.atendidas}/{s.total}</span>
                       </div>
                       <div style={{ height: 10, borderRadius: 999, background: '#f0f0f0', overflow: 'hidden', display: 'flex' }}>
-                        {s.atendidas > 0 && <div style={{ width: `${(s.atendidas / s.total) * 100}%`, background: '#2E9E5B' }} />}
-                        {s.enProceso > 0 && <div style={{ width: `${(s.enProceso / s.total) * 100}%`, background: '#E08E00' }} />}
-                        {s.sinAsignar > 0 && <div style={{ width: `${(s.sinAsignar / s.total) * 100}%`, background: '#CE1126' }} />}
+                        {s.atendidas > 0 && <div style={{ width: `${(s.atendidas / s.total) * 100}%`, background: '#647e1e' }} />}
+                        {s.enProceso > 0 && <div style={{ width: `${(s.enProceso / s.total) * 100}%`, background: '#647e1e' }} />}
+                        {s.sinAsignar > 0 && <div style={{ width: `${(s.sinAsignar / s.total) * 100}%`, background: '#5f7a1a' }} />}
                       </div>
                     </div>
                   ))}
@@ -414,9 +414,9 @@ export default function DashboardPage({ store }: Props) {
           const detSector = sectores.find(s => s.id === det.sector_id)
           const detEstado = det.estado === 'atendida'
             ? { label: '✅ Atendida', cls: 'tag tag-green' }
-            : det.responsable ? { label: '🟠 En proceso', cls: 'tag tag-orange' }
-            : { label: '🔴 Sin asignar', cls: 'tag tag-red' }
-          const detPrioridad = det.prioridad === 'alta' ? '🔴 Alta' : det.prioridad === 'baja' ? '🟢 Baja' : '🟠 Media'
+            : det.responsable ? { label: '🟢 En proceso', cls: 'tag tag-orange' }
+            : { label: '⚪ Sin asignar', cls: 'tag tag-red' }
+          const detPrioridad = det.prioridad === 'alta' ? '⚪ Alta' : det.prioridad === 'baja' ? '🟢 Baja' : '🟢 Media'
           return (
             <Modal title={`📋 ${needLabel(det.tipo)}`} onClose={() => setDetailNeed(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setDetailNeed(null)} wide>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -448,8 +448,8 @@ export default function DashboardPage({ store }: Props) {
                 </div>
 
                 {det.responsable && (
-                  <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8, padding: '10px 12px' }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: '#9A6A00', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🙋 En proceso con</div>
+                  <div style={{ background: '#f6f9ee', border: '1px solid #dfe7c8', borderRadius: 8, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 11, fontWeight: 800, color: '#4a6113', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🙋 En proceso con</div>
                     <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#1f2430' }}>{det.responsable.nombre}{det.responsable.telefono ? ` · 📞 ${det.responsable.telefono}` : ''}</p>
                   </div>
                 )}
@@ -485,7 +485,7 @@ export default function DashboardPage({ store }: Props) {
         {mapPunto && (
           <Modal title={`🗺️ Mapa — ${mapPunto.nombre}`} onClose={() => setMapPunto(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setMapPunto(null)} wide>
             <PuntoMapa punto={mapPunto} necesidades={necesidades.filter(n => n.ayuda_punto_apoyo_id === mapPunto.id)} eventos={eventos.filter(e => e.punto?.id === mapPunto.id)} sectores={sectores} />
-            <p style={{ fontSize: 12, color: '#9AA0AC', margin: '10px 0 0' }}>🔴 Pendiente · 🟠 En proceso (titilan) · ✅ Atendida · 🟦 Evento activo (titila) · ⚪ Evento terminado</p>
+            <p style={{ fontSize: 12, color: '#9AA0AC', margin: '10px 0 0' }}>⚪ Pendiente · 🟢 En proceso (titilan) · ✅ Atendida · 🟦 Evento activo (titila) · ⚪ Evento terminado</p>
           </Modal>
         )}
         {/* Modal con el detalle del punto de apoyo: reportes que atendió + eventos que hizo */}
@@ -499,7 +499,7 @@ export default function DashboardPage({ store }: Props) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   {p.imagen
                     ? <img src={p.imagen} alt={p.nombre} style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '1px solid #e1e4e9', flexShrink: 0 }} />
-                    : <div style={{ width: 56, height: 56, borderRadius: '50%', background: '#e8eeff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>🏪</div>}
+                    : <div style={{ width: 56, height: 56, borderRadius: '50%', background: '#eef3df', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>🏪</div>}
                   <div>
                     <div style={{ fontSize: 15, fontWeight: 800, color: '#1f2430' }}>{p.nombre}</div>
                     <div style={{ fontSize: 12.5, color: '#6b7280' }}>{p.tipo || 'Punto de apoyo'}{p.direccion ? ` · ${p.direccion}` : ''}</div>
@@ -516,8 +516,8 @@ export default function DashboardPage({ store }: Props) {
                       {nsPunto.map(n => {
                         const st = n.estado === 'atendida'
                           ? { label: '✅ Atendida', cls: 'tag tag-green' }
-                          : n.responsable ? { label: '🟠 En proceso', cls: 'tag tag-orange' }
-                          : { label: '🔴 Sin asignar', cls: 'tag tag-red' }
+                          : n.responsable ? { label: '🟢 En proceso', cls: 'tag tag-orange' }
+                          : { label: '⚪ Sin asignar', cls: 'tag tag-red' }
                         return (
                           <div
                             key={n.id}

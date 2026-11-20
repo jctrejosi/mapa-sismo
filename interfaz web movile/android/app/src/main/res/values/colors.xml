@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta institucional (sobreescribe la de Capacitor) -->
+    <color name="colorPrimary">#5F7A1A</color>
+    <color name="colorPrimaryDark">#3F5410</color>
+    <color name="colorAccent">#94B43B</color>
+</resources>

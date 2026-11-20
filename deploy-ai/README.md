@@ -26,7 +26,7 @@ puerto por servicio, así que ambas apps FastAPI se montan en una app ASGI
    |---|---|
    | `DEEPSEEK_API_KEY_BOT` | la API key de DeepSeek del bot |
    | `DEEPSEEK_MODEL` | `deepseek-chat` (default) |
-   | `BACKEND_URL` | `https://redsolidaria.onrender.com` (sin `/api`) |
+   | `BACKEND_URL` | `https://monitor-sismico.jcti.xyz` (sin `/api`) |
    | `CORS_ORIGIN` | orígenes de los frontends (default en código) |
 
 4. Deploy. El servicio escucha en el `$PORT` que inyecta Render.
@@ -42,11 +42,11 @@ puerto por servicio, así que ambas apps FastAPI se montan en una app ASGI
 ## Correr igual en local (Docker)
 
 ```bash
-docker build -f deploy-ai/Dockerfile -t redsolidaria-ai .
-docker run --env-file bot/.env -p 8000:8000 redsolidaria-ai
+docker build -f deploy-ai/Dockerfile -t monitor-sismico-ai .
+docker run --env-file bot/.env -p 8000:8000 monitor-sismico-ai
 # Bot:  http://localhost:8000/chat
 # IA:   http://localhost:8000/ia/clasificar
 ```
 
-> En local con `node setup.js --dev` el bot (8000) y el ia-service (8100) se
+> En local con `node dev.js` el bot (8000) y el ia-service (8100) se
 > levantan por separado; este contenedor combinado es solo para Render.

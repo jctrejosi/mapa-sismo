@@ -325,7 +325,7 @@ ${needs.length === 0 ? '<p style="color:#6b7280">Sin necesidades asignadas.</p>'
 <h2>📅 Eventos del punto</h2>
 ${evs.length === 0 ? '<p style="color:#6b7280">Sin eventos registrados.</p>' : `<table><thead><tr><th>Evento</th><th>Período</th><th>Dirección</th><th>Estado</th></tr></thead><tbody>\n${filasEventos}\n</tbody></table>`}
 
-<p class="pie">SolidaridadCO — Informe generado el ${new Date().toLocaleString('es-CO')}</p>
+<p class="pie">Monitor sísmico — Informe generado el ${new Date().toLocaleString('es-CO')}</p>
 </body>
 </html>`;
   }
@@ -469,7 +469,7 @@ ${evs.length === 0 ? '<p style="color:#6b7280">Sin eventos registrados.</p>' : `
 
           // ── Pie ──
           doc.font('Helvetica').fontSize(10).fillColor('#9AA0AC')
-            .text(`SolidaridadCO - Informe generado el ${new Date().toLocaleString('es-CO')}`, 40, doc.y + 16);
+            .text(`Monitor sísmico - Informe generado el ${new Date().toLocaleString('es-CO')}`, 40, doc.y + 16);
 
           doc.end();
         } catch (err) {

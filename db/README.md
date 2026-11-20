@@ -1,8 +1,8 @@
-# SolidaridadCO — Carpeta `db`
+# Monitor sísmico — Carpeta `db`
 
 Orquesta la **base de datos local (PostgreSQL en Docker)** y guarda los datos y
-las herramientas relacionadas. Los servicios (backend, web, admin, bot) los
-levanta `setup.js` en el host; **lo único que corre en Docker aquí es la BD**.
+las herramientas relacionadas. Los servicios (backend, web, admin, bot, IA) los
+levanta `dev.js` en el host; **lo único que corre en Docker aquí es la BD**.
 
 ## Contenido
 
@@ -31,7 +31,7 @@ docker compose -f db/docker-compose.yml up -d db   # PostgreSQL local en :5435
 db/scripts/backup.sh
 ```
 
-Genera `db/backups/redsolidaria_<fecha>.sql.gz` (volcado comprimido con fecha/hora).
+Genera `db/backups/monitor-sismico_<fecha>.sql.gz` (volcado comprimido con fecha/hora).
 Requiere la BD local arriba. Los backups no se suben a git (ver `db/.gitignore`).
 
 ## Traer datos de producción a local
@@ -49,9 +49,14 @@ la base local arriba. Si el backend no está compilado, lo compila primero.
 Desde la raíz del repo:
 
 ```bash
-node setup.js            # levanta backend + web + admin + bot en el host y la BD en Docker
-node setup.js --down     # detiene los servicios locales y la BD (conserva los datos)
-node setup.js --reset    # borra la BD y monta todo desde cero
+node dev.js            # monta backend + web + admin + bot + IA en el host y la BD en Docker
+node dev.js --init     # primer arranque: .env + dependencias + build + migraciones + semilla
+node dev.js --stop     # detiene los servicios (la BD sigue corriendo)
+node dev.js --db-stop  # detiene PostgreSQL local (conserva los datos)
+node dev.js --migrate  # aplica migraciones y siembra backups/bk.sql si la BD está vacía
+node dev.js --backup-db            # respaldo en backups/monitor-sismico_<fecha>.dump
+node dev.js --restore-db[=<ruta>]  # restaura un .dump (drop + create)
 ```
 
-Los logs quedan en `logs/` (backend, web, admin, bot, db).
+Los logs quedan en `logs/` (backend, web, admin, bot, ia). El launcher es solo
+local: aborta si `DATABASE_URL` no apunta a esta máquina.

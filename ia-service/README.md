@@ -1,6 +1,6 @@
 # ia-service — Clasificación inteligente del tipo de reportes
 
-Servicio de IA de SolidaridadCO: clasifica el **tipo de ayuda** de un reporte
+Servicio de IA de Monitor sísmico: clasifica el **tipo de ayuda** de un reporte
 de necesidad usando la **API de DeepSeek**. Es un servicio **interno**: lo llama
 el backend al momento de crear un reporte, el usuario **nunca ve** esta
 clasificación.

@@ -1,4 +1,4 @@
-"""Servicio de IA de SolidaridadCO — clasificación inteligente de reportes.
+"""Servicio de IA de Monitor sísmico — clasificación inteligente de reportes.
 
 Clasifica el tipo de ayuda de un reporte de necesidad usando la API de
 DeepSeek. Es un servicio INTERNO: lo llama el backend al crear un reporte
@@ -14,14 +14,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import config
+from . import budget, config
 from . import clasificador
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("ia.main")
 
 app = FastAPI(
-    title="SolidaridadCO IA Service",
+    title="Monitor sísmico IA Service",
     description="Clasificación inteligente del tipo de ayuda de reportes (DeepSeek).",
     version="0.1.0",
 )
@@ -54,7 +54,11 @@ class ClasificarResponse(BaseModel):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "model": config.DEEPSEEK_MODEL}
+    return {
+        "status": "ok",
+        "model": config.DEEPSEEK_MODEL,
+        "budget": budget.status(),
+    }
 
 
 @app.post("/clasificar", response_model=ClasificarResponse)
@@ -69,6 +73,10 @@ async def clasificar(req: ClasificarRequest):
             tipo_actual=req.tipo_actual,
             tipos_posibles=tipos,
         )
+    except budget.BudgetExceeded as exc:
+        # La API key agotó su presupuesto diario. El backend ignora este error
+        # y deja el reporte con el tipo original; no se rompe el registro.
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         log.exception("Error clasificando reporte")
         raise HTTPException(status_code=502, detail=f"Error del proveedor de IA: {exc}") from exc

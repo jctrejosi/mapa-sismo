@@ -299,7 +299,7 @@ export const auditoria = pgTable(
 
 export type Auditoria = typeof auditoria.$inferSelect;
 
-// ── Puntos de apoyo (lugares físicos que ofrece la red solidaria) ──────────
+// ── Puntos de apoyo (lugares físicos que ofrece la red de Monitor sísmico) ──────────
 // Cada punto tiene dirección, teléfono e imagen; aparece como marcador en el mapa.
 
 export const puntosApoyo = pgTable(

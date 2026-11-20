@@ -1,5 +1,5 @@
 /**
- * Cliente HTTP para la API de SolidaridadCO (NestJS).
+ * Cliente HTTP para la API de Monitor sísmico (NestJS).
  * - En producción nginx proxya /api y /uploads al backend.
  * - En desarrollo Vite proxya /api (ver vite.config.ts).
  */
@@ -9,7 +9,7 @@ const RAW_API_URL: string = (import.meta.env.VITE_API_URL as string) || '/api'
 /**
  * URL base de la API. El backend sirve todo bajo /api (NestJS con prefijo
  * global), así que normalizamos: si VITE_API_URL viene sin el sufijo
- * (p. ej. https://redsolidaria.onrender.com), se lo agregamos automáticamente.
+ * (p. ej. https://monitor-sismico.jcti.xyz), se lo agregamos automáticamente.
  */
 export const API_URL: string = RAW_API_URL.endsWith('/api')
   ? RAW_API_URL

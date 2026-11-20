@@ -6,11 +6,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY_BOT", "")
-DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-flash")
 DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com")
 DEEPSEEK_TIMEOUT = float(os.getenv("DEEPSEEK_TIMEOUT", "45"))
+# El modo "thinking" de deepseek-flash cuesta más tokens de salida y obliga a
+# devolver reasoning_content; el bot usa el modo normal (desactivado).
+DEEPSEEK_THINKING = os.getenv("DEEPSEEK_THINKING", "disabled").strip().lower() == "enabled"
 
-# Backend de SolidaridadCO (NestJS): el bot guarda/consulta a través de su API
+# Backend de Monitor sísmico (NestJS): el bot guarda/consulta a través de su API
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:3000").rstrip("/")
 BACKEND_TIMEOUT = float(os.getenv("BACKEND_TIMEOUT", "20"))
 

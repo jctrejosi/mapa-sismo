@@ -1,1 +1,1 @@
-"""Servicio de IA de SolidaridadCO."""
+"""Servicio de IA de Monitor sísmico."""

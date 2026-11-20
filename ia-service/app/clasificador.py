@@ -13,7 +13,7 @@ import re
 
 import httpx
 
-from . import config
+from . import budget, config
 
 log = logging.getLogger("ia.clasificador")
 
@@ -107,7 +107,13 @@ async def clasificar(
         "temperature": 0.1,
         "max_tokens": 60,
         "stream": False,
+        # Sin razonamiento: la clasificación solo necesita la categoría y así
+        # se evita gastar tokens de salida del presupuesto compartido.
+        "thinking": {"type": "disabled"},
     }
+
+    # Si la API key agotó su presupuesto diario, se corta antes de la llamada.
+    budget.check()
 
     async with httpx.AsyncClient(
         headers={
@@ -119,6 +125,9 @@ async def clasificar(
         resp = await client.post(f"{config.DEEPSEEK_API_URL}/chat/completions", json=body)
         resp.raise_for_status()
         data = resp.json()
+
+    # Contabiliza el consumo en el presupuesto de la API key (compartido con el bot).
+    budget.record(data.get("usage"))
 
     contenido = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
     return _match_tipo(contenido, tipos_posibles)

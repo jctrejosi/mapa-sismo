@@ -3,6 +3,7 @@ import type { Store } from '../store'
 import { fmtFecha } from '../store'
 import Modal from '../components/Modal'
 import ImageInput from '../components/ImageInput'
+import logoUn from '../../assets/logo-un.svg'
 import { restablecerPin, verPin, cityId, CITIES, listVisitas, visitasResumen, listAuditoria, clicsResumen, verifyAdmin } from '../api'
 import { getAdminRol, getAdminPass, API_URL } from '../api/client'
 import type { Necesidad, ReporteDano } from '../api/types'
@@ -75,7 +76,7 @@ const TIPOS_PUNTO_APOYO = [
 ]
 
 /** Paleta de colores para los marcadores de puntos de apoyo (aleatorio por defecto). */
-const MARKER_COLORS = ['#003893', '#CE1126', '#E08E00', '#2E9E5B', '#7C3AED', '#0D9488', '#BE123C']
+const MARKER_COLORS = ['#3f5410', '#5f7a1a', '#647e1e', '#7e9a2f', '#94b43b', '#9AA0AC', '#1f2430']
 const randomColor = () => MARKER_COLORS[Math.floor(Math.random() * MARKER_COLORS.length)]
 
 const TIPOS_NECESIDAD_GRUPOS: { group: string; items: string[] }[] = [
@@ -122,7 +123,7 @@ function KpiCard({ icon, label, value, tone = 'blue', sub, onClick }: { icon: st
       onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } } : undefined}
       title={clickable ? 'Ver estos reportes' : undefined}
       style={clickable ? { cursor: 'pointer', transition: 'box-shadow .15s, transform .15s' } : undefined}
-      onMouseEnter={clickable ? (e) => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,56,147,0.18)'; e.currentTarget.style.transform = 'translateY(-1px)' } : undefined}
+      onMouseEnter={clickable ? (e) => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(95,122,26,0.18)'; e.currentTarget.style.transform = 'translateY(-1px)' } : undefined}
       onMouseLeave={clickable ? (e) => { e.currentTarget.style.boxShadow = ''; e.currentTarget.style.transform = '' } : undefined}
     >
       <div className="kpi-icon" style={{ background: `var(--kpi-${tone})` }}>{icon}</div>
@@ -130,7 +131,7 @@ function KpiCard({ icon, label, value, tone = 'blue', sub, onClick }: { icon: st
         <div className="kpi-value">{value}</div>
         <div className="kpi-label">{label}</div>
         {sub && <div style={{ fontSize: 10.5, color: '#9AA0AC', marginTop: 2 }}>{sub}</div>}
-        {clickable && <div style={{ fontSize: 10.5, color: '#003893', fontWeight: 800, marginTop: 4 }}>Ver reportes →</div>}
+        {clickable && <div style={{ fontSize: 10.5, color: '#5f7a1a', fontWeight: 800, marginTop: 4 }}>Ver reportes →</div>}
       </div>
     </div>
   )
@@ -701,8 +702,8 @@ export default function AdminPage({ store }: Props) {
         <Section title="Necesidades reportadas" icon="🆘" count={needsRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por tipo, descripción, sector o teléfono…"
             chips={[
-              { id: 'urgentes', label: '🔴 Urgentes' },
-              { id: 'en_proceso', label: '🟠 En proceso' },
+              { id: 'urgentes', label: '⚪ Urgentes' },
+              { id: 'en_proceso', label: '🟢 En proceso' },
               { id: 'atendidas', label: '✅ Atendidas' },
               { id: 'todos', label: 'Todas' },
             ]} chip={nChip} setChip={setNChip}
@@ -733,8 +734,8 @@ export default function AdminPage({ store }: Props) {
                       ) : (
                         <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { estado: 'requiere' })}>Reabrir</button>
                       )}
-                      {n.responsable && <span style={{ fontSize: 11, color: '#2E9E5B' }}>🙋 {n.responsable.nombre}</span>}
-                      <button className="btn btn-xs" style={{ background: '#e8eeff', color: '#003893' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑 PIN</button>
+                      {n.responsable && <span style={{ fontSize: 11, color: '#647e1e' }}>🙋 {n.responsable.nombre}</span>}
+                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}>✕</button>
                     </div>
                   </Td>
@@ -752,7 +753,7 @@ export default function AdminPage({ store }: Props) {
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por tipo, descripción o nombre…"
             chips={[
               { id: 'disponibles', label: '🟢 Disponibles' },
-              { id: 'reservados', label: '🟠 Reservados' },
+              { id: 'reservados', label: '🟢 Reservados' },
               { id: 'entregados', label: '✅ Entregados' },
               { id: 'todos', label: 'Todos' },
             ]} chip={oChip} setChip={setOChip}
@@ -779,7 +780,7 @@ export default function AdminPage({ store }: Props) {
                       {o.estado === 'disponible' && !o.reservado_por && (
                         <button className="btn btn-xs btn-green" onClick={() => updateOfrecimiento(o.id, { estado: 'entregado' })}>✓ Entregado</button>
                       )}
-                      <button className="btn btn-xs" style={{ background: '#e8eeff', color: '#003893' }} onClick={() => showPin(o.pin, o.id, 'ofrecimiento')}>🔑 PIN</button>
+                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(o.pin, o.id, 'ofrecimiento')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este ofrecimiento? Esta acción no se puede deshacer.', () => deleteOfrecimiento(o.id))}>✕</button>
                     </div>
                   </Td>
@@ -826,7 +827,7 @@ export default function AdminPage({ store }: Props) {
                               <input type="checkbox" checked={n.estado === 'atendida'} onChange={e => updateNecesidad(n.id, { estado: e.target.checked ? 'atendida' : 'requiere' })} />
                               atendida
                             </label>
-                            <button className="btn btn-xs" style={{ background: '#e8eeff', color: '#003893' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑</button>
+                            <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑</button>
                             {n.responsable && <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { responsable: null })}>Liberar</button>}
                             <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}>✕</button>
                           </div>
@@ -840,7 +841,7 @@ export default function AdminPage({ store }: Props) {
                           const name = prompt('Nuevo nombre del sector:', s.nombre)
                           if (name) updateSector(s.id, { nombre: name })
                         }}>✎ Nombre</button>
-                        <button className="btn btn-xs" style={{ background: '#f0f4ff', color: '#003893' }} onClick={() => updateSector(s.id, { estado: s.estado === 'activo' ? 'cerrado' : 'activo' })}>
+                        <button className="btn btn-xs" style={{ background: '#f3f6e9', color: '#5f7a1a' }} onClick={() => updateSector(s.id, { estado: s.estado === 'activo' ? 'cerrado' : 'activo' })}>
                           {s.estado === 'activo' ? 'Cerrar' : 'Reactivar'}
                         </button>
                         <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este sector y sus necesidades? Esta acción no se puede deshacer.', () => deleteSector(s.id))}>✕</button>
@@ -870,8 +871,8 @@ export default function AdminPage({ store }: Props) {
           toolbar={
             <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por radicado, dirección o reportante…"
               chips={[
-                { id: 'pendientes', label: '🔴 Pendientes' },
-                { id: 'visita', label: '🟠 Con visita' },
+                { id: 'pendientes', label: '⚪ Pendientes' },
+                { id: 'visita', label: '🟢 Con visita' },
                 { id: 'visitados', label: '✅ Visitados' },
                 { id: 'todos', label: 'Todos' },
               ]} chip={dChip} setChip={setDChip}
@@ -911,7 +912,7 @@ export default function AdminPage({ store }: Props) {
         <Section title="Mascotas reportadas" icon="🐾" count={petsRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por nombre, raza o señas…"
             chips={[
-              { id: 'perdidas', label: '🔴 Perdidas' },
+              { id: 'perdidas', label: '⚪ Perdidas' },
               { id: 'encontradas', label: '✅ Encontradas' },
               { id: 'todos', label: 'Todas' },
             ]} chip={mChip} setChip={setMChip}
@@ -936,7 +937,7 @@ export default function AdminPage({ store }: Props) {
                       {m.estado === 'perdido' && (
                         <button className="btn btn-xs btn-green" onClick={() => { if (confirm('¿Marcar como encontrada?')) updateMascota(m.id, { estado: 'encontrado' }) }}>✓ Encontrada</button>
                       )}
-                      <button className="btn btn-xs" style={{ background: '#e8eeff', color: '#003893' }} onClick={() => showPin(m.pin, m.id, 'mascota')}>🔑 PIN</button>
+                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(m.pin, m.id, 'mascota')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este registro de mascota? Esta acción no se puede deshacer.', () => deleteMascota(m.id))}>✕</button>
                     </div>
                   </Td>
@@ -973,7 +974,7 @@ export default function AdminPage({ store }: Props) {
                   <Td>{v.interesado ? `${v.interesado.nombre}` : '—'}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs" style={{ background: '#e8eeff', color: '#003893' }} onClick={() => showPin(v.pin, v.id, 'vivienda')}>🔑 PIN</button>
+                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(v.pin, v.id, 'vivienda')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta vivienda? Esta acción no se puede deshacer.', () => deleteVivienda(v.id))}>✕</button>
                     </div>
                   </Td>
@@ -1014,7 +1015,7 @@ export default function AdminPage({ store }: Props) {
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       <button className="btn btn-xs btn-outline" onClick={() => { setCentroForm({ ...c }); setShowCentroForm(c) }}>✎ Editar</button>
-                      <button className="btn btn-xs" style={{ background: '#f0f4ff', color: '#003893' }} onClick={() => updateCentro(c.id, { estado: c.estado === 'abierto' ? 'cerrado' : 'abierto' })}>
+                      <button className="btn btn-xs" style={{ background: '#f3f6e9', color: '#5f7a1a' }} onClick={() => updateCentro(c.id, { estado: c.estado === 'abierto' ? 'cerrado' : 'abierto' })}>
                         {c.estado === 'abierto' ? 'Cerrar' : 'Abrir'}
                       </button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este centro? Esta acción no se puede deshacer.', () => deleteCentro(c.id))}>✕</button>
@@ -1060,7 +1061,7 @@ export default function AdminPage({ store }: Props) {
                   <Td style={{ fontSize: 12.5 }}>{p.direccion}</Td>
                   <Td style={{ fontSize: 12.5 }}>{p.telefono || '—'}</Td>
                   <Td>
-                    <button className="btn btn-xs" style={{ background: '#e8eeff', color: '#003893' }} onClick={() => showPin(p.pin, p.id, 'punto')}>🔑 PIN</button>
+                    <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(p.pin, p.id, 'punto')}>🔑 PIN</button>
                   </Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -1096,7 +1097,7 @@ export default function AdminPage({ store }: Props) {
                 <tr key={e.id} className="row-hover">
                   <Td>
                     <span className={`tag ${e.activo ? (e.vigente ? 'tag-green' : 'tag-orange') : 'tag-gray'}`} style={{ fontSize: 11 }}>
-                      {e.activo ? (e.vigente ? '🟢 Vigente' : '🟠 Activo (fuera de período)') : '⚪ Inactivo'}
+                      {e.activo ? (e.vigente ? '🟢 Vigente' : '🟢 Activo (fuera de período)') : '⚪ Inactivo'}
                     </span>
                   </Td>
                   <Td>
@@ -1105,7 +1106,7 @@ export default function AdminPage({ store }: Props) {
                   </Td>
                   <Td>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: e.punto?.color ?? '#003893', border: '1px solid #e1e4e9', flexShrink: 0 }} />
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: e.punto?.color ?? '#5f7a1a', border: '1px solid #e1e4e9', flexShrink: 0 }} />
                       {e.punto?.nombre ?? '—'}
                     </span>
                     {e.punto?.tipo && <div style={{ fontSize: 11.5, color: '#6b7280' }}>{e.punto.tipo}</div>}
@@ -1187,13 +1188,13 @@ export default function AdminPage({ store }: Props) {
                   <div key={c.enlace} style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                     background: '#fff',
-                    border: c.enlace === 'dsi' || c.enlace === 'water' ? '1.5px solid #003893' : '1px solid #e1e4e9',
+                    border: c.enlace === 'dsi' || c.enlace === 'water' ? '1.5px solid #5f7a1a' : '1px solid #e1e4e9',
                     borderRadius: 10, padding: '8px 12px',
                   }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#1f2430' }}>
                       {c.enlace === 'dsi' ? '🏢 DSI' : c.enlace === 'water' ? '💧 Pure Water' : c.enlace}
                     </span>
-                    <span style={{ fontSize: 18, fontWeight: 800, color: c.enlace === 'dsi' ? '#003893' : c.enlace === 'water' ? '#0284c7' : '#1f2430' }}>{c.total}</span>
+                    <span style={{ fontSize: 18, fontWeight: 800, color: c.enlace === 'dsi' ? '#5f7a1a' : c.enlace === 'water' ? '#647e1e' : '#1f2430' }}>{c.total}</span>
                   </div>
                 ))}
               </div>
@@ -1257,8 +1258,8 @@ export default function AdminPage({ store }: Props) {
     return (
       <>
         <div className="kpi-grid">
-          <KpiCard icon="🔴" label="Urgentes (sin ayuda)" value={kpis.urgentes} tone="red" onClick={() => { setSearch(''); setNChip('urgentes'); setSection('necesidades') }} />
-          <KpiCard icon="🟠" label="En proceso" value={kpis.enProceso} tone="orange" onClick={() => { setSearch(''); setNChip('en_proceso'); setSection('necesidades') }} />
+          <KpiCard icon="⚪" label="Urgentes (sin ayuda)" value={kpis.urgentes} tone="red" onClick={() => { setSearch(''); setNChip('urgentes'); setSection('necesidades') }} />
+          <KpiCard icon="🟢" label="En proceso" value={kpis.enProceso} tone="orange" onClick={() => { setSearch(''); setNChip('en_proceso'); setSection('necesidades') }} />
           <KpiCard icon="✅" label="Atendidas" value={kpis.atendidas} tone="green" onClick={() => { setSearch(''); setNChip('atendidas'); setSection('necesidades') }} />
           <KpiCard icon="🤝" label="Ofrecimientos libres" value={kpis.disponibles} tone="blue" onClick={() => { setSearch(''); setOChip('disponibles'); setSection('ofrecimientos') }} />
           <KpiCard icon="🏚️" label="Daños pendientes" value={kpis.danosPendientes} tone="red" onClick={() => { setSearch(''); setDChip('pendientes'); setSection('danos') }} />
@@ -1314,9 +1315,13 @@ export default function AdminPage({ store }: Props) {
   if (!authed) {
     return (
       <div className="login-wrap">
-        <div className="tricolor-band" />
+        <div className="brand-band" />
         <div className="card login-card">
-          <div style={{ fontSize: 40, marginBottom: 8 }}>🔑</div>
+          <img
+            src={logoUn}
+            alt="Universidad Nacional de Colombia"
+            style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8 }}
+          />
           <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>Acceso administrador</h2>
           <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 20 }}>Ingresa la contraseña de administración</p>
           <div className="form-group" style={{ textAlign: 'left' }}>
@@ -1330,7 +1335,7 @@ export default function AdminPage({ store }: Props) {
               onKeyDown={e => e.key === 'Enter' && handleLogin()}
               style={{ textAlign: 'center', letterSpacing: 4 }}
             />
-            {loginError && <p style={{ color: '#CE1126', fontSize: 12, margin: '4px 0 0' }}>Contraseña incorrecta.</p>}
+            {loginError && <p style={{ color: '#3f5410', fontSize: 12, margin: '4px 0 0' }}>Contraseña incorrecta.</p>}
           </div>
           <button className="btn btn-primary" style={{ width: '100%' }} onClick={handleLogin}>Ingresar</button>
         </div>
@@ -1342,10 +1347,14 @@ export default function AdminPage({ store }: Props) {
     <div className="admin-layout">
       <aside className="admin-sidebar">
         <div className="admin-sidebar-title">
-          <span style={{ fontSize: 18 }}>🛠️</span>
+          <img
+            src={logoUn}
+            alt="Universidad Nacional de Colombia"
+            style={{ width: 26, height: 26, objectFit: 'contain' }}
+          />
           <div>
             <strong>Administración</strong>
-            <span style={{ fontSize: 11, color: '#9AA0AC', display: 'block' }}>Estamos contigo</span>
+            <span style={{ fontSize: 11, color: '#9AA0AC', display: 'block' }}>Monitor sísmico</span>
           </div>
         </div>
         <nav className="admin-nav">
@@ -1404,9 +1413,9 @@ export default function AdminPage({ store }: Props) {
       {showPinModal && (
         <Modal title="🔑 Código de edición" onClose={() => setShowPinModal(null)}>
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
-            <div style={{ background: '#e8eeff', border: '2px dashed #003893', borderRadius: 10, padding: '16px 24px', marginBottom: 16 }}>
-              <p style={{ fontSize: 11, color: '#003893', fontWeight: 700, textTransform: 'uppercase', margin: '0 0 6px' }}>Código actual</p>
-              <p style={{ fontSize: 36, fontWeight: 800, color: '#003893', letterSpacing: 10, margin: 0 }}>
+            <div style={{ background: '#eef3df', border: '2px dashed #5f7a1a', borderRadius: 10, padding: '16px 24px', marginBottom: 16 }}>
+              <p style={{ fontSize: 11, color: '#5f7a1a', fontWeight: 700, textTransform: 'uppercase', margin: '0 0 6px' }}>Código actual</p>
+              <p style={{ fontSize: 36, fontWeight: 800, color: '#5f7a1a', letterSpacing: 10, margin: 0 }}>
                 {pinLoading ? '···' : (showPinModal.pin ?? '(sin código)')}
               </p>
             </div>
@@ -1594,8 +1603,8 @@ export default function AdminPage({ store }: Props) {
           <div className="form-group">
             <label className="form-label">Estado</label>
             <select className="form-select" value={danoForm.estado} onChange={e => setDanoForm(p => ({ ...p, estado: e.target.value as any }))}>
-              <option value="pendiente">🔴 Pendiente</option>
-              <option value="visita_programada">🟠 Visita programada</option>
+              <option value="pendiente">⚪ Pendiente</option>
+              <option value="visita_programada">🟢 Visita programada</option>
               <option value="visitado">✅ Visitado</option>
             </select>
           </div>
@@ -1665,7 +1674,7 @@ export default function AdminPage({ store }: Props) {
               placeholder="••••••••"
             />
             {confirmError && (
-              <p style={{ color: '#CE1126', fontSize: 12, margin: '6px 0 0' }}>Contraseña incorrecta. Verifica e intenta de nuevo.</p>
+              <p style={{ color: '#3f5410', fontSize: 12, margin: '6px 0 0' }}>Contraseña incorrecta. Verifica e intenta de nuevo.</p>
             )}
           </div>
         </Modal>

@@ -128,7 +128,7 @@ export default function ViviendaPage({ store }: Props) {
                       {isOcupado ? '⚪ Ocupado' : v.tipo === 'alquiler' ? '💰 Alquiler' : '🏠 Gratis, disponible'}
                     </span>
                     {v.tipo === 'alquiler' && v.precio && !isOcupado && (
-                      <span style={{ fontWeight: 800, color: '#003893', fontSize: 15 }}>{v.precio}</span>
+                      <span style={{ fontWeight: 800, color: '#5f7a1a', fontSize: 15 }}>{v.precio}</span>
                     )}
                   </div>
                   <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 6px' }}>📍 {v.sector_referencia}</h3>

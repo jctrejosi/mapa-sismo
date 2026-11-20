@@ -1,0 +1,242 @@
+# Monitor sísmico — app móvil (Android + iOS)
+
+App de **Monitor sísmico** empaquetada con [Capacitor](https://capacitorjs.com/)
+para Android e iOS. Es la misma interfaz de `interfaz web` (React + Vite +
+Tailwind), pero el bundle viaja **dentro de la app**: el WebView sirve los
+archivos localmente y solo se usa la red para la API y las teselas del mapa.
+
+```
+src/, assets/, index.html   → UI (copia de "interfaz web")
+capacitor.config.ts         → identidad de la app y del WebView
+resources/                  → icono y splash de origen (1024×1024 / 2732×2732)
+android/                    → proyecto nativo Android (Gradle)
+ios/                        → proyecto nativo iOS (Xcode + Swift Package Manager)
+apk/                        → APK compilada (artefacto, no se versiona)
+```
+
+| Plataforma | Package / Bundle ID | Mínimo | Salida |
+|---|---|---|---|
+| Android | `xyz.jcti.monitorsismico` | Android 7.0 (API 24) | `.apk` |
+| iOS | `xyz.jcti.monitorsismico` | iOS 15 | `.app` / `.ipa` |
+
+## Requisitos
+
+| Herramienta | Versión | Notas |
+|---|---|---|
+| Node.js | ≥ 22.12 | `npm` es suficiente, no hace falta pnpm |
+| JDK | 21 | solo Android; lo exige el Android Gradle Plugin |
+| Android SDK | platform 36, build-tools 36.0.0 | solo Android; o Android Studio reciente |
+| macOS + Xcode | Xcode 16 o superior | **solo iOS** (no se puede compilar en Linux) |
+
+Para Android, con Android Studio instalado el SDK se detecta solo. Sin él:
+
+```bash
+export JAVA_HOME=/ruta/al/jdk21
+export ANDROID_HOME=/ruta/al/android-sdk
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+## Comandos
+
+```bash
+npm install          # dependencias web + Capacitor
+
+npm run dev          # solo navegador, con hot reload (proxy local a :3000)
+npm run build        # bundle web en dist/
+npm run sync         # build + copia dist/ y plugins a Android e iOS
+npm run sync:android # solo Android
+npm run sync:ios     # solo iOS
+
+npm run apk          # Android: sync + APK de depuración
+npm run apk:release  # Android: sync + APK de release (sin firmar, ver abajo)
+npm run android      # Android: sync + abre el proyecto en Android Studio
+npm run ios          # iOS: sync + abre el proyecto en Xcode
+npm run icons        # regenera iconos/splash de ambas plataformas
+```
+
+## Android
+
+La APK de depuración queda en:
+
+```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Instalación por USB con
+`adb install -r android/app/build/outputs/apk/debug/app-debug.apk`, o copiando el
+archivo al teléfono y abriéndolo (hay que permitir "instalar apps desconocidas").
+También hay una copia en `apk/monitor-sismico-1.0.0-debug.apk`.
+
+La orientación está fijada en vertical, el tema es claro, y el manifest declara
+los permisos de **ubicación** que el WebView pide en tiempo de ejecución.
+
+## iOS
+
+El proyecto iOS se genera y sincroniza desde este repo, pero **compilarlo,
+firmarlo y ejecutarlo requiere macOS con Xcode**. Las dependencias nativas usan
+**Swift Package Manager** (`ios/App/CapApp-SPM/Package.swift`), así que no hace
+falta CocoaPods.
+
+```bash
+npm install
+npm run ios          # build web + cap sync ios + abre Xcode
+```
+
+En Xcode:
+
+1. Selecciona el target **App** → pestaña *Signing & Capabilities*.
+2. Elige tu *Team* (una cuenta de Apple Developer, gratuita sirve para probar en
+   un dispositivo propio). Xcode ajusta el perfil automáticamente.
+3. Elige un simulador o un dispositivo conectado y pulsa **Run** (⌘R).
+
+Para línea de comandos, siempre desde macOS:
+
+```bash
+npx cap run ios --target <device-id>   # tras npm run sync:ios
+```
+
+Notas:
+
+- El `Info.plist` ya trae los textos de permiso de **ubicación**, **cámara** y
+  **fotos**; sin ellos iOS cierra la app al pedir esos recursos.
+- `UIUserInterfaceStyle = Light` mantiene la apariencia clara aunque el sistema
+  esté en modo oscuro (la app no tiene tema oscuro).
+- Para App Store: *Product → Archive* y distribuir con App Store Connect
+  (TestFlight para pruebas internas). La app necesita un certificado y un
+  `Provisioning Profile` de tu cuenta.
+
+> El `ios/` de este repo se creó y sincronizó en Linux: está completo, pero el
+> primer build debe hacerse en un Mac (Xcode resuelve los paquetes y compila).
+
+## Configuración de la API
+
+El WebView no tiene proxy, así que la URL del backend debe ser absoluta. Se
+define en `.env.production`:
+
+```env
+VITE_API_URL=https://monitor-sismico.jcti.xyz
+```
+
+`src/api/client.ts` le agrega el sufijo `/api` si falta. Para apuntar a un
+backend distinto, edita `.env.production` (o crea `.env.local` para desarrollo)
+y vuelve a ejecutar `npm run sync`.
+
+### CORS (importante)
+
+Cada plataforma usa un origen de WebView distinto:
+
+| Plataforma | Origen |
+|---|---|
+| Android | `https://localhost` |
+| iOS | `capacitor://localhost` |
+
+El backend debe aceptar ambos en `FRONTEND_ORIGIN`, tanto para las peticiones
+normales como para el stream SSE de `/api/events`:
+
+- ya están incluidos en los valores por defecto de `docker-compose.yml`,
+  `deploy/docker-compose.yml`, `db/docker-compose.yml` y en el fallback de
+  `backend/src/main.ts`;
+- si el servidor define `FRONTEND_ORIGIN` en su `.env` propio (lo normal en
+  producción), **agrégalos allí**:
+
+```env
+FRONTEND_ORIGIN=https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz,https://localhost,capacitor://localhost
+```
+
+Sin esto la app abre, pero no carga datos ni recibe notificaciones en vivo.
+
+## Qué cambia respecto a `interfaz web`
+
+- `vite.config.ts`: `base: './'` para que el bundle funcione desde el WebView y
+  sin los plugins de Figma Make.
+- `src/index.css`: tipografías **Work Sans** y **Nunito** empaquetadas en
+  `src/fonts/` (antes venían de Google Fonts), y `padding-top` con
+  `env(safe-area-inset-top)` para no quedar bajo la barra de estado o el notch.
+- `src/App.tsx`: el botón "atrás" de Android cierra el menú lateral, vuelve al
+  mapa o minimiza la app (plugin `@capacitor/app`).
+- `index.html`: `viewport-fit=cover`, `theme-color` y sin metas de caché.
+- `capacitor.config.ts`: `appId` `xyz.jcti.monitorsismico`, nombre
+  "Monitor sísmico", `androidScheme: https` (iOS conserva `capacitor://`).
+- `android/`: tema claro fijo, orientación vertical, icono/splash propios y
+  barra de estado con iconos oscuros.
+- `ios/`: `Info.plist` con permisos de ubicación/cámara/fotos, apariencia clara y
+  orientación vertical en iPhone; icono/splash propios.
+- `src/components/ImageInput.tsx`: en la app el botón "Tomar foto" abre la
+  cámara del sistema (el WebView solo lo hace si el `accept` es `image/*`).
+
+Los enlaces externos (`wa.me`, Google Maps, `tel:`) se abren en el navegador o
+la app correspondiente del sistema en ambas plataformas.
+
+## Iconos y splash
+
+Los archivos de origen están en `resources/`:
+
+| Archivo | Uso |
+|---|---|
+| `icon.png` | icono 1024×1024 |
+| `icon-foreground.png` | capa frontal del icono adaptativo (Android 8+) |
+| `icon-background.png` | fondo del icono adaptativo |
+| `splash.png` | splash 2732×2732 |
+
+Para cambiarlos, reemplaza esos archivos y ejecuta `npm run icons`.
+
+## Versión de la app
+
+- **Android**: `versionCode` (entero creciente) y `versionName` en
+  `android/app/build.gradle`.
+- **iOS**: `CURRENT_PROJECT_VERSION` y `MARKETING_VERSION` en Xcode
+  (target *App* → *General*, o `agvtool`).
+
+Ambas deben subir antes de cada entrega.
+
+## Firma del release Android
+
+`npm run apk:release` genera
+`android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para firmarla:
+
+```bash
+keytool -genkey -v -keystore monitor-sismico.jks -keyalg RSA \
+        -keysize 2048 -validity 10000 -alias monitor
+```
+
+Crea `android/keystore.properties` (ya está ignorado por git):
+
+```properties
+storeFile=/ruta/absoluta/monitor-sismico.jks
+storePassword=…
+keyAlias=monitor
+keyPassword=…
+```
+
+Y añade el bloque de firma en `android/app/build.gradle`:
+
+```gradle
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystoreFile))
+}
+
+android {
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+```
+
+Después `npm run apk:release` produce una APK firmada (para Google Play hace
+falta un AAB: `cd android && ./gradlew bundleRelease`).

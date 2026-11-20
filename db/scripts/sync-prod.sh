@@ -7,7 +7,7 @@
 # igual que el script original de backend: node dist/scripts/sync-prod.js.
 #
 # Requiere:
-#   - La base local arriba (node setup.js o: docker compose -f db/docker-compose.yml up -d db)
+#   - La base local arriba (node dev.js o: docker compose -f db/docker-compose.yml up -d db)
 #   - PROD_DATABASE_URL en backend/.env (incluye la contraseña de Supabase)
 #   - Backend compilado (si no, el script lo compila automáticamente)
 set -euo pipefail

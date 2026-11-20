@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal from './Modal'
 import { CITIES } from '../data/mock'
+import logoUn from '../../assets/logo-un.svg'
 
 interface Props {
   currentPage: string
@@ -18,7 +19,6 @@ const NAV = [
   { id: 'danos',         label: '🏚️ Daños' },
   { id: 'dashboard',     label: '📊 Impacto' },
   { id: 'ayuda',         label: '❓ Cómo usar' },
-  { id: 'contacto',      label: '📞 Contáctanos' },
 ]
 
 export default function Header({ currentPage, setPage, ciudad, setCiudad }: Props) {
@@ -26,7 +26,7 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
 
   return (
     <header style={{ background: '#fff', boxShadow: '0 1px 0 #e1e4e9', position: 'sticky', top: 0, zIndex: 200, flexShrink: 0 }}>
-      <div className="tricolor-band" />
+      <div className="brand-band" />
 
       {/* Top bar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', flexWrap: 'nowrap', overflow: 'hidden' }}>
@@ -34,13 +34,17 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
           onClick={() => setPage('mapa')}
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden' }}
         >
-          <span style={{ fontSize: 20, flexShrink: 0 }}>🇨🇴</span>
-          <span className="header-logo-name" style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 17, color: '#003893', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            Estamos contigo
+          <img
+            src={logoUn}
+            alt="Universidad Nacional de Colombia"
+            style={{ height: 34, width: 34, objectFit: 'contain', flexShrink: 0 }}
+          />
+          <span className="header-logo-name" style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 17, color: '#5f7a1a', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            Monitor sísmico
           </span>
         </button>
 
-        <span className="hide-on-mobile" style={{ fontSize: 11, color: '#CE1126', fontWeight: 700, background: '#fde8eb', padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
+        <span className="hide-on-mobile" style={{ fontSize: 11, color: '#5f7a1a', fontWeight: 700, background: '#eef3df', padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
           ⚠️ Terremoto 10/08/26
         </span>
 
@@ -77,14 +81,14 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
             key={n.id}
             onClick={() => setPage(n.id)}
             style={{
-              background: currentPage === n.id ? '#003893' : 'none',
+              background: currentPage === n.id ? '#5f7a1a' : 'none',
               color: currentPage === n.id ? '#fff' : '#374151',
               border: 'none', borderRadius: 6,
               padding: '5px 10px', fontSize: 13, fontWeight: 600,
               cursor: 'pointer', fontFamily: "'Nunito', sans-serif", whiteSpace: 'nowrap',
               transition: 'background 0.12s, color 0.12s',
             }}
-            onMouseEnter={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = '#f0f4ff' }}
+            onMouseEnter={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = '#f3f6e9' }}
             onMouseLeave={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = 'none' }}
           >
             {n.label}
@@ -103,9 +107,9 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   width: '100%', textAlign: 'left', padding: '12px 14px', fontSize: 14, fontWeight: 600,
-                  fontFamily: "'Nunito', sans-serif", color: c === ciudad ? '#003893' : '#1f2430',
-                  background: c === ciudad ? '#e8eeff' : '#fff',
-                  border: c === ciudad ? '1.5px solid #003893' : '1.5px solid #e1e4e9',
+                  fontFamily: "'Nunito', sans-serif", color: c === ciudad ? '#5f7a1a' : '#1f2430',
+                  background: c === ciudad ? '#eef3df' : '#fff',
+                  border: c === ciudad ? '1.5px solid #5f7a1a' : '1.5px solid #e1e4e9',
                   borderRadius: 10, cursor: 'pointer',
                 }}
               >

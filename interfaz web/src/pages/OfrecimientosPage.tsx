@@ -62,7 +62,7 @@ export default function OfrecimientosPage({ store }: Props) {
 
   const getTag = (o: typeof items[0]) => {
     if (o.estado === 'entregado') return <span className="tag tag-gray">✅ Entregado</span>
-    if (o.reservado_por) return <span className="tag tag-orange">🟠 Reservado</span>
+    if (o.reservado_por) return <span className="tag tag-orange">🟢 Reservado</span>
     return <span className="tag tag-green">🟢 Disponible</span>
   }
 
@@ -155,7 +155,7 @@ export default function OfrecimientosPage({ store }: Props) {
           {[
             { id: 'todos', label: 'Todos' },
             { id: 'disponible', label: '🟢 Disponibles' },
-            { id: 'reservado', label: '🟠 Reservados' },
+            { id: 'reservado', label: '🟢 Reservados' },
             { id: 'entregado', label: '✅ Entregados' },
           ].map(f => (
             <button key={f.id} className={`chip ${estadoFilter === f.id ? 'active' : ''}`} onClick={() => setEstadoFilter(f.id)}>{f.label}</button>

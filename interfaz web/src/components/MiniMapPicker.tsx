@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-// Fix Leaflet default icon paths broken by bundlers
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+// Marcador UN (verde institucional) en lugar del pin azul por defecto de Leaflet.
+const UN_MARKER = L.divIcon({
+  className: '',
+  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5F7A1A;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)"></div>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
 })
 
 /** Mini-mapa para colocar el punto del reporte manualmente (clic o arrastrando). */
@@ -29,7 +29,7 @@ export default function MiniMapPicker({ initial, onPick }: {
     const place = (lat: number, lng: number) => {
       if (markerRef.current) markerRef.current.setLatLng([lat, lng])
       else {
-        const mk = L.marker([lat, lng], { draggable: true }).addTo(map)
+        const mk = L.marker([lat, lng], { draggable: true, icon: UN_MARKER }).addTo(map)
         mk.on('dragend', () => {
           const p = mk.getLatLng()
           setPoint({ lat: p.lat, lng: p.lng })

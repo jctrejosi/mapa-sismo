@@ -27,20 +27,19 @@ Plataforma web solidaria y comunitaria (sin cuentas de usuario) para coordinar a
 
 ## 3. SISTEMA DE DISEÑO
 
-**Paleta** (inspirada en la bandera de Colombia):
-- Amarillo `#FCD116` (avisos, franja superior)
-- Azul `#003893` (botones primarios, chips activos, títulos)
-- Rojo `#CE1126` (estados críticos: requiere ayuda, perdido, pendiente)
-- Naranja `#E08E00` (estados intermedios: en proceso, visita programada, alquiler)
-- Verde `#2E9E5B` (estados resueltos: atendido, encontrado, visitado, disponible)
-- Gris `#9AA0AC` (sin datos, cerrado, ocupado, entregado)
-- Fondos `#f4f5f7`, tarjetas blancas con borde `#e1e4e9`, texto `#1f2430`
+**Paleta** (institucional Universidad Nacional de Colombia: verde + grises):
+- Verde UN `#94B43B` (franja superior, acentos y marcas)
+- Verde oscuro `#5F7A1A` (botones primarios, chips activos, títulos y enlaces)
+- Verde profundo `#3F5410` (énfasis y hover)
+- Verde suave `#EEF3DF` (fondos de avisos, tags y estados)
+- Grises `#1f2430` (texto), `#6b7280` (texto secundario), `#9AA0AC` (sin datos), `#e1e4e9` (bordes)
+- Fondos `#f4f5f7`, tarjetas blancas
 
 **Elementos comunes**:
-- **Header**: franja degradada tricolor de 3px (amarillo 0–34% | azul 34–67% | rojo 67–100%) + barra blanca con título (h1 con emoji), selector de ciudad y botones de navegación entre páginas.
-- **Footer** fijo en todas las páginas: "🌎 Plataforma solidaria y apolítica · 📍 Terremoto Colombia 10/08/2026 · App hecha con ❤️ por un Manizaleño solidario · ✉️ wilmarecheverry@gmail.com · 💬 WhatsApp +57 310 381 7213"
-- **Botones**: `btn-primary` (azul), `btn-outline` (borde azul), radio 8px.
-- **Chips de filtro**: píldoras; el activo = fondo azul texto blanco; solo uno activo por grupo.
+- **Header**: franja verde institucional de 4px (#94B43B → #5F7A1A) + logo UN + barra blanca con título "Monitor sísmico", selector de ciudad y botones de navegación entre páginas.
+- **Sin footer**: se retiró el pie de página con créditos.
+- **Botones**: `btn-primary` (verde), `btn-outline` (borde verde), radio 8px.
+- **Chips de filtro**: píldoras; el activo = fondo verde oscuro texto blanco; solo uno activo por grupo.
 - **Tags de estado**: píldoras de colores con texto en mayúsculas.
 - **Modales**: overlay oscuro (rgba 0,0,0,.45), tarjeta blanca radio 14px, máx. 440–460px, scrollable, botones "Cancelar" + acción primaria a la derecha.
 - **Banner de selección de ubicación**: caja flotante sobre el mapa "📍 Haz clic en el mapa donde..." + botón Cancelar.
@@ -217,4 +216,4 @@ Termina con botones de acceso rápido: 🗺️ Ir al mapa · 🤝 Ver ofrecimien
 
 ## 8. INVENTARIO DE COMPONENTES UI
 
-Header tricolor + selector de ciudad · Footer solidario · Mapa Leaflet con pins de colores + popups · Sidebar con filtros (chips) y tarjetas clicables · Toggle de capas · Banner de selección de ubicación · Modales de formulario (10+ variantes) · Modal de PIN/radicado · Buscador en vivo · Chips de categoría/estado · Tarjetas con tags y estados atenuados · Tablas admin con miniaturas y acciones inline · Mini-mapa de selección (modal centro) · Donut de progreso · Barras de progreso segmentadas · Tarjetas de métricas · Login · Avisos amarillos/rojos.
+Header verde UN con logo + selector de ciudad · Mapa Leaflet con pins verdes + popups · Sidebar con filtros (chips) y tarjetas clicables · Toggle de capas · Banner de selección de ubicación · Modales de formulario (10+ variantes) · Modal de PIN/radicado · Buscador en vivo · Chips de categoría/estado · Tarjetas con tags y estados atenuados · Tablas admin con miniaturas y acciones inline · Mini-mapa de selección (modal centro) · Donut de progreso · Barras de progreso segmentadas · Tarjetas de métricas · Login · Avisos en verde/gris.
