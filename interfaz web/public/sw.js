@@ -104,15 +104,18 @@ function fetchWithTimeout(request, ms) {
 
 async function networkFirstApi(request) {
   const cache = await caches.open(API_CACHE)
+  const cached = await cache.match(request)
   try {
-    const response = await fetchWithTimeout(request, API_TIMEOUT_MS)
+    // Con copia guardada se limita la espera para mostrarla pronto. Sin copia
+    // no hay nada que mostrar, así que se espera a la red todo lo necesario
+    // (una conexión lenta no debe convertirse en "sin conexión").
+    const response = cached ? await fetchWithTimeout(request, API_TIMEOUT_MS) : await fetch(request)
     if (response.ok) {
       await cache.put(request, response.clone())
       await trimCache(cache, API_MAX_ENTRIES)
     }
     return response
   } catch {
-    const cached = await cache.match(request)
     if (cached) return cached
     return new Response(JSON.stringify({ message: 'Sin conexión' }), {
       status: 503,
