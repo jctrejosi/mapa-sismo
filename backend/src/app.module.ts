@@ -26,6 +26,7 @@ import { BuscarModule } from './buscar/buscar.module';
 import { ClicsModule } from './clics/clics.module';
 import { PublicoModule } from './publico/publico.module';
 import { SeguimientoModule } from './seguimiento/seguimiento.module';
+import { Co2Module } from './co2/co2.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { SeguimientoModule } from './seguimiento/seguimiento.module';
     ClicsModule,
     PublicoModule,
     SeguimientoModule,
+    Co2Module,
   ],
   providers: [
     {

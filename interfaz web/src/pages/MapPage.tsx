@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { Store, Necesidad } from '../store'
+import type { Store, Necesidad, ZonaCo2 } from '../store'
 import { TIPOS_NECESIDAD, TIPOS_NECESIDAD_GRUPOS, ICONO_PUNTO_APOYO, TIPOS_AYUDA, NEED_LAYERS, needKey, needIcon, needLabel } from '../data/mock'
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
@@ -137,6 +137,79 @@ function getStatusColor(estado: string) {
   return '#9AA0AC'
 }
 
+/**
+ * Clasificación visual y diagnóstica según la patente UNAL NC2022-0005468:
+ * - Zona 2: referencia libre de contaminación
+ * - < 2 %: contaminación baja
+ * - 2 % – 10 %: zona aún sin definir
+ * - > 10 %: contaminación alta (alerta temprana)
+ */
+function co2Meta(z: ZonaCo2) {
+  const l = z.ultima_lectura
+  const isRef = z.zona === 'zona_2'
+  const ane = l?.asimetria_pct ?? 0
+  const nivel = l?.nivel ?? 'baja'
+
+  if (isRef) {
+    return {
+      isRef: true,
+      ane,
+      nivel,
+      color: '#0f766e',
+      fillColor: '#14b8a6',
+      fillOpacity: 0.09,
+      badgeBg: '#0f766e',
+      badgeText: '#ffffff',
+      shortBadge: 'REF Z2',
+      estadoLabel: 'ZONA 2 · REFERENCIA LIMPIA',
+      estadoCorto: 'Referencia',
+    }
+  }
+  if (nivel === 'alta') {
+    return {
+      isRef: false,
+      ane,
+      nivel,
+      color: '#b91c1c',
+      fillColor: '#ef4444',
+      fillOpacity: 0.24,
+      badgeBg: '#b91c1c',
+      badgeText: '#ffffff',
+      shortBadge: `${ane.toFixed(1)}% CO₂`,
+      estadoLabel: 'ALERTA ALTA (> 10 %) · CONTAMINACIÓN CO₂',
+      estadoCorto: 'Alerta >10%',
+    }
+  }
+  if (nivel === 'sin_definir') {
+    return {
+      isRef: false,
+      ane,
+      nivel,
+      color: '#b45309',
+      fillColor: '#f59e0b',
+      fillOpacity: 0.16,
+      badgeBg: '#d97706',
+      badgeText: '#ffffff',
+      shortBadge: `${ane.toFixed(1)}% CO₂`,
+      estadoLabel: 'ZONA SIN DEFINIR (2 % – 10 %)',
+      estadoCorto: 'En obs.',
+    }
+  }
+  return {
+    isRef: false,
+    ane,
+    nivel,
+    color: '#4d6b14',
+    fillColor: '#84cc16',
+    fillOpacity: 0.11,
+    badgeBg: '#5f7a1a',
+    badgeText: '#ffffff',
+    shortBadge: `${ane.toFixed(1)}% CO₂`,
+    estadoLabel: 'CONTAMINACIÓN BAJA (< 2 %)',
+    estadoCorto: 'Baja <2%',
+  }
+}
+
 /** Carousel simple para mostrar las imágenes del detalle de un reporte. */
 function DetailImageCarousel({ images }: { images: string[] }) {
   const [idx, setIdx] = useState(0)
@@ -180,7 +253,7 @@ function DetailImageCarousel({ images }: { images: string[] }) {
 
 
 export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
-  const { ciudad, sectores, necesidades, puntosApoyo, eventos, mascotas, danos, noticias, ofrecimientos, viviendas,
+  const { ciudad, sectores, necesidades, puntosApoyo, eventos, mascotas, danos, noticias, ofrecimientos, viviendas, zonasCo2,
     notificaciones, markAllRead,
     addSector, addNecesidad, addMascota, addDano, updateNecesidad, registrarVoluntario, getSectorEstado,
     eliminarNecesidad, updateOfrecimiento, eliminarOfrecimiento, updateMascota, eliminarMascota,
@@ -197,6 +270,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
   const danoMarkersRef = useRef<any[]>([])
   const puntoMarkersRef = useRef<any[]>([])
   const eventoMarkersRef = useRef<any[]>([])
+  const co2MarkersRef = useRef<any[]>([])
   // Registro de payloads de detalle por clave, para los botones de los popups
   const detailRegistry = useRef<Record<string, any>>({})
   const openDetailRef = useRef<(key: string) => void>(() => {})
@@ -206,6 +280,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     puntos: true,
     danos: true,
     eventos: true,
+    co2: true,
   }))
   const toggleLayer = (key: string) => {
     setLayers(prev => {
@@ -398,9 +473,29 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       })
     })
 
+    zonasCo2.forEach(z => {
+      if (z.zona !== 'zona_1' || z.ultima_lectura?.nivel !== 'alta') return
+      items.push({
+        key: `co2_${z.id}`,
+        type: 'co2_alerta',
+        mensaje: `Alerta CO₂ (${z.ultima_lectura.asimetria_pct.toFixed(1)}%): ${z.nombre}`,
+        ciudad: z.ciudad,
+        at: z.ultima_lectura.created_at,
+        ts: ts(z.ultima_lectura.created_at),
+        detail: {
+          titulo: `🌫️ ${z.nombre}`,
+          ubicacion: `${z.barrio ? z.barrio + ' · ' : ''}${z.ciudad}`,
+          lat: z.lat,
+          lng: z.lng,
+          co2Id: z.id,
+          co2: z,
+        },
+      })
+    })
+
     // Solo los 3 registros más recientes en la actividad reciente
     return items.sort((a, b) => b.ts - a.ts || b.key.localeCompare(a.key)).slice(0, 3)
-  }, [necesidades, ofrecimientos, danos, noticias, eventos, sectores, ciudad])
+  }, [necesidades, ofrecimientos, danos, noticias, eventos, sectores, zonasCo2, ciudad])
 
   // Default map center by city
   const cityCenter: Record<string, [number, number]> = {
@@ -645,7 +740,60 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         eventoMarkersRef.current.push(mk)
       })
     }
-  }, [sectores, necesidades, puntosApoyo, eventos, mascotas, danos, ciudad, getSectorEstado, layers])
+
+    // — Zonas afectadas por CO₂ (Patente UNAL NC2022-0005468: asimetría ionosférica)
+    co2MarkersRef.current.forEach(m => m.remove())
+    co2MarkersRef.current = []
+    if (layers.co2) {
+      zonasCo2.filter(z => matchesCiudad(z.ciudad)).forEach(z => {
+        const meta = co2Meta(z)
+        const l = z.ultima_lectura
+
+        const circle = L.circle([z.lat, z.lng], {
+          radius: z.radio_m,
+          color: meta.color,
+          weight: meta.isRef ? 1.5 : meta.nivel === 'alta' ? 2.5 : 1.8,
+          dashArray: meta.isRef ? '6 4' : undefined,
+          fillColor: meta.fillColor,
+          fillOpacity: meta.fillOpacity,
+        }).addTo(mapInstance.current)
+        co2MarkersRef.current.push(circle)
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="display:inline-flex;align-items:center;gap:4px;background:${meta.badgeBg};color:${meta.badgeText};border:1.5px solid #fff;border-radius:3px;padding:2px 6px;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);font-family:Work Sans,Nunito,sans-serif">${meta.isRef ? '🌲' : '🌫️'} ${meta.shortBadge}</div>`,
+          iconSize: [86, 22],
+          iconAnchor: [43, 11],
+        })
+        const mk = L.marker([z.lat, z.lng], { icon }).addTo(mapInstance.current)
+        detailRegistry.current[`co2_${z.id}`] = {
+          titulo: `${meta.isRef ? '🌲' : '🌫️'} ${z.nombre}`,
+          ubicacion: `${z.barrio ? z.barrio + ' · ' : ''}${z.ciudad}`,
+          lat: z.lat,
+          lng: z.lng,
+          co2Id: z.id,
+          co2: z,
+        }
+        mk.bindPopup(`
+          <div style="min-width:225px;font-family:Nunito,sans-serif">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.05em;color:${meta.color};margin-bottom:4px">${meta.estadoLabel}</div>
+            <h4 style="margin:0 0 6px;font-size:14px;font-weight:800;color:#1f2430">${z.nombre}</h4>
+            ${l ? `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:7px 8px;margin-bottom:8px;font-variant-numeric:tabular-nums">
+                <div><div style="font-size:10px;color:#64748b">Asimetría Aₙₑ</div><div style="font-size:14px;font-weight:800;color:${meta.color}">${l.asimetria_pct.toFixed(2)} %</div></div>
+                <div><div style="font-size:10px;color:#64748b">Corte f₀</div><div style="font-size:14px;font-weight:800;color:#1f2430">${l.f0_mhz.toFixed(2)} MHz</div></div>
+                <div><div style="font-size:10px;color:#64748b">Nₑ Zona</div><div style="font-size:12px;font-weight:700;color:#1f2430">${l.ne_zona.toFixed(2)}</div></div>
+                <div><div style="font-size:10px;color:#64748b">Nₑ Ref (Z2)</div><div style="font-size:12px;font-weight:700;color:#1f2430">${l.ne_referencia.toFixed(2)}</div></div>
+              </div>
+              <div style="font-size:10.5px;color:#64748b;margin-bottom:8px">Patente NC2022-0005468 · ${l.origen === 'hardware' ? 'Hardware IoT UNAL' : 'Telemetría simulada continua'}</div>
+            ` : '<p style="font-size:12px;color:#6b7280;margin:0 0 8px">Sin lecturas todavía.</p>'}
+            <button onclick="window.__openDetail('co2_${z.id}')" style="width:100%;background:${meta.badgeBg};color:#fff;border:none;border-radius:4px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">Ver telemetría completa</button>
+          </div>
+        `, { maxWidth: 280 })
+        co2MarkersRef.current.push(mk)
+      })
+    }
+  }, [sectores, necesidades, puntosApoyo, eventos, mascotas, danos, zonasCo2, ciudad, getSectorEstado, layers])
 
   useEffect(() => {
     renderMarkers()
@@ -1083,7 +1231,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
   }
 
   /** Abre el detalle de un reporte y centra el mapa en su ubicación (si tiene). */
-  const openDetail = (item: { titulo: string; detalle?: string; ubicacion?: string; telefono?: string; lat?: number; lng?: number; imagenes?: string[]; editable?: { tipo: string; id: number; sectorId?: number } }) => {
+  const openDetail = (item: { titulo: string; detalle?: string; ubicacion?: string; telefono?: string; lat?: number; lng?: number; imagenes?: string[]; editable?: { tipo: string; id: number; sectorId?: number }; co2Id?: number; co2?: ZonaCo2 }) => {
     setReportesModalOpen(false)
     setNotifModalOpen(false)
     setDetailItem(item)
@@ -1163,7 +1311,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
 
   const NOTIF_ICONS: Record<string, string> = {
     sector: '📍', necesidad: '🆘', ofrecimiento: '🤝', mascota: '🐾',
-    noticia: '📰', vivienda: '🏠', dano: '🏚️', centro: '📦', punto_apoyo: '🏪',
+    noticia: '📰', vivienda: '🏠', dano: '🏚️', centro: '📦', punto_apoyo: '🏪', co2_alerta: '🌫️',
   }
 
   // Ítem de reporte pendiente reutilizable (notificaciones + centro de reportes)
@@ -1318,6 +1466,78 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
           )}
         </ReportSection>
 
+        {/* 🌫️ Alertas CO₂ — Patente UNAL NC2022-0005468 */}
+        {(() => {
+          const co2List = zonasCo2
+            .filter(z => matchesCiudad(z.ciudad))
+            .slice()
+            .sort((a, b) => {
+              const aa = a.zona === 'zona_2' ? -1 : (a.ultima_lectura?.asimetria_pct ?? 0)
+              const ab = b.zona === 'zona_2' ? -1 : (b.ultima_lectura?.asimetria_pct ?? 0)
+              return ab - aa
+            })
+          const alertasAltas = co2List.filter(z => z.zona === 'zona_1' && z.ultima_lectura?.nivel === 'alta').length
+          return (
+            <ReportSection
+              id="co2"
+              icon="🌫️"
+              title="Alertas CO₂ (Ionosfera)"
+              count={co2List.length}
+              badge={alertasAltas > 0
+                ? <span style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: 3, padding: '1px 6px', fontSize: 10, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{alertasAltas} alerta{alertasAltas > 1 ? 's' : ''}</span>
+                : null}
+            >
+              <p style={{ fontSize: 11, color: '#64748b', margin: '0 0 8px' }}>
+                Patente UNAL NC2022-0005468 · Umbral de alarma: asimetría Aₙₑ &gt; 10 % frente a Zona 2.
+              </p>
+              {co2List.length === 0 ? (
+                <p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0' }}>Sin estaciones ionosféricas activas.</p>
+              ) : (
+                co2List.map(z => {
+                  const meta = co2Meta(z)
+                  const l = z.ultima_lectura
+                  return (
+                    <div
+                      key={z.id}
+                      onClick={() => openDetail({
+                        titulo: `${meta.isRef ? '🌲' : '🌫️'} ${z.nombre}`,
+                        ubicacion: `${z.barrio ? z.barrio + ' · ' : ''}${z.ciudad}`,
+                        lat: z.lat,
+                        lng: z.lng,
+                        co2Id: z.id,
+                        co2: z,
+                      })}
+                      style={{ padding: '9px 0', borderBottom: '1px solid #f0f0f0', cursor: 'pointer' }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#1f2430', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {meta.isRef ? '🌲' : '📡'} {z.nombre}
+                        </span>
+                        <span style={{
+                          flexShrink: 0,
+                          fontSize: 10,
+                          fontWeight: 800,
+                          fontVariantNumeric: 'tabular-nums',
+                          padding: '2px 6px',
+                          borderRadius: 3,
+                          background: meta.nivel === 'alta' && !meta.isRef ? '#fee2e2' : meta.nivel === 'sin_definir' && !meta.isRef ? '#fef3c7' : '#ecfdf5',
+                          color: meta.color,
+                          border: `1px solid ${meta.color}33`,
+                        }}>
+                          {meta.isRef ? 'REF Z2' : `${meta.ane.toFixed(1)} % · ${meta.estadoCorto}`}
+                        </span>
+                      </div>
+                      <p style={{ margin: '2px 0 0', fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>
+                        {z.ciudad}{l ? ` · f₀ ${l.f0_mhz.toFixed(2)} MHz · Nₑ ${l.ne_zona.toFixed(2)}` : ''}
+                      </p>
+                    </div>
+                  )
+                })
+              )}
+            </ReportSection>
+          )
+        })()}
+
         {/* 📍 Sectores */}
 
         {/* 🆘 Necesidades (alimentos y demás) */}
@@ -1468,6 +1688,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       { key: 'puntos', icon: '🏪', label: 'Puntos de apoyo' },
       { key: 'eventos', icon: '📅', label: 'Eventos' },
       { key: 'danos', icon: '🏚️', label: 'Daños' },
+      { key: 'co2', icon: '🌫️', label: 'Alerta CO₂ (Ionosfera)' },
     ]
     const allOn = buttons.every(b => layers[b.key])
 
@@ -1902,7 +2123,100 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       )}
 
       {/* Detalle del reporte seleccionado */}
-      {detailItem && (
+      {detailItem && (() => {
+        const liveCo2: ZonaCo2 | undefined = detailItem.co2Id
+          ? (zonasCo2.find(z => z.id === detailItem.co2Id) ?? detailItem.co2)
+          : detailItem.co2
+        if (liveCo2) {
+          const meta = co2Meta(liveCo2)
+          const l = liveCo2.ultima_lectura
+          const barPct = Math.min(100, (meta.ane / 20) * 100)
+          return (
+            <Modal title={detailItem.titulo} onClose={() => setDetailItem(null)} hideCancel>
+              <div style={{ border: `1px solid ${meta.color}40`, borderLeft: `4px solid ${meta.color}`, borderRadius: 4, padding: '10px 12px', background: '#f8fafc', marginBottom: 12 }}>
+                <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#64748b', marginBottom: 3 }}>
+                  PATENTE UNAL NC2022-0005468 · CÓDIGO {liveCo2.codigo}
+                </div>
+                <div style={{ fontSize: 13.5, fontWeight: 800, color: meta.color }}>
+                  {meta.estadoLabel}
+                </div>
+                {detailItem.ubicacion && (
+                  <div style={{ fontSize: 12, color: '#475569', marginTop: 3 }}>📍 {detailItem.ubicacion} · Radio ionosférico {liveCo2.radio_m} m</div>
+                )}
+              </div>
+
+              {l ? (
+                <>
+                  {/* Escala visual de asimetría A_ne con umbrales oficiales <2%, 2-10%, >10% */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: 4, padding: '10px 12px', marginBottom: 12, background: '#fff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>
+                        Ec. (2) Asimetría densidad de electrones (Aₙₑ)
+                      </span>
+                      <span style={{ fontSize: 18, fontWeight: 800, color: meta.color, fontVariantNumeric: 'tabular-nums' }}>
+                        {l.asimetria_pct.toFixed(2)} %
+                      </span>
+                    </div>
+                    <div style={{ position: 'relative', height: 8, background: '#e2e8f0', borderRadius: 2, overflow: 'hidden', marginBottom: 5 }}>
+                      <div style={{ width: `${barPct}%`, height: '100%', background: meta.color, transition: 'width 0.3s cubic-bezier(0.22, 1, 0.36, 1)' }} />
+                      <div title="Umbral 2 %" style={{ position: 'absolute', left: '10%', top: 0, bottom: 0, width: 1.5, background: '#1e293b' }} />
+                      <div title="Umbral alarma 10 %" style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 2, background: '#991b1b' }} />
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: '#64748b', fontVariantNumeric: 'tabular-nums' }}>
+                      <span>0 %</span>
+                      <span>2 % (Sin definir)</span>
+                      <span style={{ color: '#b91c1c', fontWeight: 700 }}>10 % (Alarma CO₂)</span>
+                      <span>20 %+</span>
+                    </div>
+                  </div>
+
+                  {/* Métricas físicas de las Ecuaciones (1) y (3) */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12, fontVariantNumeric: 'tabular-nums' }}>
+                    <div style={{ border: '1px solid #e2e8f0', borderRadius: 4, padding: '8px 10px' }}>
+                      <div style={{ fontSize: 10.5, color: '#64748b' }}>Ec. (1) Nₑ Zona (f₀²/9)</div>
+                      <div style={{ fontSize: 15, fontWeight: 800, color: '#1f2430' }}>{l.ne_zona.toFixed(4)}</div>
+                    </div>
+                    <div style={{ border: '1px solid #e2e8f0', borderRadius: 4, padding: '8px 10px' }}>
+                      <div style={{ fontSize: 10.5, color: '#64748b' }}>Nₑ Referencia (Zona 2)</div>
+                      <div style={{ fontSize: 15, fontWeight: 800, color: '#0f766e' }}>{l.ne_referencia.toFixed(4)}</div>
+                    </div>
+                    <div style={{ border: '1px solid #e2e8f0', borderRadius: 4, padding: '8px 10px' }}>
+                      <div style={{ fontSize: 10.5, color: '#64748b' }}>Frecuencia de corte f₀</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#1f2430' }}>{l.f0_mhz.toFixed(3)} MHz</div>
+                    </div>
+                    <div style={{ border: '1px solid #e2e8f0', borderRadius: 4, padding: '8px 10px' }}>
+                      <div style={{ fontSize: 10.5, color: '#64748b' }}>Ec. (3) Modulador vₘ / FM</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#1f2430' }}>{l.vm_mv.toFixed(3)} mV · {l.f_mod_hz.toFixed(0)} Hz</div>
+                    </div>
+                  </div>
+
+                  {/* Etapa 610: 3 mediciones consecutivas */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: 4, padding: '8px 10px', marginBottom: 10, fontVariantNumeric: 'tabular-nums' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                      Etapa (610) · 3 estimaciones consecutivas de Nₑ
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {l.muestras_ne.map((m, idx) => (
+                        <span key={idx} style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: 3, padding: '2px 8px', fontSize: 11.5, fontWeight: 700, color: '#1e293b' }}>
+                          M{idx + 1}: {Number(m).toFixed(3)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: 11.5, color: '#64748b', lineHeight: 1.5 }}>
+                    {liveCo2.referencia_nombre && <div>🌲 Referencia comparada: <strong>{liveCo2.referencia_nombre}</strong></div>}
+                    <div>📡 Origen de trama: <strong>{l.origen === 'hardware' ? 'Hardware físico UNAL' : 'Simulación continua en segundo plano'}</strong> · {new Date(l.created_at).toLocaleTimeString()}</div>
+                  </div>
+                </>
+              ) : (
+                <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>Sin telemetría recibida todavía para esta estación.</p>
+              )}
+            </Modal>
+          )
+        }
+
+        return (
         <Modal title={detailItem.titulo} onClose={() => setDetailItem(null)} hideCancel>
           <DetailImageCarousel images={detailItem.imagenes ?? []} />
           {detailItem.detalle && <p style={{ fontSize: 14, color: '#1f2430', margin: '0 0 8px' }}>{detailItem.detalle}</p>}
@@ -2016,7 +2330,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             </div>
           )}
         </Modal>
-      )}
+        )
+      })()}
 
       {/* Editar reporte propio: primero el código, luego dirección + descripción + imagen */}
       {editReport && (

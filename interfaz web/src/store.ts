@@ -5,12 +5,12 @@ import { cityLabel, CITIES as API_CITIES } from './api'
 import { subscribeEvents, type AppEvent } from './api/events'
 import type {
   CentroAcopio, Evento, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
-  ReporteDano, Sector, Vivienda,
+  ReporteDano, Sector, Vivienda, ZonaCo2,
 } from './api/types'
 
 export type {
   Contacto, Sector, Necesidad, Ofrecimiento, Mascota, PuntoApoyo,
-  CentroAcopio, Noticia, Vivienda, ReporteDano, Evento,
+  CentroAcopio, Noticia, Vivienda, ReporteDano, Evento, ZonaCo2,
 } from './api/types'
 
 // ── Helpers de formato / imágenes ───────────────────────────────────────────
@@ -78,6 +78,7 @@ interface Data {
   noticias: Noticia[]
   viviendas: Vivienda[]
   danos: ReporteDano[]
+  zonasCo2: ZonaCo2[]
   notificaciones: Notificacion[]
   toasts: Notificacion[]
 }
@@ -93,7 +94,7 @@ function loadNotificaciones(): Notificacion[] {
 
 let cache: Data = {
   sectores: [], necesidades: [], ofrecimientos: [], mascotas: [],
-  centros: [], puntosApoyo: [], eventos: [], noticias: [], viviendas: [], danos: [],
+  centros: [], puntosApoyo: [], eventos: [], noticias: [], viviendas: [], danos: [], zonasCo2: [],
   notificaciones: loadNotificaciones(),
   toasts: [],
 }
@@ -143,7 +144,7 @@ async function refresh(ciudad: string): Promise<void> {
   const load = <T>(fn: (c: string) => Promise<T[]>) =>
     Promise.all(targets.map(fn)).then(rows => rows.flat())
 
-  const [sectores, necesidades, ofrecimientos, mascotas, centros, puntosApoyo, eventos, noticias, viviendas, danos] =
+  const [sectores, necesidades, ofrecimientos, mascotas, centros, puntosApoyo, eventos, noticias, viviendas, danos, zonasCo2] =
     await Promise.all([
       load(c => api.listSectores(c, isAdmin)),
       load(api.listNecesidades),
@@ -155,6 +156,7 @@ async function refresh(ciudad: string): Promise<void> {
       load(api.listNoticias),
       load(api.listViviendas),
       load(c => api.listDanos(c, isAdmin)),
+      load(api.listZonasCo2Safe),
     ])
 
   cache = {
@@ -169,6 +171,7 @@ async function refresh(ciudad: string): Promise<void> {
     noticias: uniqById(noticias).map(mapItem),
     viviendas: viviendas.map(mapItem),
     danos: danos.map(mapItem),
+    zonasCo2: zonasCo2.map(mapItem),
   }
   emit()
 }
@@ -196,7 +199,13 @@ async function withImage(img: string | null | undefined): Promise<string | null>
 
 // ── Suscripción única al stream de eventos del backend ─────────────────────
 
+let lastCo2SseAt = 0
+const prevCo2Nivel = new Map<string, string>()
+
 const handleEvent = (e: AppEvent) => {
+  if (e.type === 'co2_alerta') {
+    lastCo2SseAt = Date.now()
+  }
   const notif: Notificacion = {
     id: genId(),
     type: e.type,
@@ -217,6 +226,56 @@ const handleEvent = (e: AppEvent) => {
 }
 
 const unsubscribeEvents = subscribeEvents(handleEvent)
+
+// Ciclo automático en segundo plano (cada 35 s) para mantener la telemetría
+// ionosférica de CO₂ actualizada incluso si una lectura no llegó vía SSE.
+async function refreshCo2Background(): Promise<void> {
+  try {
+    const zonas = (await Promise.all(CIUDAD_LABELS.map(api.listZonasCo2Safe))).flat().map(mapItem) as ZonaCo2[]
+    let nuevaAlerta: Notificacion | null = null
+    const sseReciente = Date.now() - lastCo2SseAt < 55_000
+
+    for (const z of zonas) {
+      if (z.zona !== 'zona_1' || !z.ultima_lectura) continue
+      const prev = prevCo2Nivel.get(z.codigo)
+      const curr = z.ultima_lectura.nivel
+      prevCo2Nivel.set(z.codigo, curr)
+
+      if (curr === 'alta' && prev !== undefined && prev !== 'alta' && !sseReciente && !nuevaAlerta) {
+        nuevaAlerta = {
+          id: genId(),
+          type: 'co2_alerta',
+          mensaje: `Alerta CO₂ (${z.ultima_lectura.asimetria_pct.toFixed(1)}% > 10%): ${z.nombre}`,
+          ciudad: z.ciudad,
+          at: z.ultima_lectura.created_at,
+          leida: false,
+        }
+      }
+    }
+
+    cache = {
+      ...cache,
+      zonasCo2: zonas,
+      ...(nuevaAlerta
+        ? {
+            notificaciones: [nuevaAlerta, ...cache.notificaciones].slice(0, MAX_NOTIFS),
+            toasts: [...cache.toasts, nuevaAlerta].slice(-MAX_TOASTS),
+          }
+        : {}),
+    }
+    if (nuevaAlerta) persistNotificaciones()
+    emit()
+  } catch {
+    /* silencioso */
+  }
+}
+
+if (typeof window !== 'undefined') {
+  refreshCo2Background().catch(() => { /* silencioso */ })
+  setInterval(() => {
+    refreshCo2Background().catch(() => { /* silencioso */ })
+  }, 35_000)
+}
 
 // ── Hook ────────────────────────────────────────────────────────────────────
 
