@@ -71,6 +71,11 @@
 	<string>Para tomar la foto de un reporte, una mascota o un daño.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para adjuntar una foto desde tu galería a un reporte.</string>
+	<!-- Voz: dictar un reporte por micrófono y reconocerlo como texto. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Para dictar tu reporte con la voz.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Para convertir lo que dices en el texto del reporte.</string>
 	<!-- La app está diseñada en claro: evita que el modo oscuro del sistema
 	     vuelva ilegibles la barra de estado y los controles del WebView. -->
 	<key>UIUserInterfaceStyle</key>
