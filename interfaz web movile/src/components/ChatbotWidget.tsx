@@ -7,9 +7,16 @@ import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../vozNativa'
 import { cargarVozLocal, transcribirLocal } from '../voice/vozLocal'
+import { useVoiceListener } from '../voice/useVoiceListener'
+import { transcribeAudio } from '../voice/transcribe'
+import { speak, stopSpeaking } from '../voice/speak'
+import { detectLocalCommand, isEchoOf, isNoise } from '../voice/wakeWord'
 import { MicIcon, SendHorizontalIcon, SmileIcon, XIcon } from 'lucide-react'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
+
+const MIC_APAGADO = 'Listo, me detuve y apagué el micrófono. Toca el micrófono cuando quieras volver a hablar conmigo.'
+const SIN_PERMISO_MIC = 'Necesito permiso de micrófono para escucharte. Actívalo en los ajustes de la app, o escribe tu mensaje.'
 
 /** Acciones rápidas = las calling functions del bot, como botones seleccionables. */
 const QUICK_ACTIONS: { label: string; message: string }[] = [
@@ -190,6 +197,119 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
     setOpen(true)
   }
 
+  // ── Modo voz (interruptor) ──
+  // Un toque en el micrófono lo activa: escucha cada frase, la transcribe (el servidor, o Vosk sin
+  // red), la manda a Sísmico, lee la respuesta en voz alta y vuelve a escuchar. Otro toque lo apaga.
+  // Mientras Sísmico habla o procesa, el micrófono está en pausa (no se escucha a sí mismo); solo se
+  // le puede interrumpir hablando claramente encima.
+  const puedeModoVoz = puedeGrabar && typeof AudioContext !== 'undefined'
+  const [modoVoz, setModoVoz] = useState(false)
+  const [hablando, setHablando] = useState(false)
+  const [transcribiendo, setTranscribiendo] = useState(false)
+  const modoVozRef = useRef(false)
+  const leidosRef = useRef(0) // mensajes que ya se leyeron o se saltaron al activar el modo
+  const ultimaRespuestaRef = useRef('')
+  const interrumpioRef = useRef(false)
+
+  const decir = async (texto: string) => {
+    if (!modoVozRef.current) return
+    ultimaRespuestaRef.current = texto
+    setHablando(true)
+    try { await speak(texto) } finally { setHablando(false) }
+  }
+
+  const apagarVoz = () => {
+    modoVozRef.current = false // decir() ya no habla aunque llegue una respuesta antes del próximo render
+    stopSpeaking()
+    setHablando(false)
+    setModoVoz(false)
+  }
+
+  const alternarVoz = () => {
+    if (modoVoz) { apagarVoz(); return }
+    leidosRef.current = messages.length // no se relee lo anterior; la bienvenida sí se lee
+    modoVozRef.current = true
+    setShowHint(false)
+    setOpen(true)
+    setModoVoz(true)
+    // Sin red la primera frase tardaría en abrir Vosk: se deja listo desde ahora.
+    if (navigator.onLine === false) cargarVozLocal().catch(() => { /* se reintenta al transcribir */ })
+  }
+
+  /** Cada frase hablada: se transcribe y se decide qué hacer con ella. */
+  const alHablar = async (wav: Blob) => {
+    const interrumpio = interrumpioRef.current
+    interrumpioRef.current = false
+    setTranscribiendo(true)
+    let texto = ''
+    try {
+      texto = (await transcribeAudio(wav)).text
+    } catch (e) {
+      avisar(`No pude entender el audio (${e instanceof Error ? e.message : 'error de voz'}). Inténtalo de nuevo o escribe tu mensaje.`)
+      return
+    } finally {
+      setTranscribiendo(false)
+    }
+    if (!modoVozRef.current || isNoise(texto)) return
+    const orden = detectLocalCommand(texto)
+    // «Detente» va primero: funciona siempre y antes del filtro de eco.
+    if (orden === 'detener' || orden === 'apagar_voz') { apagarVoz(); avisar(MIC_APAGADO); return }
+    // Interrupción falsa: el micrófono captó la propia voz de Sísmico por el altavoz.
+    if (interrumpio && isEchoOf(texto, ultimaRespuestaRef.current)) return
+    if (orden === 'callar') { stopSpeaking(); setHablando(false); return }
+    if (orden === 'cerrar') { apagarVoz(); setOpen(false); return }
+    if (orden === 'abrir_chat') return // el chat ya está abierto
+    if (orden === 'repetir') { await decir(ultimaRespuestaRef.current || 'Aún no he dicho nada. ¿En qué te ayudo?'); return }
+    await send(texto)
+  }
+
+  const { state: estadoEscucha, error: errorEscucha } = useVoiceListener({
+    enabled: modoVoz,
+    paused: hablando || transcribiendo || loading,
+    // Mientras Sísmico habla (y no se procesa nada) la persona puede interrumpirlo hablando.
+    interruptible: hablando && !transcribiendo && !loading,
+    onBargeIn: () => { interrumpioRef.current = true; stopSpeaking(); setHablando(false) },
+    onUtterance: wav => { void alHablar(wav) },
+  })
+
+  // Sísmico lee en voz alta cada respuesta nueva mientras el modo voz está activo.
+  useEffect(() => {
+    if (!modoVoz || messages.length <= leidosRef.current) return
+    const nuevos = messages.slice(leidosRef.current)
+    leidosRef.current = messages.length
+    const ultima = [...nuevos].reverse().find(m => m.role === 'assistant')
+    if (ultima) void decir(ultima.content)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, modoVoz])
+
+  // Sin permiso de micrófono (u otro fallo del audio): se apaga y se explica.
+  useEffect(() => {
+    if (!modoVoz || !errorEscucha) return
+    apagarVoz()
+    avisar(SIN_PERMISO_MIC)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errorEscucha])
+
+  // Al cerrar el chat se apaga el micrófono; nunca queda escuchando en segundo plano.
+  useEffect(() => {
+    if (!open && modoVoz) apagarVoz()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  useEffect(() => () => stopSpeaking(), [])
+
+  const estadoVoz = transcribiendo
+    ? 'Procesando lo que dijiste…'
+    : hablando
+      ? 'Sísmico está hablando… di «detente» para apagar el micrófono'
+      : loading
+        ? 'Sísmico está pensando…'
+        : estadoEscucha === 'grabando'
+          ? 'Te escucho…'
+          : estadoEscucha === 'iniciando'
+            ? 'Activando el micrófono…'
+            : 'Habla cuando quieras. Toca el micrófono para apagarlo.'
+
   return (
     <>
       {/* ── Botón flotante del bot ── */}
@@ -200,6 +320,18 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
           aria-label="Abrir chat con Sísmico"
         >
           <img src={botImg} alt="Sísmico" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+        </button>
+      )}
+
+      {/* ── Micrófono junto al bot: abre el chat y escucha de inmediato ── */}
+      {!open && hayVoz && (
+        <button
+          className={`voice-fab${modoVoz || escuchando || grabando ? ' voice-fab-rec' : ''}`}
+          onClick={puedeModoVoz ? alternarVoz : () => { openWidget(); void tocarMicrofono() }}
+          aria-label="Hablar con Sísmico"
+          title="Hablar con Sísmico"
+        >
+          <MicIcon className="ico" size="1em" aria-hidden />
         </button>
       )}
 
@@ -251,6 +383,12 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
               ))}
             </div>
 
+            {modoVoz && (
+              <div role="status" aria-live="polite" style={{ padding: '4px 16px', fontSize: 12, fontWeight: 700, color: 'var(--c-brand-text)' }}>
+                {estadoVoz}
+              </div>
+            )}
+
             <form
               className="bot-input-row"
               onSubmit={e => { e.preventDefault(); send(input) }}
@@ -259,18 +397,22 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                 className="bot-input"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder={escuchando || grabando ? 'Te escucho… toca el micrófono para terminar' : 'Escribe tu mensaje…'}
+                placeholder={
+                  modoVoz ? 'Habla, o escribe aquí tu mensaje…'
+                    : escuchando || grabando ? 'Te escucho… toca el micrófono para terminar'
+                      : 'Escribe tu mensaje…'
+                }
                 disabled={loading || escuchando || grabando}
               />
               {hayVoz && (
                 <button
                   type="button"
-                  className="bot-send"
-                  onClick={tocarMicrofono}
-                  disabled={loading}
-                  aria-label={escuchando || grabando ? 'Terminar de escuchar' : 'Hablar con Sísmico'}
-                  aria-pressed={escuchando || grabando}
-                  style={escuchando || grabando ? { background: '#c0392b', color: '#fff' } : undefined}
+                  className={`bot-send${modoVoz ? ' voice-fab-rec' : ''}`}
+                  onClick={puedeModoVoz ? alternarVoz : tocarMicrofono}
+                  disabled={loading && !modoVoz}
+                  aria-label={modoVoz ? 'Apagar el micrófono' : escuchando || grabando ? 'Terminar de escuchar' : 'Hablar con Sísmico'}
+                  aria-pressed={modoVoz || escuchando || grabando}
+                  style={modoVoz || escuchando || grabando ? { background: '#c0392b', color: '#fff' } : undefined}
                 >
                   <MicIcon className="ico" size="1em" aria-hidden />
                 </button>
