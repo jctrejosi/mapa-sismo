@@ -56,23 +56,63 @@ export default function SosAlert() {
     <div
       role="alertdialog"
       aria-modal="true"
+      aria-labelledby="sos-alert-title"
       style={{
         position: 'fixed', inset: 0, zIndex: 3000,
-        background: 'rgba(80,10,10,0.62)',
+        // Oscurecido en los dos temas: el modal se lee igual de día y de noche.
+        background: 'rgba(38, 6, 6, 0.66)',
+        backdropFilter: 'blur(3px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: 16,
       }}
     >
-      <div className="card" style={{ maxWidth: 430, width: '100%', padding: 24, border: '2px solid #b91c1c' }}>
-        <div style={{ fontSize: 42, lineHeight: 1 }}><LifeBuoyIcon className="ico" size="1em" aria-hidden /></div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: '#b91c1c', margin: '8px 0 6px' }}>
+      <div
+        className="card"
+        style={{
+          maxWidth: 430, width: '100%', padding: 24,
+          border: '2px solid var(--c-danger)',
+          maxHeight: '90vh', overflowY: 'auto',
+          boxShadow: '0 24px 70px rgba(0, 0, 0, 0.45)',
+        }}
+      >
+        <div
+          aria-hidden
+          style={{
+            width: 64, height: 64, margin: '0 auto',
+            display: 'grid', placeItems: 'center',
+            borderRadius: '50%',
+            background: 'var(--c-danger-bg)',
+            color: 'var(--c-danger)',
+            fontSize: 34, lineHeight: 1,
+          }}
+        >
+          <LifeBuoyIcon className="ico" size="1em" />
+        </div>
+        <h2
+          id="sos-alert-title"
+          style={{ fontSize: 21, fontWeight: 800, color: 'var(--c-danger-text)', margin: '12px 0 6px', textAlign: 'center' }}
+        >
           ¡Alerta cercana!
         </h2>
-        <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 12px' }}>
+        <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 16px', textAlign: 'center' }}>
           Un dispositivo cercano pide ayuda. Acércate si puedes.
         </p>
 
-        <div style={{ background: '#f8f9fb', borderRadius: 10, padding: 12, fontSize: 14, color: 'var(--c-text)', display: 'grid', gap: 4 }}>
+        <div
+          style={{
+            // Antes el fondo era un gris fijo (#f8f9fb) con color: var(--c-text):
+            // en modo oscuro quedaba texto claro sobre fondo claro. Ahora usa los
+            // tokens de peligro del tema, que cambian con él y mantienen contraste.
+            background: 'var(--c-danger-bg)',
+            border: '1px solid rgba(215, 38, 61, 0.28)',
+            borderRadius: 12,
+            padding: '12px 14px',
+            fontSize: 14,
+            color: 'var(--c-text)',
+            display: 'grid',
+            gap: 6,
+          }}
+        >
           {msg.tipo && <div><strong>Motivo:</strong> {msg.tipo}</div>}
           {msg.descripcion && <div><strong>Requiere:</strong> {msg.descripcion}</div>}
           {msg.name && <div><strong>Nombre:</strong> {msg.name}</div>}
@@ -81,7 +121,7 @@ export default function SosAlert() {
             <div><strong>Ubicación:</strong> {msg.lat.toFixed(5)}, {msg.lng.toFixed(5)}</div>
           )}
           {typeof msg.rssi === 'number' && <div><strong>Señal:</strong> {msg.rssi} dBm</div>}
-          <div>
+          <div style={{ fontSize: 12.5, color: 'var(--c-subtle)' }}>
             <strong>Recibida por:</strong>{' '}
             {msg.source === 'wifi' ? 'red local (nodo)' : msg.source === 'ble' ? 'Bluetooth' : 'simulador'}
           </div>
