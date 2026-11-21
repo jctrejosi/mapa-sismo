@@ -324,6 +324,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
   const locationAttemptsRef = useRef(0)
   const [showLocationWarning, setShowLocationWarning] = useState(false)
   const [pickedLatLng, setPickedLatLng] = useState<{ lat: number; lng: number } | null>(null)
+  const [buscandoUbicacion, setBuscandoUbicacion] = useState(false)
   const [showReportModal, setShowReportModal] = useState(false)
   const geoAddrTimer = useRef<number | null>(null)
   const [showNeedModal, setShowNeedModal] = useState<number | null>(null) // sector_id
@@ -871,6 +872,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     }
 
     const onOk = (pos: GeolocationPosition) => {
+      setBuscandoUbicacion(false)
       locationAttemptsRef.current = 0
       setLocationAttempts(0)
       const lat = pos.coords.latitude
@@ -887,12 +889,17 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     // Llamamos siempre a getCurrentPosition: el navegador es quien decide si
     // muestra el prompt, devuelve la posición (ya autorizado) o llama al error
     // (cancelado/denegado). Así vuelve a preguntar tras un "Cancelar" previo.
-    navigator.geolocation.getCurrentPosition(onOk, registerLocationFailure, opts)
+    setBuscandoUbicacion(true)
+    navigator.geolocation.getCurrentPosition(onOk, () => { setBuscandoUbicacion(false); registerLocationFailure() }, opts)
   }
 
-  /** 🆘 NECESITO AYUDA: pide la ubicación al navegador; el modal abre solo si hay permiso. */
+  /**
+   * NECESITO AYUDA: el formulario abre YA (en una emergencia no se espera al GPS, que puede
+   * tardar hasta 12 s); la ubicación llega mientras la persona escribe y mueve el pin.
+   */
   const handleNecesitoAyuda = () => {
-    geolocate(true)
+    setShowReportModal(true)
+    geolocate(false)
   }
 
   const submitReport = async () => {
@@ -2452,9 +2459,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {/* Realizar reporte: modal simplificado (descripción + teléfono + foto) */}
       {showReportModal && (
         <Modal title="Realizar reporte" onClose={() => setShowReportModal(false)} onConfirm={submitReport} confirmLabel="Publicar" hideCancel>
-          {pickedLatLng && (
+          {pickedLatLng ? (
             <p style={{ fontSize: 12.5, color: 'var(--c-brand-text)', fontWeight: 700, margin: '0 0 8px' }}>
               <MapPinIcon className="ico" size="1em" aria-hidden /> Ubicación capturada correctamente
+            </p>
+          ) : buscandoUbicacion && (
+            <p role="status" style={{ fontSize: 12.5, color: 'var(--c-muted)', fontWeight: 700, margin: '0 0 8px' }}>
+              <MapPinIcon className="ico" size="1em" aria-hidden /> Buscando tu ubicación… mientras tanto puedes llenar el formulario.
             </p>
           )}
           <div className="form-group">
@@ -2471,7 +2482,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               onPick={applyMiniPoint}
             />
           </div>
-          {!pickedLatLng && (
+          {!pickedLatLng && !buscandoUbicacion && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
               <button type="button" onClick={() => geolocate(false)} className="btn btn-sm btn-outline"><MapPinIcon className="ico" size="1em" aria-hidden /> Usar mi ubicación</button>
             </div>
