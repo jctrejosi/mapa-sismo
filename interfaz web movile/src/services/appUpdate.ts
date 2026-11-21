@@ -52,32 +52,54 @@ export async function installedVersion(): Promise<{ versionName: string; version
   }
 }
 
-/** Devuelve la versión publicada si es más nueva que la instalada; si no, null. */
-export async function checkForUpdate(): Promise<UpdateInfo | null> {
+/**
+ * Situación de la app frente a la versión publicada:
+ * - `available`: hay una versión más nueva.
+ * - `current`: la instalada es la última publicada.
+ * - `unreachable`: no se pudo comprobar (sin red, servidor caído o manifiesto inválido).
+ * - `unsupported`: no es la APK de Android, no hay nada que comparar.
+ */
+export type UpdateStatus =
+  | { state: 'available'; info: UpdateInfo }
+  | { state: 'current'; installed: string }
+  | { state: 'unreachable' }
+  | { state: 'unsupported' }
+
+/** Compara la versión instalada con la publicada y dice en cuál de los casos está. */
+export async function checkUpdateStatus(): Promise<UpdateStatus> {
   const local = await installedVersion()
-  if (!local) return null
+  if (!local) return { state: 'unsupported' }
 
   try {
     const res = await fetch(MANIFEST_URL, { cache: 'no-store' })
-    if (!res.ok) return null
+    if (!res.ok) return { state: 'unreachable' }
     const raw = (await res.json()) as Partial<UpdateInfo>
     const versionCode = Number(raw.versionCode)
-    if (!Number.isFinite(versionCode) || !raw.versionName || !raw.url) return null
-    if (versionCode <= local.versionCode) return null
+    if (!Number.isFinite(versionCode) || !raw.versionName || !raw.url) return { state: 'unreachable' }
+    if (versionCode <= local.versionCode) return { state: 'current', installed: local.versionName }
 
     return {
-      versionCode,
-      versionName: String(raw.versionName),
-      url: absoluteUrl(String(raw.url)),
-      sha256: raw.sha256,
-      notes: raw.notes,
-      size: raw.size,
-      publishedAt: raw.publishedAt,
+      state: 'available',
+      info: {
+        versionCode,
+        versionName: String(raw.versionName),
+        url: absoluteUrl(String(raw.url)),
+        sha256: raw.sha256,
+        notes: raw.notes,
+        size: raw.size,
+        publishedAt: raw.publishedAt,
+      },
     }
   } catch {
-    // Sin red o manifiesto inválido: no es un error para el usuario.
-    return null
+    // Sin red o manifiesto inválido: no se pudo comprobar, que no es lo mismo que «al día».
+    return { state: 'unreachable' }
   }
+}
+
+/** Devuelve la versión publicada si es más nueva que la instalada; si no, null. */
+export async function checkForUpdate(): Promise<UpdateInfo | null> {
+  const status = await checkUpdateStatus()
+  return status.state === 'available' ? status.info : null
 }
 
 /**
