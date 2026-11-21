@@ -8,6 +8,7 @@ import Modal from '../components/Modal'
 import ImageInput from '../components/ImageInput'
 import PinModal from '../components/PinModal'
 import SaverImg from '../components/SaverImg'
+import { geocode as geocodificar } from '../api/geo'
 import { MapIcon, MapPinIcon, PencilIcon, PhoneIcon, StoreIcon, Trash2Icon } from 'lucide-react'
 import { Emo, svg, svgOf } from '../icons'
 
@@ -182,20 +183,11 @@ export default function PuntosApoyoPage({ store }: Props) {
 
   /** Geocodifica la dirección y mueve el marcador del mini-mapa. */
   const geocode = async () => {
-    const q = `${pForm.direccion}, ${ciudad}`.trim()
-    if (!q) { alert('Escribe primero la dirección'); return }
+    if (!pForm.direccion.trim()) { alert('Escribe primero la dirección'); return }
     setGeocoding(true)
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
-      const data = await res.json()
-      if (Array.isArray(data) && data.length) {
-        setPForm(p => ({ ...p, lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) }))
-      } else {
-        alert('No se encontró esa dirección. Arrastra el marcador del mapa hasta el punto exacto.')
-      }
-    } catch {
-      alert('No se pudo consultar el geocodificador. Arrastra el marcador del mapa hasta el punto exacto.')
-    }
+    const punto = await geocodificar(pForm.direccion, ciudad)
+    if (punto) setPForm(p => ({ ...p, ...punto }))
+    else alert('No se encontró esa dirección. Arrastra el marcador del mapa hasta el punto exacto.')
     setGeocoding(false)
   }
 
@@ -216,13 +208,8 @@ export default function PuntosApoyoPage({ store }: Props) {
     if (geocodeTimer.current) clearTimeout(geocodeTimer.current)
     if (v.trim().length < 5) return
     geocodeTimer.current = window.setTimeout(async () => {
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${v}, ${ciudad}`)}`)
-        const data = await res.json()
-        if (Array.isArray(data) && data.length) {
-          setPForm(p => ({ ...p, lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) }))
-        }
-      } catch { /* sin conexión */ }
+      const punto = await geocodificar(v, ciudad)
+      if (punto) setPForm(p => ({ ...p, ...punto }))
     }, 900)
   }
 

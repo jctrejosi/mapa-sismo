@@ -9,6 +9,7 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
+import { geocode as geocodificar } from '../api/geo'
 import SaverImg from '../components/SaverImg'
 import { isSaverOn, mapPerformanceOptions } from '../saver'
 import { uploadImage, listVoluntarios, buscarReportes, validarEdicionNecesidad } from '../api'
@@ -203,10 +204,10 @@ function co2Meta(z: ZonaCo2) {
     isRef: false,
     ane,
     nivel,
-    color: '#4a27a8',
-    fillColor: '#84cc16',
+    color: '#15803d',
+    fillColor: '#16a34a',
     fillOpacity: 0.11,
-    badgeBg: '#5b34c9',
+    badgeBg: '#15803d',
     badgeText: '#ffffff',
     shortBadge: `${ane.toFixed(1)}% CO₂`,
     estadoLabel: 'CONTAMINACIÓN BAJA (< 2 %)',
@@ -323,6 +324,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
   const locationAttemptsRef = useRef(0)
   const [showLocationWarning, setShowLocationWarning] = useState(false)
   const [pickedLatLng, setPickedLatLng] = useState<{ lat: number; lng: number } | null>(null)
+  const [buscandoUbicacion, setBuscandoUbicacion] = useState(false)
   const [showReportModal, setShowReportModal] = useState(false)
   const geoAddrTimer = useRef<number | null>(null)
   const [showNeedModal, setShowNeedModal] = useState<number | null>(null) // sector_id
@@ -842,13 +844,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     if (geoAddrTimer.current) clearTimeout(geoAddrTimer.current)
     if (v.trim().length < 5) return
     geoAddrTimer.current = window.setTimeout(async () => {
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(v)}`)
-        const data = await res.json()
-        if (Array.isArray(data) && data.length) {
-          setPickedLatLng({ lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) })
-        }
-      } catch { /* sin conexión */ }
+      const punto = await geocodificar(v, ciudad)
+      if (punto) setPickedLatLng(punto)
     }, 900)
   }
 
@@ -875,6 +872,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     }
 
     const onOk = (pos: GeolocationPosition) => {
+      setBuscandoUbicacion(false)
       locationAttemptsRef.current = 0
       setLocationAttempts(0)
       const lat = pos.coords.latitude
@@ -891,12 +889,17 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     // Llamamos siempre a getCurrentPosition: el navegador es quien decide si
     // muestra el prompt, devuelve la posición (ya autorizado) o llama al error
     // (cancelado/denegado). Así vuelve a preguntar tras un "Cancelar" previo.
-    navigator.geolocation.getCurrentPosition(onOk, registerLocationFailure, opts)
+    setBuscandoUbicacion(true)
+    navigator.geolocation.getCurrentPosition(onOk, () => { setBuscandoUbicacion(false); registerLocationFailure() }, opts)
   }
 
-  /** 🆘 NECESITO AYUDA: pide la ubicación al navegador; el modal abre solo si hay permiso. */
+  /**
+   * NECESITO AYUDA: el formulario abre YA (en una emergencia no se espera al GPS, que puede
+   * tardar hasta 12 s); la ubicación llega mientras la persona escribe y mueve el pin.
+   */
   const handleNecesitoAyuda = () => {
-    geolocate(true)
+    setShowReportModal(true)
+    geolocate(false)
   }
 
   const submitReport = async () => {
@@ -2456,9 +2459,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {/* Realizar reporte: modal simplificado (descripción + teléfono + foto) */}
       {showReportModal && (
         <Modal title="Realizar reporte" onClose={() => setShowReportModal(false)} onConfirm={submitReport} confirmLabel="Publicar" hideCancel>
-          {pickedLatLng && (
+          {pickedLatLng ? (
             <p style={{ fontSize: 12.5, color: 'var(--c-brand-text)', fontWeight: 700, margin: '0 0 8px' }}>
               <MapPinIcon className="ico" size="1em" aria-hidden /> Ubicación capturada correctamente
+            </p>
+          ) : buscandoUbicacion && (
+            <p role="status" style={{ fontSize: 12.5, color: 'var(--c-muted)', fontWeight: 700, margin: '0 0 8px' }}>
+              <MapPinIcon className="ico" size="1em" aria-hidden /> Buscando tu ubicación… mientras tanto puedes llenar el formulario.
             </p>
           )}
           <div className="form-group">
@@ -2471,10 +2478,11 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             />
             <MiniMapPicker
               initial={pickedLatLng ? [pickedLatLng.lat, pickedLatLng.lng] : [center[0], center[1]]}
+              point={pickedLatLng}
               onPick={applyMiniPoint}
             />
           </div>
-          {!pickedLatLng && (
+          {!pickedLatLng && !buscandoUbicacion && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
               <button type="button" onClick={() => geolocate(false)} className="btn btn-sm btn-outline"><MapPinIcon className="ico" size="1em" aria-hidden /> Usar mi ubicación</button>
             </div>

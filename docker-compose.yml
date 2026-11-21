@@ -79,6 +79,21 @@ services:
       VASSAGO_PASSWORD: ${VASSAGO_PASSWORD:-}
       # Clave que Vassago manda en x-webhook-secret; igual a BOT_WEBHOOK_SECRET.
       WHATSAPP_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET:-}
+      # ── Groq: modelo del bot Sísmico, voz → texto y revisión de fotos ──
+      # Sin estas variables el bot solo usa DeepSeek y la voz responde error.
+      LLM_PROVIDERS: ${LLM_PROVIDERS:-groq,openrouter}
+      GROQ_API_KEYS_BOT: ${GROQ_API_KEYS_BOT:-}
+      GROQ_LLM_MODELS: ${GROQ_LLM_MODELS:-openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b}
+      GROQ_MAX_TOKENS: ${GROQ_MAX_TOKENS:-1200}
+      GROQ_API_KEYS: ${GROQ_API_KEYS:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      VOZ_PROVIDERS: ${VOZ_PROVIDERS:-groq}
+      GROQ_STT_MODEL: ${GROQ_STT_MODEL:-whisper-large-v3-turbo}
+      GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-qwen/qwen3.8-27b}
+      # ── Duplicados y seguimiento por WhatsApp (Vassago) ──
+      DUPLICADOS_VENTANA_HORAS: ${DUPLICADOS_VENTANA_HORAS:-72}
+      DUPLICADOS_UMBRAL: ${DUPLICADOS_UMBRAL:-0.6}
+      SEGUIMIENTO_ACTIVO: ${SEGUIMIENTO_ACTIVO:-false}
     volumes:
       - monitor_uploads:/app/uploads
       # Estado del presupuesto de DeepSeek (por API key); persiste entre despliegues.

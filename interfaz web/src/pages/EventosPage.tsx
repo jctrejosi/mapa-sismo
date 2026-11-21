@@ -8,6 +8,7 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import { ICONO_PUNTO_APOYO } from '../data/mock'
 import { uploadImage } from '../api'
+import { geocode as geocodificar } from '../api/geo'
 import SaverImg from '../components/SaverImg'
 import { CalendarIcon, ClockIcon, KeyRoundIcon, MapIcon, MapPinIcon, PaperclipIcon, PencilIcon, PhoneIcon, StoreIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { Emo, svg, svgOf } from '../icons'
@@ -337,13 +338,8 @@ export default function EventosPage({ store }: Props) {
     if (geocodeTimer.current) clearTimeout(geocodeTimer.current)
     if (v.trim().length < 5) return
     geocodeTimer.current = window.setTimeout(async () => {
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${v}, ${ciudad}`)}`)
-        const data = await res.json()
-        if (Array.isArray(data) && data.length) {
-          setEForm(p => ({ ...p, lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) }))
-        }
-      } catch { /* sin conexión */ }
+      const punto = await geocodificar(v, ciudad)
+      if (punto) setEForm(p => ({ ...p, ...punto }))
     }, 900)
   }
 
