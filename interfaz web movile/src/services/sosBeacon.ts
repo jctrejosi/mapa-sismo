@@ -34,6 +34,10 @@ export interface SosMessage {
   lng?: number
   rssi?: number
   raw?: string
+  /** Ruta del backend a la que reenviar este reporte (cartero del nodo). */
+  path?: string
+  /** Cuerpo original del reporte (sin imágenes) para el reenvío. */
+  payload?: Record<string, unknown>
 }
 
 export interface ScanStatus {
@@ -121,6 +125,8 @@ function normalize(input: Partial<SosMessage>): SosMessage {
     lng: input.lng,
     rssi: input.rssi,
     raw: input.raw,
+    path: input.path,
+    payload: input.payload,
   }
 }
 

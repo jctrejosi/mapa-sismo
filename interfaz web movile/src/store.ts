@@ -5,6 +5,7 @@ import { cityLabel, CITIES as API_CITIES } from './api'
 import { subscribeEvents, type AppEvent } from './api/events'
 import { conMarcas, marcasDelArchivo } from './marcasIa'
 import * as offline from './offline'
+import { alertarReporteOffline } from './services/offlineAlert'
 import type {
   CentroAcopio, Evento, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
   ReporteDano, Sector, Vivienda, ZonaCo2,
@@ -241,6 +242,12 @@ function encolarSiSinRed(e: unknown, tipo: offline.TipoPendiente, body: Record<s
   const tempId = offline.encolar(tipo, body)
   cache = { ...cache, sinConexion: true }
   contarPendientes()
+
+  // Un reporte sin conexión no se queda callado: activa el protocolo de alerta
+  // (BLE + nodo) para que los dispositivos cercanos lo reciban.
+  alertarReporteOffline(tipo, body, tempId)
+  avisar('Reporte guardado sin conexión. Alerta activa para dispositivos cercanos.')
+
   return tempId
 }
 

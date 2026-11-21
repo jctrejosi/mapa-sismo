@@ -204,7 +204,8 @@ export default function App() {
       )}
       {/* Alerta global del modo buscador */}
       <SosAlert />
-      <EmergencySosButton />
+      {/* El botón SOS es un flotante más: se oculta cuando el menú "Más" está abierto */}
+      {!drawerOpen && <EmergencySosButton />}
     </div>
     </PermissionGate>
   )

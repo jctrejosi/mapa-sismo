@@ -117,19 +117,30 @@ export const nodeEmitter: SosEmitter = {
   async emit(message: SosMessage) {
     if (!(await isOnSismico())) throw new Error('sin red sismico')
 
+    const doc: Record<string, unknown> = {
+      id: message.id,
+      kind: 'sos',
+      lat: message.lat,
+      lng: message.lng,
+      ts: Date.parse(message.receivedAt) || Date.now(),
+      tipo: message.tipo,
+      descripcion: message.descripcion,
+      msg: message.descripcion,
+      // Ruta y cuerpo del reporte: el cartero los sube al backend después.
+      path: message.path,
+      payload: message.payload,
+    }
+
+    // El nodo rechaza cuerpos > 2 KB: si el reporte es muy grande, se manda
+    // sólo la señal mínima (ubicación + texto) y el cuerpo queda en el teléfono.
+    if (JSON.stringify(doc).length > 1800) {
+      delete doc.payload
+    }
+
     const res = await nodeFetch('/api/sos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: message.id,
-        kind: 'sos',
-        lat: message.lat,
-        lng: message.lng,
-        ts: Date.parse(message.receivedAt) || Date.now(),
-        tipo: message.tipo,
-        descripcion: message.descripcion,
-        msg: message.descripcion,
-      }),
+      body: JSON.stringify(doc),
     })
 
     if (!res || !res.ok) throw new Error(`nodo HTTP ${res?.status ?? 'sin respuesta'}`)

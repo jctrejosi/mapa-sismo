@@ -729,11 +729,12 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   .reportes-modal { border-radius: 16px 16px 0 0; max-height: 88vh; }
 }
 
-/* ── Botón SOS (abajo del bot de Sísmico) ── */
+/* ── Botón SOS (abajo del bot de Anay) ── */
 .sos-fab {
   position: fixed;
   right: 12px; bottom: 190px;
-  z-index: 2200;
+  /* Mismo nivel que los demás flotantes: menú, modales y chat quedan por encima */
+  z-index: 850;
 }
 .sos-fab-msg {
   position: absolute;
