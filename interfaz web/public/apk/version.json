@@ -1,9 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "1.2.8",
-  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.8-83314ffa.apk",
-  "sha256": "83314ffa8c797b71f6e72b6bd7764f924f554ccd1fa81514864e175cc31e0fa5",
-  "size": 62340156,
-  "notes": "La red del nodo se guarda como sugerencia del sistema: los telefonos con la app se unen solos a «sismico» al detectarla, sin escribir la contrasena. Ademas recupera la ubicacion si el GPS llega tarde.",
-  "publishedAt": "2026-11-21T15:42:23Z"
+  "versionCode": 12,
+  "versionName": "1.2.9",
+  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.9-d04bd866.apk",
+  "sha256": "d04bd86665edf2aec54e07ea2d46bffeff07dcdd9d72eda8e1c4eaa4c53d87a4",
+  "size": 62350440,
+  "notes": "Nuevo: aceptacion de terminos (Ley 1581) al primer uso, tu ubicacion en el mapa y reportes ordenados por cercania. Se mantiene la union automatica a la red sismico sin contrasena, la brujula de alerta cercana y el mapa dentro de la app.",
+  "publishedAt": "2026-11-21T19:59:09Z"
 }
