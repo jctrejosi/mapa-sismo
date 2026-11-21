@@ -56,6 +56,8 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   // Contador: cada vez que se navega al tab de Reportes, MapPage abre el popup.
   const [reportesTick, setReportesTick] = useState(0)
+  // Igual para «Necesito ayuda» (lo pide Sísmico ante una emergencia).
+  const [ayudaTick, setAyudaTick] = useState(0)
   const store = useStore()
   const isMapPage = MAP_PAGES.has(page)
 
@@ -140,6 +142,12 @@ export default function App() {
 
   const navigate = (id: string) => {
     if (id === '__more__') { setDrawerOpen(true); return }
+    if (id === 'necesito_ayuda') {
+      setPage('mapa')
+      setAyudaTick(t => t + 1)
+      setDrawerOpen(false)
+      return
+    }
     if (id === 'reportes') {
       // El tab de Reportes vive sobre el mapa: navega al mapa y abre su popup.
       setPage('mapa')
@@ -168,7 +176,7 @@ export default function App() {
         minHeight: 0,
         overflow: isMapPage ? 'hidden' : 'auto',
       }}>
-        {page === 'mapa'          && <MapPage store={store} setPage={navigate} openReportes={reportesTick} />}
+        {page === 'mapa'          && <MapPage store={store} setPage={navigate} openReportes={reportesTick} openAyuda={ayudaTick} />}
         {page === 'puntos'        && <PuntosApoyoPage store={store} />}
         {page === 'eventos'       && <EventosPage store={store} />}
         {page === 'ofrecimientos' && <OfrecimientosPage store={store} />}

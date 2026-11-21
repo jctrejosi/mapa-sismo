@@ -34,7 +34,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-leaflet": "^5.0.0",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "vosk-browser": "^0.0.8"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

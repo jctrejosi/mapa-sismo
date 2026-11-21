@@ -6,7 +6,9 @@ import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffli
 import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detectLocalCommand, detectWakeWord, isEchoOf, isNoise, type LocalCommand } from '../voice/wakeWord'
-import { transcribeAudio } from '../voice/transcribe'
+import { transcribeAudio, type Transcription } from '../voice/transcribe'
+import { cargarVozLocal } from '../voice/vozLocal'
+import { isSaverOn } from '../saver'
 import { canSpeak, speak, stopSpeaking } from '../voice/speak'
 import { useVoiceListener, type ListenerState } from '../voice/useVoiceListener'
 import { CircleCheckBigIcon, MicIcon, PencilIcon, SendHorizontalIcon, SmileIcon, SquareIcon, XIcon } from 'lucide-react'
@@ -271,8 +273,11 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store, sho
     bargedInRef.current = false
     setTranscribing(true)
     let text = ''
+    let wakeLocal: Transcription['wake']
     try {
-      text = (await transcribeAudio(wav)).text
+      const t = await transcribeAudio(wav)
+      text = t.text
+      wakeLocal = t.wake
     } catch (e) {
       setMessages(prev => [...prev, {
         role: 'assistant',
@@ -296,7 +301,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store, sho
       await send(text)
       return
     }
-    const wake = detectWakeWord(text)
+    // Sin red, «ayuda» lo decide el detector de palabra clave del dispositivo (no el texto libre).
+    const wake = wakeLocal ?? detectWakeWord(text)
     if (!wake.detected) { setLastHeard(text.slice(0, 60)); return }
     setLastHeard('')
     setShowHint(false)
@@ -333,8 +339,11 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store, sho
   })
 
   const toggleVoice = () => {
-    if (voiceOn) turnOffVoice()
-    else setVoiceOn(true)
+    if (voiceOn) { turnOffVoice(); return }
+    setVoiceOn(true)
+    // Con internet (y sin modo ahorro) se deja lista la voz sin conexión: descarga Vosk
+    // una vez (~38 MB) en segundo plano. Si falla, se reintenta la próxima vez.
+    if (navigator.onLine && !isSaverOn()) cargarVozLocal().catch(() => { /* sin red o sin espacio */ })
   }
 
   // Al cerrar el chat se termina la conversación por voz (vuelve a esperar "ayuda"),
