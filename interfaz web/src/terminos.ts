@@ -12,7 +12,7 @@
  */
 
 /** Versión vigente de los términos (la fecha de su última modificación). */
-export const VERSION_TERMINOS = '2026-11-21'
+export const VERSION_TERMINOS = '2026-11-21.2'
 
 const CLAVE = 'cr_terminos'
 

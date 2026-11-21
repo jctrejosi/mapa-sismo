@@ -9,13 +9,16 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ChatbotWidget from '../components/ChatbotWidget'
 import AceptaTerminos, { useAceptacionTerminos } from '../components/AceptaTerminos'
+import { useUbicacionUsuario } from '../services/useUbicacionUsuario'
+import { consultarRutas } from '../services/rutas'
+import { destinosParaRutas, distanciaMetros, formatearDistancia, formatearDuracion, mejorarConRutas, ordenarPorCercania, type Cercano, type RutaCalculada } from '../cercania'
 import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { geocode as geocodificar } from '../api/geo'
 import SaverImg from '../components/SaverImg'
 import { isSaverOn, mapPerformanceOptions } from '../saver'
 import { uploadImage, listVoluntarios, buscarReportes, validarEdicionNecesidad } from '../api'
-import { BellIcon, CalendarIcon, CircleCheckBigIcon, ClipboardListIcon, EyeIcon, EyeOffIcon, HandHeartIcon, HandIcon, HouseIcon, LayersIcon, LifeBuoyIcon, LockIcon, MapPinIcon, PaperclipIcon, PenLineIcon, PencilIcon, PhoneIcon, RadioTowerIcon, ReceiptIcon, RefreshCwIcon, SearchIcon, StoreIcon, Trash2Icon, TreePineIcon, XIcon } from 'lucide-react'
+import { BellIcon, CalendarIcon, CircleCheckBigIcon, ClipboardListIcon, EyeIcon, EyeOffIcon, HandHeartIcon, HandIcon, HouseIcon, LayersIcon, LifeBuoyIcon, LocateFixedIcon, LockIcon, MapPinIcon, PaperclipIcon, PenLineIcon, PencilIcon, PhoneIcon, RadioTowerIcon, ReceiptIcon, RefreshCwIcon, SearchIcon, StoreIcon, Trash2Icon, TreePineIcon, XIcon } from 'lucide-react'
 import { Emo, svg, svgOf } from '../icons'
 
 // Todos los marcadores usan divIcon con la paleta UN (no se usa el pin por defecto).
@@ -262,6 +265,13 @@ function DetailImageCarousel({ images }: { images: string[] }) {
 export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 0 }: Props) {
   // Habeas Data: el reporte pide teléfono, así que no se envía sin la autorización de tratamiento de datos.
   const { aceptado: aceptoTerminos } = useAceptacionTerminos()
+  // «Dónde estoy»: punto azul en el mapa y orden por cercanía. La posición se queda en el teléfono; al
+  // servidor solo viaja (en el cuerpo de un POST, sin guardarse) para calcular la distancia por calles.
+  const { pos: miPos, estado: estadoUbicacion } = useUbicacionUsuario(true)
+  const [orden, setOrden] = useState<'recientes' | 'cercanos'>('recientes')
+  const [rutas, setRutas] = useState<RutaCalculada[] | null>(null)
+  const miUbicacionRef = useRef<{ punto: any; precision: any; map: any } | null>(null)
+  const consultaRutasRef = useRef<{ id: number; pos: { lat: number; lng: number } | null; en: number }>({ id: 0, pos: null, en: 0 })
   const { ciudad, sectores, necesidades, puntosApoyo, eventos, mascotas, danos, noticias, ofrecimientos, viviendas, zonasCo2,
     notificaciones, markAllRead,
     addSector, addNecesidad, addMascota, addDano, updateNecesidad, registrarVoluntario, getSectorEstado,
@@ -409,6 +419,58 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
   const pendingHoy = pendingTodos.filter(n => isToday(n.fecha))
   const pendingNotif = pendingHoy.length >= 10 ? pendingHoy.slice(0, 10) : pendingTodos.slice(0, 5)
 
+  // ── Orden por cercanía ──
+  // Se calcula por SECTOR (muchos reportes comparten sector): primero en línea recta para todos y, con
+  // OSRM disponible, los 12 sectores más cercanos con reportes pendientes se afinan por calles.
+  const sectoresPorCercania = useMemo(() => {
+    if (!miPos) return null
+    const activos = sectores.filter(s => s.estado === 'activo')
+    const base = ordenarPorCercania(activos, miPos, s => ({ lat: s.lat, lng: s.lng }))
+    return rutas ? mejorarConRutas(base, rutas, s => s.id) : base
+  }, [miPos, sectores, rutas])
+  const cercaniaSector = useMemo(() => {
+    const m = new Map<number, { c: Cercano<(typeof sectores)[number]>; rank: number }>()
+    sectoresPorCercania?.forEach((c, rank) => m.set(c.item.id, { c, rank }))
+    return m
+  }, [sectoresPorCercania])
+  const ordenCercano = orden === 'cercanos' && !!miPos
+  /** «a 1,2 km · 6 min en coche» o «a 1,2 km en línea recta»; null si no hay posición del usuario. */
+  const textoCercania = (sectorId: number): string | null => {
+    const c = cercaniaSector.get(sectorId)?.c
+    if (!c || c.metros === null) return null
+    return c.porCalles && c.segundos !== null
+      ? `a ${formatearDistancia(c.metros)} · ${formatearDuracion(c.segundos)} en coche`
+      : `a ${formatearDistancia(c.metros)} en línea recta`
+  }
+
+  /** Los 10 pendientes más cercanos (el modal «Reportes pendientes» en orden por cercanía). */
+  const pendingCercanos = ordenCercano
+    ? pendingTodos.slice()
+        .sort((a, b) => (cercaniaSector.get(a.sector_id)?.rank ?? Number.MAX_SAFE_INTEGER) - (cercaniaSector.get(b.sector_id)?.rank ?? Number.MAX_SAFE_INTEGER))
+        .slice(0, 10)
+    : pendingNotif
+
+  useEffect(() => {
+    if (orden !== 'cercanos' || !miPos) {
+      setRutas(null)
+      // Al salir del modo «cercanos» se olvida la posición consultada: al volver hay que pedir de nuevo.
+      consultaRutasRef.current = { ...consultaRutasRef.current, pos: null }
+      return
+    }
+    const previa = consultaRutasRef.current
+    // No se vuelve a consultar por un movimiento pequeño: solo si se movió 150 m o pasaron 2 minutos.
+    if (previa.pos && distanciaMetros(previa.pos, miPos) < 150 && Date.now() - previa.en < 120_000) return
+    const conPendientes = new Set(pendingTodos.map(n => n.sector_id))
+    const candidatos = sectores.filter(s => s.estado === 'activo' && conPendientes.has(s.id))
+    const base = ordenarPorCercania(candidatos, miPos, s => ({ lat: s.lat, lng: s.lng }))
+    const destinos = destinosParaRutas(base, 12, s => ({ lat: s.lat, lng: s.lng }), s => s.id)
+    const id = previa.id + 1
+    consultaRutasRef.current = { id, pos: { lat: miPos.lat, lng: miPos.lng }, en: Date.now() }
+    // Solo cuenta la última consulta: una respuesta tardía de una posición vieja se descarta.
+    consultarRutas(miPos, destinos).then(r => { if (consultaRutasRef.current.id === id) setRutas(r) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orden, miPos?.lat, miPos?.lng, sectores.length])
+
   // Actividad reciente derivada de los datos reales de la API. No filtra por
   // antigüedad: muestra los últimos reportes disponibles de todas las entidades.
   const reciente = useMemo(() => {
@@ -552,6 +614,27 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
     mapInstance.current.setView(target, isColombia ? 6 : 13)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ciudad])
+
+  // «Dónde estoy»: punto azul con círculo de precisión, por encima de los marcadores.
+  useEffect(() => {
+    const map = mapInstance.current
+    if (!map || !mapReady || !miPos) return
+    const centro: [number, number] = [miPos.lat, miPos.lng]
+    if (!map.getPane('miUbicacion')) {
+      const panel = map.createPane('miUbicacion')
+      panel.style.zIndex = '650'
+      panel.style.pointerEvents = 'none'
+    }
+    const actual = miUbicacionRef.current
+    if (actual && actual.map === map) {
+      actual.punto.setLatLng(centro)
+      actual.precision.setLatLng(centro).setRadius(miPos.precision ?? 30)
+      return
+    }
+    const precision = L.circle(centro, { pane: 'miUbicacion', radius: miPos.precision ?? 30, color: '#2563eb', weight: 1, fillColor: '#2563eb', fillOpacity: 0.12, interactive: false }).addTo(map)
+    const punto = L.circleMarker(centro, { pane: 'miUbicacion', radius: 8, color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1, interactive: false }).addTo(map)
+    miUbicacionRef.current = { punto, precision, map }
+  }, [miPos, mapReady])
 
   // Invalidate map size when the bottom sheet changes so tiles fill correctly
   useEffect(() => {
@@ -1347,7 +1430,7 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
         <span style={{ fontSize: 15 }}><LifeBuoyIcon className="ico" size="1em" aria-hidden /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--c-text)' }}>{needIcon(n.tipo)} {n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</p>
-          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {sector?.nombre ?? 'Sector'}{n.fecha ? ` · ${timeAgo(n.fecha)}` : ''}</p>
+          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {sector?.nombre ?? 'Sector'}{textoCercania(n.sector_id) ? ` · ${textoCercania(n.sector_id)}` : ''}{n.fecha ? ` · ${timeAgo(n.fecha)}` : ''}</p>
         </div>
         <span className="tag tag-red" style={{ fontSize: 9, flexShrink: 0 }}>PENDIENTE</span>
       </div>
@@ -1407,6 +1490,12 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
       // Orden: pendientes primero, en proceso en medio, atendidas al final;
       // dentro de cada grupo las más recientes primero.
       .sort((a, b) => {
+        // Orden «más cercanas a mí»: manda la posición del sector; lo demás sigue igual dentro de cada sector.
+        if (ordenCercano) {
+          const ra = cercaniaSector.get(a.sector_id)?.rank ?? Number.MAX_SAFE_INTEGER
+          const rb = cercaniaSector.get(b.sector_id)?.rank ?? Number.MAX_SAFE_INTEGER
+          if (ra !== rb) return ra - rb
+        }
         const ua = a.estado === 'requiere' && !a.responsable ? 0 : a.estado === 'requiere' ? 1 : 2
         const ub = b.estado === 'requiere' && !b.responsable ? 0 : b.estado === 'requiere' ? 1 : 2
         if (ua !== ub) return ua - ub
@@ -1559,6 +1648,21 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
 
         {/* 🆘 Necesidades (alimentos y demás) */}
         <ReportSection id="necesidades" icon="🆘" title="Necesidades" count={nsDeCiudad.length}>
+          <Chips
+            options={[{ id: 'recientes', label: 'Más recientes' }, { id: 'cercanos', label: 'Más cercanas a mí' }]}
+            value={orden}
+            onChange={id => setOrden(id as 'recientes' | 'cercanos')}
+          />
+          {orden === 'cercanos' && !miPos && (
+            <p style={{ fontSize: 11.5, color: 'var(--c-muted)', margin: '0 0 6px' }}>
+              {estadoUbicacion === 'denegado' ? 'Permite la ubicación para ordenar por cercanía.' : estadoUbicacion === 'error' ? 'No se pudo obtener tu ubicación.' : 'Buscando tu ubicación…'}
+            </p>
+          )}
+          {ordenCercano && (
+            <p style={{ fontSize: 11, color: 'var(--c-subtle)', margin: '0 0 6px' }}>
+              {rutas ? 'Distancia y tiempo por calles para las más cercanas; el resto, en línea recta.' : 'Distancia en línea recta.'}
+            </p>
+          )}
           {nsFiltered.length === 0 && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '6px 0' }}>Sin necesidades con este filtro.</p>}
           {(() => {
             // Agrupa por tipo (canónico) para mostrar cada familia junta, separada por una línea gris
@@ -1593,7 +1697,7 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
                           {urgente ? 'Urgente' : n.estado === 'atendida' ? 'Atendida' : 'En proceso'}
                         </span>
                       </div>
-                      <p style={{ margin: '2px 0', fontSize: 11.5, color: 'var(--c-muted)' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {sector?.nombre ?? 'Sector'}</p>
+                      <p style={{ margin: '2px 0', fontSize: 11.5, color: 'var(--c-muted)' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {sector?.nombre ?? 'Sector'}{textoCercania(n.sector_id) ? <> · <strong style={{ color: 'var(--c-brand-text)' }}>{textoCercania(n.sector_id)}</strong></> : null}</p>
                       {urgente && (
                         <button onClick={(e) => { e.stopPropagation(); setHelpTarget({ tabla: 'necesidades', id: n.id, titulo: n.tipo }) }} className="btn btn-primary btn-sm" style={{ marginTop: 4 }}><HandIcon className="ico" size="1em" aria-hidden /> Yo ayudo</button>
                       )}
@@ -1834,6 +1938,19 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
           {/* ── Map ── */}
           <div className="map-container" style={{ position: 'relative' }}>
             <div ref={mapRef} style={{ height: '100%', width: '100%' }} />
+
+            {/* Centrar el mapa en mi ubicación (solo si ya hay posición) */}
+            {miPos && (
+              <button
+                type="button"
+                aria-label="Centrar el mapa en mi ubicación"
+                title="Centrar el mapa en mi ubicación"
+                onClick={() => mapInstance.current?.flyTo([miPos.lat, miPos.lng], Math.max(mapInstance.current.getZoom(), 15))}
+                style={{ position: 'absolute', top: 90, right: 10, zIndex: 500, width: 40, height: 40, borderRadius: 10, border: '2px solid rgba(0,0,0,0.2)', background: 'var(--c-surface)', color: '#2563eb', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}
+              >
+                <LocateFixedIcon className="ico" size="1.3em" aria-hidden />
+              </button>
+            )}
 
             {/* 🔍 Buscador de reportes por PIN o teléfono */}
             <div className="map-search" style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 500 }}>
@@ -2119,10 +2236,20 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
             <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay reportes pendientes de atención en este momento.</p>
           ) : (
             <>
+              <Chips
+                options={[{ id: 'recientes', label: 'Más recientes' }, { id: 'cercanos', label: 'Más cercanos a mí' }]}
+                value={orden}
+                onChange={id => setOrden(id as 'recientes' | 'cercanos')}
+              />
+              {orden === 'cercanos' && !miPos && (
+                <p style={{ fontSize: 11.5, color: 'var(--c-muted)', margin: '0 0 6px' }}>
+                  {estadoUbicacion === 'denegado' ? 'Permite la ubicación para ordenar por cercanía.' : estadoUbicacion === 'error' ? 'No se pudo obtener tu ubicación.' : 'Buscando tu ubicación…'}
+                </p>
+              )}
               <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 8px' }}>
-                {pendingNotif.length} reporte(s) pendiente(s) de atención.
+                {ordenCercano ? 'Los 10 pendientes más cercanos a ti.' : `${pendingNotif.length} reporte(s) pendiente(s) de atención.`}
               </p>
-              {pendingNotif.map(n => renderPendingItem(n))}
+              {pendingCercanos.map(n => renderPendingItem(n))}
             </>
           )}
         </Modal>

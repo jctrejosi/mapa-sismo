@@ -80,7 +80,8 @@ export default function TerminosPage() {
               reportes de daños. Sirven para coordinar visitas técnicas, confirmarte tu reporte (con un radicado o PIN, por WhatsApp o mensaje)
               y evitar duplicados.</li>
             <li><strong>Ubicación:</strong> las coordenadas de tu dispositivo (solo si das el permiso) y la dirección que escribas. Sirven para
-              ubicar el reporte en el mapa.</li>
+              ubicar el reporte en el mapa, mostrarte dónde estás y ordenar lo que tienes más cerca. Para calcular la distancia por calles,
+              tu posición se envía a nuestro servidor, que usa un motor de rutas propio; no se guarda.</li>
             <li><strong>Fotografías:</strong> las que adjuntes. Se analizan para detectar imágenes repetidas, manipuladas o que no corresponden.</li>
             <li><strong>Voz y conversación con Sísmico:</strong> el audio de tus frases se envía a un servicio de transcripción para convertirlo en
               texto (sin conexión se procesa en tu teléfono), y los mensajes del chat se procesan con modelos de lenguaje. Sirven para que puedas
