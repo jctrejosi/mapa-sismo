@@ -92,7 +92,9 @@ export function useVoiceListener({ enabled, paused, interruptible = false, onBar
   onBargeInRef.current = onBargeIn
 
   useEffect(() => {
-    if (!enabled) { setState('apagado'); return }
+    // Al apagar se limpia también el error: si no, al volver a activar y fallar igual de rápido,
+    // React agruparía los dos cambios y el aviso no se repetiría.
+    if (!enabled) { setState('apagado'); setError(null); return }
     if (!navigator.mediaDevices?.getUserMedia) {
       setState('error')
       setError('Este navegador no permite usar el micrófono aquí (se necesita https o localhost).')
@@ -108,7 +110,14 @@ export function useVoiceListener({ enabled, paused, interruptible = false, onBar
       .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(stream => {
         if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
-        cleanup = startProcessing(stream)
+        // Si el audio no se puede iniciar, el micrófono NO debe quedar encendido ni decir «sin permiso».
+        try {
+          cleanup = startProcessing(stream)
+        } catch {
+          stream.getTracks().forEach(t => t.stop())
+          if (!cancelled) { setState('error'); setError('No pude iniciar el audio del micrófono en este teléfono.') }
+          return
+        }
         setState('escuchando')
       })
       .catch(() => {
@@ -119,6 +128,13 @@ export function useVoiceListener({ enabled, paused, interruptible = false, onBar
 
     function startProcessing(stream: MediaStream): () => void {
       const ctx = new AudioContext()
+      // En el WebView de iPhone el contexto puede nacer «suspendido» (no se creó dentro del
+      // toque del usuario): sin reanudarlo la app «escucharía» en silencio.
+      void ctx.resume().catch(() => { /* ya estaba activo */ })
+      // También si el sistema lo suspende después (una llamada, otra app con audio).
+      ctx.onstatechange = () => {
+        if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => { /* se reintenta */ })
+      }
       const source = ctx.createMediaStreamSource(stream)
       const processor = ctx.createScriptProcessor(4096, 1, 1)
       const mute = ctx.createGain()

@@ -145,6 +145,9 @@ export default function AyudaPage({ setPage }: Props) {
           <p style={{ fontSize: 13.5, color: 'var(--c-muted)', margin: 0, lineHeight: 1.6 }}>
             Los teléfonos de quienes piden ayuda, voluntarios y datos personales de reportes de daños (nombre, teléfono y cédula) <strong>nunca se muestran públicamente</strong> en el mapa ni en la API abierta. Puedes actualizar o eliminar tu publicación en cualquier momento usando tu PIN de 4 dígitos o número de radicado.
           </p>
+          <button type="button" className="btn btn-outline" style={{ marginTop: 12 }} onClick={() => setPage('terminos')}>
+            Leer los términos y condiciones completos
+          </button>
         </Block>
 
         {/* Quick access buttons */}

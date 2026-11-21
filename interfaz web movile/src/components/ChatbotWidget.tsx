@@ -9,6 +9,7 @@ import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../voz
 import { cargarVozLocal, transcribirLocal } from '../voice/vozLocal'
 import { useVoiceListener } from '../voice/useVoiceListener'
 import { transcribeAudio } from '../voice/transcribe'
+import { probarMicrofono } from '../voice/microfono'
 import { speak, stopSpeaking } from '../voice/speak'
 import { detectLocalCommand, isEchoOf, isNoise } from '../voice/wakeWord'
 import { MicIcon, SendHorizontalIcon, SmileIcon, XIcon } from 'lucide-react'
@@ -211,11 +212,19 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
   const ultimaRespuestaRef = useRef('')
   const interrumpioRef = useRef(false)
 
+  const decirIdRef = useRef(0)
   const decir = async (texto: string) => {
     if (!modoVozRef.current) return
     ultimaRespuestaRef.current = texto
+    const id = ++decirIdRef.current // solo la última locución puede soltar el micrófono
     setHablando(true)
-    try { await speak(texto) } finally { setHablando(false) }
+    // Tope por si el motor de voz del teléfono nunca avisa que terminó: sin él, el micrófono
+    // quedaría en pausa para siempre.
+    const tope = new Promise<void>(r => setTimeout(r, 4000 + texto.length * 90))
+    try { await Promise.race([speak(texto), tope]) } catch { /* sin voz: el texto queda escrito */ }
+    // Un instante de silencio antes de volver a escuchar, para no captar la cola y el eco de la voz.
+    await new Promise<void>(r => setTimeout(r, 500))
+    if (id === decirIdRef.current) setHablando(false)
   }
 
   const apagarVoz = () => {
@@ -225,8 +234,15 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
     setModoVoz(false)
   }
 
-  const alternarVoz = () => {
+  const activandoRef = useRef(false)
+  const alternarVoz = async () => {
     if (modoVoz) { apagarVoz(); return }
+    if (activandoRef.current) return // un doble toque mientras sale el diálogo de permiso
+    activandoRef.current = true
+    // Antes de entrar al modo voz se comprueba el micrófono: eso dispara el permiso del sistema
+    // y, si algo falla, el chat explica la causa exacta en lugar de quedarse mudo.
+    const sondeo = await probarMicrofono().finally(() => { activandoRef.current = false })
+    if (!sondeo.ok) { setShowHint(false); setOpen(true); avisar(sondeo.mensaje); return }
     leidosRef.current = messages.length // no se relee lo anterior; la bienvenida sí se lee
     modoVozRef.current = true
     setShowHint(false)
@@ -269,7 +285,9 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
     // Mientras Sísmico habla (y no se procesa nada) la persona puede interrumpirlo hablando.
     interruptible: hablando && !transcribiendo && !loading,
     onBargeIn: () => { interrumpioRef.current = true; stopSpeaking(); setHablando(false) },
-    onUtterance: wav => { void alHablar(wav) },
+    onUtterance: wav => {
+      alHablar(wav).catch(() => avisar('Ocurrió un error con la voz. Inténtalo de nuevo o escribe tu mensaje.'))
+    },
   })
 
   // Sísmico lee en voz alta cada respuesta nueva mientras el modo voz está activo.
@@ -292,9 +310,20 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
 
   // Al cerrar el chat se apaga el micrófono; nunca queda escuchando en segundo plano.
   useEffect(() => {
-    if (!open && modoVoz) apagarVoz()
+    if (open) return
+    if (modoVoz) apagarVoz()
+    grabadorRef.current?.stop() // flujo antiguo de una sola frase, si estaba en marcha
+    detenerEscucha()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
+
+  // Con la pantalla bloqueada o en otra app el micrófono no debe seguir encendido.
+  useEffect(() => {
+    const alCambiar = () => { if (document.hidden && modoVozRef.current) apagarVoz() }
+    document.addEventListener('visibilitychange', alCambiar)
+    return () => document.removeEventListener('visibilitychange', alCambiar)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => () => stopSpeaking(), [])
 

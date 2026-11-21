@@ -148,6 +148,46 @@ desactivado; «desactivado» anula la detección. La lógica está en `src/saver
 - **Preferencia:** `localStorage` clave `cr_saver` (`on` / `off`; sin valor es
   automático).
 
+## Modo voz del chat
+
+El micrófono del asistente Sísmico (`src/components/ChatbotWidget.tsx`) funciona
+como **interruptor**: se toca una vez para encender el modo voz y otra para
+apagarlo («Apagar el micrófono»). Con el modo encendido la app escucha frases
+completas (detección de voz en `src/voice/useVoiceListener.ts`), transcribe,
+responde y lee la respuesta en voz alta.
+
+- **Voz de Sísmico:** motor de síntesis **nativo** del teléfono
+  (`@capacitor-community/text-to-speech`, `src/voice/speak.ts`); si no hay voz en
+  español o falla, usa la del navegador. El texto siempre queda escrito en el chat.
+- **Transcripción:** con red, cada frase se sube al backend, que la transcribe
+  (Groq y, de respaldo, Paimon). Sin red, o si el servidor no responde, se
+  transcribe **en el teléfono con Vosk** (`vosk-browser`, `src/voice/vozLocal.ts`);
+  el modelo en español (~38 MB) va dentro de la APK, así que no necesita descarga.
+- **Órdenes habladas** (`src/voice/wakeWord.ts`):
+
+| Orden | Efecto |
+|---|---|
+| «detente» (también «detén», «deténgase») | Sísmico calla **y se apaga el micrófono** |
+| «para» (también «alto», «silencio», «espera»…) | Sísmico calla, el micrófono sigue encendido |
+| «repite» | Vuelve a decir la última respuesta |
+| «cierra» (también «adiós», «hasta luego») | Cierra el chat |
+
+## Notificaciones del sistema
+
+Las alertas de la app (CO₂, solicitudes de ayuda, reportes nuevos) también se
+publican en la bandeja del teléfono, para verlas con la app en segundo plano.
+Usa `@capacitor/local-notifications` (`src/services/systemNotifications.ts`).
+
+- **Permiso:** se pide al arrancar la app junto con los demás (Android 13+ e iOS),
+  en `src/services/permissions.ts`. Si se niega, los avisos siguen viéndose
+  dentro de la app.
+- **Canal Android:** `alertas` («Alertas y avisos», importancia alta, con
+  vibración); Android 8+ lo exige.
+- **Icono de la barra de estado:** `ic_stat_sismico`
+  (`android/app/src/main/res/drawable/`), configurado como `smallIcon` en
+  `capacitor.config.ts`.
+- Solo funciona en la app nativa; en el navegador no hace nada.
+
 ## Configuración de la API
 
 El WebView no tiene proxy, así que la URL del backend debe ser absoluta. Se
@@ -219,7 +259,10 @@ Los archivos de origen están en `resources/`:
 | `icon-background.png` | fondo del icono adaptativo |
 | `splash.png` | splash 2732×2732 |
 
-Para cambiarlos, reemplaza esos archivos y ejecuta `npm run icons`.
+Son el icono y la pantalla de inicio de **Sísmico**. Para cambiarlos, reemplaza
+esos archivos y ejecuta `npm run icons`: regenera los iconos y el splash de
+Android e iOS a partir de `resources/`. (El icono pequeño de las notificaciones,
+`ic_stat_sismico`, es un drawable aparte y no lo toca ese comando.)
 
 ## Versión de la app
 
@@ -268,6 +311,18 @@ vez Android pedirá «Instalar apps desconocidas»: actívalo y vuelve a pulsar
 Actualizar. Si la descarga nativa falla, se abre la descarga en el navegador.
 «Ahora no» recuerda el `versionCode` descartado y no vuelve a avisar hasta la
 siguiente versión.
+
+El botón **Buscar actualización** del menú lateral distingue tres resultados:
+hay una versión nueva (abre el diálogo de actualización), «Tu app está
+actualizada (versión X)» y «No se pudo comprobar…» (sin red, servidor caído o
+manifiesto inválido; no es lo mismo que estar al día). Fuera de la APK de
+Android solo informa que la búsqueda no está disponible.
+
+> **Debug y oficial no se actualizan una sobre otra.** `npm run apk` firma con la
+> clave de debug de cada máquina; la APK oficial (`./build-apk.sh`) usa
+> `signing/monitor-sismico.jks`. Al tener firmas distintas, Android rechaza
+> instalar una sobre la otra (y la actualización dentro de la app fallará): hay
+> que desinstalar primero. Ver `signing/README.md`.
 
 Puedes probar el aviso sin publicar nada apuntando a otro manifiesto:
 

@@ -72,6 +72,8 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      # Rutas por calles (OSRM, perfil `routing`). Vacío = el cliente ordena en línea recta.
+      OSRM_URL: ${OSRM_URL:-}
       # Vassago (WhatsApp Web). En el VPS vive en la red shared_edge; la URL
       # interna no necesita auth. Para la URL pública se define VASSAGO_PASSWORD.
       VASSAGO_URL: ${VASSAGO_URL:-http://vassago_whatsapp:10000}
@@ -164,6 +166,23 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    logging: *default-logging
+
+  # Motor de rutas OSRM (opcional): `docker compose --profile routing up -d osrm`.
+  # Datos previos con deploy/osrm/prepare.sh. Ver docs/rutas-osrm.md.
+  osrm:
+    profiles: ["routing"]
+    image: osrm/osrm-backend:latest
+    container_name: monitor_osrm
+    restart: unless-stopped
+    command: ["osrm-routed", "--algorithm", "mld", "/data/manizales.osrm"]
+    volumes:
+      - ./deploy/osrm/data:/data:ro
+    # Solo local; el backend lo alcanza por la red `internal` (http://osrm:5000).
+    ports:
+      - "127.0.0.1:5000:5000"
+    networks:
+      - internal
     logging: *default-logging
 
 volumes:
