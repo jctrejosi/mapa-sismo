@@ -6,6 +6,7 @@ import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffli
 import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../vozNativa'
+import { cargarVozLocal, transcribirLocal } from '../voice/vozLocal'
 import { MicIcon, SendHorizontalIcon, SmileIcon, XIcon } from 'lucide-react'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
@@ -113,19 +114,72 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
     }
   }
 
-  // ── Voz a texto con el reconocedor del teléfono (funciona sin datos si tiene el español descargado) ──
-  const [hayVoz, setHayVoz] = useState(false)
+  // ── Voz a texto ──
+  // 1) Reconocedor del teléfono (Google/Apple): rápido; sin datos solo si el español está descargado.
+  // 2) Respaldo sin red: se graba la frase y Vosk la transcribe en el propio teléfono
+  //    (el modelo, ~38 MB, va dentro de la APK; ver voice/vozLocal.ts).
+  const [hayVozNativa, setHayVozNativa] = useState(false)
   const [escuchando, setEscuchando] = useState(false)
-  useEffect(() => { vozDisponible().then(setHayVoz) }, [])
+  const [grabando, setGrabando] = useState(false)
+  const grabadorRef = useRef<MediaRecorder | null>(null)
+  const puedeGrabar = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+  const hayVoz = hayVozNativa || puedeGrabar
+  useEffect(() => { vozDisponible().then(setHayVozNativa) }, [])
+
+  const avisar = (content: string) => setMessages(prev => [...prev, { role: 'assistant', content }])
+
+  /** Graba hasta que se toque otra vez el micrófono (o 15 s) y transcribe en el dispositivo. */
+  async function grabarYTranscribirLocal() {
+    let stream: MediaStream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch {
+      avisar('Necesito permiso de micrófono para escucharte. Actívalo en los ajustes de la app, o escribe tu mensaje.')
+      return
+    }
+    const partes: Blob[] = []
+    const grabador = new MediaRecorder(stream)
+    grabadorRef.current = grabador
+    grabador.ondataavailable = e => { if (e.data.size) partes.push(e.data) }
+    const limite = window.setTimeout(() => grabador.state === 'recording' && grabador.stop(), 15000)
+    grabador.onstop = async () => {
+      window.clearTimeout(limite)
+      stream.getTracks().forEach(tr => tr.stop())
+      grabadorRef.current = null
+      setGrabando(false)
+      setLoading(true)
+      try {
+        const { texto } = await transcribirLocal(new Blob(partes, { type: grabador.mimeType }))
+        setLoading(false)
+        if (texto) await send(texto)
+        else avisar('No te entendí. Toca el micrófono e intenta de nuevo, o escríbelo.')
+      } catch {
+        setLoading(false)
+        avisar('No pude entender el audio. Escribe tu mensaje.')
+      }
+    }
+    grabador.start()
+    setGrabando(true)
+  }
 
   async function tocarMicrofono() {
+    if (grabando) { grabadorRef.current?.stop(); return }
     if (escuchando) { detenerEscucha(); return }
+    // Se va abriendo la voz sin conexión (tarda unos segundos), por si el reconocedor del teléfono falla.
+    cargarVozLocal().catch(() => { /* se reintenta luego */ })
+    if (!hayVozNativa) { await grabarYTranscribirLocal(); return }
     setEscuchando(true)
     try {
       const texto = await escuchar()
       if (texto) await send(texto)
     } catch (e) {
-      setMessages(prev => [...prev, { role: 'assistant', content: mensajeErrorVoz(e) }])
+      const sinRed = /network|server/i.test(e instanceof Error ? e.message : String(e))
+      if (sinRed && puedeGrabar) {
+        setEscuchando(false)
+        await grabarYTranscribirLocal()
+        return
+      }
+      avisar(mensajeErrorVoz(e))
     } finally {
       setEscuchando(false)
     }
@@ -205,8 +259,8 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                 className="bot-input"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder={escuchando ? 'Te escucho… (toca para terminar)' : 'Escribe tu mensaje…'}
-                disabled={loading || escuchando}
+                placeholder={escuchando || grabando ? 'Te escucho… toca el micrófono para terminar' : 'Escribe tu mensaje…'}
+                disabled={loading || escuchando || grabando}
               />
               {hayVoz && (
                 <button
@@ -214,9 +268,9 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                   className="bot-send"
                   onClick={tocarMicrofono}
                   disabled={loading}
-                  aria-label={escuchando ? 'Terminar de escuchar' : 'Hablar con Sísmico'}
-                  aria-pressed={escuchando}
-                  style={escuchando ? { background: '#c0392b', color: '#fff' } : undefined}
+                  aria-label={escuchando || grabando ? 'Terminar de escuchar' : 'Hablar con Sísmico'}
+                  aria-pressed={escuchando || grabando}
+                  style={escuchando || grabando ? { background: '#c0392b', color: '#fff' } : undefined}
                 >
                   <MicIcon className="ico" size="1em" aria-hidden />
                 </button>

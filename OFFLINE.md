@@ -13,9 +13,9 @@ señal queda guardado en el teléfono y se envía solo cuando vuelve la red.
 | Reenvío | Al volver la red (evento `online`, cada 30 s o al recargar) la cola se envía en orden. Llega una notificación 🔔 con el código o el radicado, y el WhatsApp de siempre. |
 | Sísmico | Si el bot no responde por falta de red, contesta en **modo básico** (reglas, sin IA). Ver sección 3. |
 
-Lo que **no** funciona sin red: el bot con DeepSeek, pasar voz a texto (Groq/Paimon están en el
-servidor) y los fondos del mapa que no se hayan visto antes. La voz que lee respuestas sí
-funciona, porque usa la del teléfono.
+Lo que **no** funciona sin red: el bot con IA (DeepSeek/Groq) y los fondos del mapa que no se
+hayan visto antes. La voz que lee respuestas sí funciona, porque usa la del teléfono, y la voz a
+texto también (ver sección 3c).
 
 ## 2. La cola (`src/offline.ts` + `src/store.ts`)
 
@@ -65,6 +65,23 @@ DeepSeek y sin red, Sísmico en modo básico.
   1. que el reconocedor funcione sin datos con `es-CO`; si falla, cambiar `IDIOMA` en
      `vozNativa.ts` a `es-US` o `es-ES` según el paquete descargado;
   2. que en iOS reconozca sin conexión. El plugin no pide reconocimiento en el equipo de forma explícita.
+
+## 3c. Voz a texto sin conexión con Vosk en el dispositivo (web y APK)
+
+`src/voice/vozLocal.ts`: Vosk (Kaldi en WASM, paquete `vosk-browser`) con el modelo pequeño en
+español `vosk-model-small-es-0.42` (~38 MB, en `public/vosk/*.tgz`). Antes se usó Whisper tiny,
+pero oía mal «ayuda» sola y sin red se activaba con cualquier cosa.
+
+- **«Ayuda» sin red:** no se busca en el texto libre. Un segundo reconocedor con gramática
+  cerrada (`ayuda`, `ayúdame`, `ayúdenme`, `ayúdeme`, `[unk]`) solo puede elegir entre «ayuda» y
+  «otra cosa», con una confianza por palabra (`CONFIANZA_AYUDA`, 0.6). Si se activa sola, súbela;
+  si no la oye, bájala. En la consola sale `[voz sin red]` con lo que oyó cada reconocedor.
+- **Web:** el modelo se descarga **una vez, con internet**, al activar el modo voz (no con modo
+  ahorro) y queda en la Cache API `voz-local`. Sin red, `transcribeAudio()` usa Vosk.
+- **APK:** el modelo va **dentro de la APK** (sin red desde el primer arranque). Primero el
+  reconocedor del teléfono; si falla, graba la frase (toca el micrófono para terminar, máx. 15 s)
+  y la transcribe Vosk.
+- Abrir el modelo tarda ~5 s la primera vez; después cada frase ~1 s.
 
 ## 4. Archivos
 
