@@ -9,6 +9,7 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
+import { geocode as geocodificar } from '../api/geo'
 import SaverImg from '../components/SaverImg'
 import { isSaverOn, mapPerformanceOptions } from '../saver'
 import { uploadImage, listVoluntarios, buscarReportes, validarEdicionNecesidad } from '../api'
@@ -842,13 +843,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     if (geoAddrTimer.current) clearTimeout(geoAddrTimer.current)
     if (v.trim().length < 5) return
     geoAddrTimer.current = window.setTimeout(async () => {
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(v)}`)
-        const data = await res.json()
-        if (Array.isArray(data) && data.length) {
-          setPickedLatLng({ lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) })
-        }
-      } catch { /* sin conexión */ }
+      const punto = await geocodificar(v, ciudad)
+      if (punto) setPickedLatLng(punto)
     }, 900)
   }
 
@@ -2471,6 +2467,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             />
             <MiniMapPicker
               initial={pickedLatLng ? [pickedLatLng.lat, pickedLatLng.lng] : [center[0], center[1]]}
+              point={pickedLatLng}
               onPick={applyMiniPoint}
             />
           </div>
