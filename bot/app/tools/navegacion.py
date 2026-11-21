@@ -1,4 +1,4 @@
-"""Herramientas de NAVEGACIÓN: Anay mueve la interfaz (sección y ciudad).
+"""Herramientas de NAVEGACIÓN: Sísmico mueve la interfaz (sección y ciudad).
 
 No llaman al backend: dejan una acción en el payload de la respuesta y el
 widget del chat la ejecuta en el navegador (ver ChatbotWidget.tsx).

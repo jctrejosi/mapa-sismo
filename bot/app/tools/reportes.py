@@ -25,7 +25,7 @@ from .common import (
 )
 
 # Mismas categorías que la web (interfaz web/src/data/mock.ts → TIPOS_NECESIDAD_GRUPOS),
-# para que los reportes de Anay salgan con su ícono y capa en el mapa.
+# para que los reportes de Sísmico salgan con su ícono y capa en el mapa.
 TIPOS_NECESIDAD = [
     "Comida y agua", "Servicios médicos", "Atención psicosocial", "Refugio y abrigo", "Escombros",
     "Maquinaria y rescate", "Transporte", "Voluntariado", "Mascotas", "Otro",
@@ -108,7 +108,7 @@ async def _sector_for(ciudad: str, ubicacion: str, ctx: dict) -> tuple[bool, dic
         "barrio": ubicacion,
         "lat": lat,
         "lng": lng,
-        "descripcion": "Reporte creado desde el chat (Anay)",
+        "descripcion": "Reporte creado desde el chat (Sísmico)",
         "nivel_afectacion": "leve",
         "estado": "activo",
     })
@@ -133,7 +133,7 @@ async def realizar_reporte(args: dict, ctx: dict) -> dict:
         "cantidad": text(args.get("cantidad"), 60),
         "prioridad": prioridad if prioridad in ("alta", "media", "baja") else "alta",
         "estado": "requiere",
-        "reportado_por": text(args.get("nombre"), 120) or "Reporte vía Anay",
+        "reportado_por": text(args.get("nombre"), 120) or "Reporte vía Sísmico",
         "telefono_reporta": tel,
         "visitor_id": base["visitor_id"],
     })

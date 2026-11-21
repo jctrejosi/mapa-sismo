@@ -37,11 +37,11 @@
 }
 
 @theme inline {
-  /* Paleta institucional UN: verde + grises */
-  --color-brand: #94B43B;
-  --color-brand-dark: #5F7A1A;
-  --color-brand-deep: #3F5410;
-  --color-brand-soft: #EEF3DF;
+  /* Paleta Sísmico: violeta + naranja del logo */
+  --color-brand: #8B6CF0;
+  --color-brand-dark: #5B34C9;
+  --color-brand-deep: #3D1F8F;
+  --color-brand-soft: #EEE8FD;
   --color-background: var(--c-bg);
   --color-card: var(--c-surface);
   --color-border: var(--c-border);
@@ -54,98 +54,161 @@
 /* ── Tema: variables semánticas ──────────────────────────────────────────
    Claro por defecto. El oscuro se activa si el sistema está en oscuro (salvo
    que la persona haya forzado claro) o si lo fuerza con el botón del
-   encabezado (html[data-theme="dark"]). Los rellenos de marca (verde #5f7a1a
-   con texto blanco) son iguales en los dos temas; lo que cambia es el verde
+   encabezado (html[data-theme="dark"]). Los rellenos de marca (violeta var(--c-brand)
+   con texto blanco) son iguales en los dos temas; lo que cambia es el violeta
    usado como texto y las superficies. Si cambias un valor oscuro, cámbialo
    en los dos bloques. */
 :root {
   color-scheme: light;
-  --c-bg: #f4f5f7;
+  --c-brand: #5b34c9;
+  --c-brand-hover: #4a27a8;
+  --c-on-brand: #ffffff;
+  --c-accent: #f26a1b;
+  --c-accent-strong: #c2410c;
+  --c-gold: #f5b700;
+  --c-danger: #d7263d;
+  --c-danger-bg: #fdeced;
+  --c-danger-text: #b4232f;
+  --c-warn: #f59e0b;
+  --c-warn-bg: #fff4e0;
+  --c-warn-text: #9a5b00;
+  --c-ok: #16a34a;
+  --c-ok-bg: #e7f7ec;
+  --c-ok-text: #15803d;
+  --c-info: #2f6fed;
+  --c-info-bg: #e8f0fe;
+  --c-info-text: #1d4fbf;
+  --shadow-sm: 0 1px 2px rgba(28, 24, 48, 0.06), 0 1px 3px rgba(28, 24, 48, 0.08);
+  --shadow-md: 0 6px 20px rgba(28, 24, 48, 0.10);
+  --shadow-lg: 0 16px 40px rgba(28, 24, 48, 0.18);
+  --c-bg: #f5f3fa;
   --c-surface: #ffffff;
-  --c-surface-glass: rgba(255, 255, 255, 0.96);
-  --c-hover: #f8faf2;
-  --c-border: #e1e4e9;
-  --c-border-soft: #f0f0f0;
-  --c-border-strong: #d1d5db;
-  --c-field-border: #e1e4e9;
-  --c-text: #1f2430;
-  --c-text-2: #374151;
-  --c-muted: #566070;
-  --c-subtle: #626b7c;
-  --c-brand-text: #587218;
-  --c-brand-deep-text: #3f5410;
-  --c-tint-1: #eef3df;
-  --c-tint-2: #f3f6e9;
-  --c-tint-3: #f6f9ee;
-  --c-tint-line: #dfe7c8;
-  --c-gray-bg: #f1f3f5;
-  --c-gray-bg-2: #fafbfc;
-  --c-scroll: #c1c7d0;
-  --c-scroll-hover: #9aa0ac;
-  --c-toast-bg: #1f2430;
-  --c-map-bg: #dddddd;
+  --c-surface-glass: rgba(255, 255, 255, 0.94);
+  --c-hover: #f5f1fe;
+  --c-border: #e4e0ef;
+  --c-border-soft: #efecf5;
+  --c-border-strong: #cdc6de;
+  --c-field-border: #d9d3e7;
+  --c-text: #1c1830;
+  --c-text-2: #3a3452;
+  --c-muted: #5e5878;
+  --c-subtle: #6b6585;
+  --c-brand-text: #5b34c9;
+  --c-brand-deep-text: #3d1f8f;
+  --c-tint-1: #eee8fd;
+  --c-tint-2: #f4f0fe;
+  --c-tint-3: #f8f5ff;
+  --c-tint-line: #dcd0f8;
+  --c-gray-bg: #f0eef5;
+  --c-gray-bg-2: #faf9fc;
+  --c-scroll: #cbc5da;
+  --c-scroll-hover: #a39cb8;
+  --c-toast-bg: #1c1830;
+  --c-map-bg: #e8e5ef;
   --logo-bg: transparent;
   --map-tile-filter: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --c-bg: #0e110c;
-    --c-surface: #1c2119;
-    --c-surface-glass: rgba(28, 33, 25, 0.94);
-    --c-hover: #222a1d;
-    --c-border: #3a4333;
-    --c-border-soft: #2b3226;
-    --c-border-strong: #6e7a62;
-    --c-field-border: #6e7a62;
-    --c-text: #e9ece4;
-    --c-text-2: #c9cfbf;
-    --c-muted: #adb5a2;
-    --c-subtle: #939c89;
-    --c-brand-text: #a8c657;
-    --c-brand-deep-text: #c3dc84;
-    --c-tint-1: #28361b;
-    --c-tint-2: #232f18;
-    --c-tint-3: #202a16;
-    --c-tint-line: #3f5025;
-    --c-gray-bg: #2a3027;
-    --c-gray-bg-2: #212719;
-    --c-scroll: #4b5642;
-    --c-scroll-hover: #6e7a62;
-    --c-toast-bg: #2f3629;
-    --c-map-bg: #161b13;
-    --logo-bg: #ffffff;
-    --map-tile-filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.85);
+    --c-brand: #6d45dc;
+    --c-brand-hover: #7c58e6;
+    --c-on-brand: #ffffff;
+    --c-accent: #f26a1b;
+    --c-accent-strong: #c2410c;
+    --c-gold: #f5b700;
+    --c-danger: #d7263d;
+    --c-danger-bg: #3a1820;
+    --c-danger-text: #ff9aa5;
+    --c-warn: #f59e0b;
+    --c-warn-bg: #3a2a10;
+    --c-warn-text: #ffc966;
+    --c-ok: #16a34a;
+    --c-ok-bg: #12301d;
+    --c-ok-text: #6fdc94;
+    --c-info: #2f6fed;
+    --c-info-bg: #172544;
+    --c-info-text: #9dbcff;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --c-bg: #0f0c1a;
+    --c-surface: #1a1628;
+    --c-surface-glass: rgba(26, 22, 40, 0.92);
+    --c-hover: #241e37;
+    --c-border: #322b49;
+    --c-border-soft: #262038;
+    --c-border-strong: #5d5480;
+    --c-field-border: #4d4570;
+    --c-text: #eeebf7;
+    --c-text-2: #cfc9e3;
+    --c-muted: #aaa3c6;
+    --c-subtle: #938cb0;
+    --c-brand-text: #b9a2ff;
+    --c-brand-deep-text: #d4c6ff;
+    --c-tint-1: #2a2148;
+    --c-tint-2: #241c3e;
+    --c-tint-3: #1f1934;
+    --c-tint-line: #3d3264;
+    --c-gray-bg: #262038;
+    --c-gray-bg-2: #1d182c;
+    --c-scroll: #3e365a;
+    --c-scroll-hover: #5d5480;
+    --c-toast-bg: #2a2340;
+    --c-map-bg: #12101c;
+    --logo-bg: transparent;
+    --map-tile-filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(1.1) contrast(1.4);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #0e110c;
-  --c-surface: #1c2119;
-  --c-surface-glass: rgba(28, 33, 25, 0.94);
-  --c-hover: #222a1d;
-  --c-border: #3a4333;
-  --c-border-soft: #2b3226;
-  --c-border-strong: #6e7a62;
-  --c-field-border: #6e7a62;
-  --c-text: #e9ece4;
-  --c-text-2: #c9cfbf;
-  --c-muted: #adb5a2;
-  --c-subtle: #939c89;
-  --c-brand-text: #a8c657;
-  --c-brand-deep-text: #c3dc84;
-  --c-tint-1: #28361b;
-  --c-tint-2: #232f18;
-  --c-tint-3: #202a16;
-  --c-tint-line: #3f5025;
-  --c-gray-bg: #2a3027;
-  --c-gray-bg-2: #212719;
-  --c-scroll: #4b5642;
-  --c-scroll-hover: #6e7a62;
-  --c-toast-bg: #2f3629;
-  --c-map-bg: #161b13;
-  --logo-bg: #ffffff;
-  --map-tile-filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.85);
+  --c-brand: #6d45dc;
+  --c-brand-hover: #7c58e6;
+  --c-on-brand: #ffffff;
+  --c-accent: #f26a1b;
+  --c-accent-strong: #c2410c;
+  --c-gold: #f5b700;
+  --c-danger: #d7263d;
+  --c-danger-bg: #3a1820;
+  --c-danger-text: #ff9aa5;
+  --c-warn: #f59e0b;
+  --c-warn-bg: #3a2a10;
+  --c-warn-text: #ffc966;
+  --c-ok: #16a34a;
+  --c-ok-bg: #12301d;
+  --c-ok-text: #6fdc94;
+  --c-info: #2f6fed;
+  --c-info-bg: #172544;
+  --c-info-text: #9dbcff;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --c-bg: #0f0c1a;
+  --c-surface: #1a1628;
+  --c-surface-glass: rgba(26, 22, 40, 0.92);
+  --c-hover: #241e37;
+  --c-border: #322b49;
+  --c-border-soft: #262038;
+  --c-border-strong: #5d5480;
+  --c-field-border: #4d4570;
+  --c-text: #eeebf7;
+  --c-text-2: #cfc9e3;
+  --c-muted: #aaa3c6;
+  --c-subtle: #938cb0;
+  --c-brand-text: #b9a2ff;
+  --c-brand-deep-text: #d4c6ff;
+  --c-tint-1: #2a2148;
+  --c-tint-2: #241c3e;
+  --c-tint-3: #1f1934;
+  --c-tint-line: #3d3264;
+  --c-gray-bg: #262038;
+  --c-gray-bg-2: #1d182c;
+  --c-scroll: #3e365a;
+  --c-scroll-hover: #5d5480;
+  --c-toast-bg: #2a2340;
+  --c-map-bg: #12101c;
+  --logo-bg: transparent;
+  --map-tile-filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(1.1) contrast(1.4);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -196,7 +259,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Work Sans', sans-serif; margin: 0; }
 
 .brand-band {
   height: 4px;
-  background: linear-gradient(to right, #94B43B, #5F7A1A);
+  background: linear-gradient(to right, #8b6cf0, #5b34c9);
 }
 
 .tag {
@@ -216,7 +279,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Work Sans', sans-serif; margin: 0; }
 .tag-green  { background: var(--c-tint-1); color: var(--c-brand-text); }
 .tag-gray   { background: var(--c-gray-bg); color: var(--c-muted); }
 .tag-blue   { background: var(--c-tint-1); color: var(--c-brand-text); }
-.tag-yellow { background: var(--c-tint-3); color: var(--c-brand-deep-text); border: 1px solid #94b43b; }
+.tag-yellow { background: var(--c-tint-3); color: var(--c-brand-deep-text); border: 1px solid #8b6cf0; }
 
 .chip {
   padding: 5px 14px;
@@ -231,7 +294,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Work Sans', sans-serif; margin: 0; }
   white-space: nowrap;
 }
 .chip:hover { border-color: var(--c-brand-text); color: var(--c-brand-text); }
-.chip.active { background: #5f7a1a; color: #fff; border-color: #5f7a1a; }
+.chip.active { background: #5b34c9; color: #fff; border-color: #5b34c9; }
 
 .btn {
   display: inline-flex;
@@ -246,22 +309,22 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Work Sans', sans-serif; margin: 0; }
   border: none;
   font-family: 'Nunito', sans-serif;
 }
-.btn-primary { background: #5f7a1a; color: #fff; }
-.btn-primary:hover { background: #4a6113; }
-.btn-outline { background: transparent; color: var(--c-brand-text); border: 1.5px solid #5f7a1a; }
+.btn-primary { background: #5b34c9; color: #fff; }
+.btn-primary:hover { background: #4a27a8; }
+.btn-outline { background: transparent; color: var(--c-brand-text); border: 1.5px solid #5b34c9; }
 .btn-outline:hover { background: var(--c-tint-1); }
-.btn-red { background: #5f7a1a; color: #fff; }
-.btn-red:hover { background: #4a6113; }
-.btn-green { background: #647e1e; color: #fff; }
-.btn-green:hover { background: #4a6113; }
+.btn-red { background: #5b34c9; color: #fff; }
+.btn-red:hover { background: #4a27a8; }
+.btn-green { background: #5b34c9; color: #fff; }
+.btn-green:hover { background: #4a27a8; }
 .btn-sm { padding: 5px 12px; font-size: 13px; }
 .btn-xs { padding: 3px 9px; font-size: 12px; border-radius: 6px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; }
 
-.alert-yellow { background: var(--c-tint-3); border: 1px solid #94b43b; border-radius: 8px; padding: 12px 16px; color: var(--c-brand-deep-text); font-size: 14px; }
-.alert-red    { background: var(--c-tint-1); border: 1px solid #5f7a1a; border-radius: 8px; padding: 12px 16px; color: var(--c-brand-text); font-size: 14px; }
+.alert-yellow { background: var(--c-tint-3); border: 1px solid #8b6cf0; border-radius: 8px; padding: 12px 16px; color: var(--c-brand-deep-text); font-size: 14px; }
+.alert-red    { background: var(--c-tint-1); border: 1px solid #5b34c9; border-radius: 8px; padding: 12px 16px; color: var(--c-brand-text); font-size: 14px; }
 
 .modal-overlay {
   position: fixed;
@@ -473,7 +536,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 
 .news-banner {
   background: var(--c-tint-3);
-  border-bottom: 1px solid #94b43b;
+  border-bottom: 1px solid #8b6cf0;
   padding: 8px 20px;
   font-size: 13px;
   color: var(--c-brand-deep-text);
@@ -571,17 +634,17 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   max-width: 90vw;
   text-align: center;
 }
-.map-toast-error { background: #5f7a1a; }
+.map-toast-error { background: #5b34c9; }
 
 /* Botón NECESITO AYUDA: llamativo, con gradiente y pulso */
 @keyframes ayuda-pulse {
-  0%, 100% { box-shadow: 0 2px 10px rgba(95,122,26,0.45); }
-  50%      { box-shadow: 0 2px 18px rgba(95,122,26,0.85); }
+  0%, 100% { box-shadow: 0 2px 10px rgba(91, 52, 201,0.45); }
+  50%      { box-shadow: 0 2px 18px rgba(91, 52, 201,0.85); }
 }
 .necesito-ayuda {
-  background: linear-gradient(135deg, #3f5410, #5f7a1a 55%, #7e9a2f);
+  background: linear-gradient(135deg, #3d1f8f, #5b34c9 55%, #7c5ce0);
   color: #fff;
-  border: 1px solid #5f7a1a;
+  border: 1px solid #5b34c9;
   border-radius: 22px;
   cursor: pointer;
   font-family: 'Nunito', sans-serif;
@@ -593,13 +656,13 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 
 /* Botón VER REPORTES: azul, con el mismo sombreado/gradiente que NECESITO AYUDA */
 @keyframes ver-reportes-pulse {
-  0%, 100% { box-shadow: 0 2px 10px rgba(95,122,26,0.45); }
-  50%      { box-shadow: 0 2px 18px rgba(95,122,26,0.85); }
+  0%, 100% { box-shadow: 0 2px 10px rgba(91, 52, 201,0.45); }
+  50%      { box-shadow: 0 2px 18px rgba(91, 52, 201,0.85); }
 }
 .ver-reportes {
-  background: linear-gradient(135deg, #4a6113, #5f7a1a 55%, #7e9a2f);
+  background: linear-gradient(135deg, #4a27a8, #5b34c9 55%, #7c5ce0);
   color: #fff;
-  border: 1px solid #5f7a1a;
+  border: 1px solid #5b34c9;
   border-radius: 22px;
   cursor: pointer;
   font-family: 'Nunito', sans-serif;
@@ -666,7 +729,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   .reportes-modal { border-radius: 16px 16px 0 0; max-height: 88vh; }
 }
 
-/* ── Botón SOS (abajo del bot de Anay) ── */
+/* ── Botón SOS (abajo del bot de Sísmico) ── */
 .sos-fab {
   position: fixed;
   right: 12px; bottom: 190px;
@@ -687,14 +750,14 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 
-/* ── Chatbot Anay ── */
+/* ── Chatbot Sísmico ── */
 .bot-fab {
   position: fixed;
   bottom: 108px; right: 342px;
   z-index: 850;
   width: 56px; height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #5f7a1a, #647e1e);
+  background: linear-gradient(135deg, #5b34c9, #5b34c9);
   border: 2px solid #fff;
   box-shadow: 0 4px 16px rgba(0,0,0,0.25);
   cursor: pointer;
@@ -707,7 +770,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   z-index: 850;
   max-width: 260px;
   background: var(--c-surface);
-  border: 2px solid #94b43b;
+  border: 2px solid #8b6cf0;
   border-radius: 14px 14px 4px 14px;
   padding: 10px 14px;
   font-size: 13px;
@@ -773,7 +836,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 }
 .bot-msg-user {
   align-self: flex-end;
-  background: #5f7a1a;
+  background: #5b34c9;
   color: #fff;
   border-bottom-right-radius: 4px;
 }
@@ -805,7 +868,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 .bot-action {
   flex: 1 1 auto;
   min-width: 0;
-  border: 1.5px solid #5f7a1a;
+  border: 1.5px solid #5b34c9;
   background: var(--c-tint-3);
   color: var(--c-brand-text);
   border-radius: 999px;
@@ -838,7 +901,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: #5f7a1a;
+  background: #5b34c9;
   color: #fff;
   font-size: 16px;
   cursor: pointer;
@@ -921,7 +984,7 @@ button:active { opacity: 0.8; }
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: var(--evc, #5f7a1a);
+  background: var(--evc, #5b34c9);
   border: 2.5px solid #fff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   display: flex;
@@ -937,7 +1000,7 @@ button:active { opacity: 0.8; }
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: var(--evc, #5f7a1a);
+  background: var(--evc, #5b34c9);
   opacity: 0.55;
   z-index: 1;
   animation: evt-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
@@ -951,14 +1014,14 @@ button:active { opacity: 0.8; }
   70%, 100% { transform: scale(1.6); opacity: 0; }
 }
 
-.alert-blue { background: var(--c-tint-1); border: 1px solid #5f7a1a; border-radius: 8px; padding: 12px 16px; color: var(--c-brand-text); font-size: 14px; }
+.alert-blue { background: var(--c-tint-1); border: 1px solid #5b34c9; border-radius: 8px; padding: 12px 16px; color: var(--c-brand-text); font-size: 14px; }
 
 /* Mejora: el núcleo del evento muestra la imagen del punto de apoyo con
    una insignia 📅; el anillo pulsante mantiene el color del punto. */
 .evt-marker { width: 34px; height: 34px; }
 .evt-core {
   inset: 3px;
-  background-color: var(--evc, #5f7a1a);
+  background-color: var(--evc, #5b34c9);
   background-size: cover;
   background-position: center;
 }
@@ -1017,7 +1080,7 @@ html, body {
   flex-wrap: wrap;
   padding: 10px 14px;
   background: #f6f9ee;
-  border-bottom: 1px solid #dfe7c8;
+  border-bottom: 1px solid #dcd0f8;
   flex-shrink: 0;
 }
 .update-banner-text {
@@ -1030,11 +1093,11 @@ html, body {
 .update-banner-text strong {
   font-family: 'Work Sans', sans-serif;
   font-size: 13.5px;
-  color: #4a6113;
+  color: #4a27a8;
 }
 .update-banner-text span {
   font-size: 12px;
-  color: #647e1e;
+  color: #5b34c9;
   line-height: 1.35;
 }
 .update-banner-actions {

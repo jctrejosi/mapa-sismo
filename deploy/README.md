@@ -20,7 +20,7 @@ Internet ── :80/:443 ──> edge_caddy (shared_edge) ──> monitor_web:80
 | Contenedor | Qué corre | Red | Puerto |
 |---|---|---|---|
 | `monitor_db` | PostgreSQL 16 (volumen `monitor_db_data`) | interna | — |
-| `monitor_api` | Backend NestJS + bot Anay + ia-service (`deploy/Dockerfile`) | interna | — |
+| `monitor_api` | Backend NestJS + bot Sísmico + ia-service (`deploy/Dockerfile`) | interna | — |
 | `monitor_web` | SPA pública servida por nginx | interna + `shared_edge` | — |
 | `monitor_admin` | SPA de administración (nginx) | interna + `shared_edge` | — |
 | `edge_caddy` | TLS y 80/443 de todos los proyectos | `shared_edge` | 80/443 |
@@ -123,7 +123,7 @@ reintenta en bucle.
 ## Límite de gasto por API key (DeepSeek)
 
 El presupuesto está atado a la **API key**, no a un servicio: cualquier
-proceso que use la misma clave suma al mismo contador. Así el bot Anay y la
+proceso que use la misma clave suma al mismo contador. Así el bot Sísmico y la
 clasificación de reportes del ia-service comparten el límite y un externo no
 puede seguir gastando la clave entrando por otra vía.
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # entrypoint.sh — arranca el stack completo dentro del contenedor de Render:
-#   1. App combinada (bot Anay + ia-service) en un puerto interno.
+#   1. App combinada (bot Sísmico + ia-service) en un puerto interno.
 #   2. Backend (NestJS) en el $PORT público (ejecuta las migraciones al arrancar).
 set -e
 

@@ -51,7 +51,7 @@ export default function EmergencySosButton() {
       >
         SOS
       </button>
-      {/* Debajo del botón: arriba queda el botón de Anay */}
+      {/* Debajo del botón: arriba queda el botón de Sísmico */}
       {msg && <span className="sos-fab-msg">{msg}</span>}
     </div>
   )

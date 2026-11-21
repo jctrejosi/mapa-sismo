@@ -15,7 +15,7 @@ const STORAGE_KEY = 'cr_theme'
 /** Color de la barra del navegador / estado del sistema en cada tema. */
 const THEME_COLOR: Record<ResolvedTheme, string> = {
   light: '#ffffff',
-  dark: '#1c2119',
+  dark: '#1a1628',
 }
 
 const NEXT: Record<ThemePreference, ThemePreference> = {

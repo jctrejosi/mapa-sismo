@@ -1,7 +1,7 @@
 # Modo sin conexión (web y APK)
 
 Tras un sismo la red de datos falla. La app sigue sirviendo para lo esencial: ver lo último
-del mapa, pedir ayuda, reportar daños y hablar con Anay en modo básico. Lo que se reporta sin
+del mapa, pedir ayuda, reportar daños y hablar con Sísmico en modo básico. Lo que se reporta sin
 señal queda guardado en el teléfono y se envía solo cuando vuelve la red.
 
 ## 1. Qué hace
@@ -11,7 +11,7 @@ señal queda guardado en el teléfono y se envía solo cuando vuelve la red.
 | Ver el mapa | Cada carga exitosa guarda una copia de los listados (sectores, necesidades, daños, puntos de apoyo, etc.). Sin red se muestran esos datos y una franja avisa "📡 Sin conexión". |
 | Pedir ayuda / reportar daños | Si el envío falla por red, el reporte entra a una cola. El aviso dice "Guardado sin conexión" y la franja muestra "N reporte(s) esperando señal". |
 | Reenvío | Al volver la red (evento `online`, cada 30 s o al recargar) la cola se envía en orden. Llega una notificación 🔔 con el código o el radicado, y el WhatsApp de siempre. |
-| Anay | Si el bot no responde por falta de red, contesta en **modo básico** (reglas, sin IA). Ver sección 3. |
+| Sísmico | Si el bot no responde por falta de red, contesta en **modo básico** (reglas, sin IA). Ver sección 3. |
 
 Lo que **no** funciona sin red: el bot con DeepSeek, pasar voz a texto (Groq/Paimon están en el
 servidor) y los fondos del mapa que no se hayan visto antes. La voz que lee respuestas sí
@@ -31,7 +31,7 @@ funciona, porque usa la del teléfono.
   que un reintento nunca duplique, por ejemplo cuando el servidor sí guardó pero la respuesta no llegó.
   Mientras tanto, la detección de duplicados lo marca en el panel.
 
-## 3. Anay sin conexión (`src/botOffline.ts` + `src/botOfflineStore.ts`)
+## 3. Sísmico sin conexión (`src/botOffline.ts` + `src/botOfflineStore.ts`)
 
 - Entiende palabras clave sin importar tildes ni mayúsculas: agua, comida, herido, atrapado,
   refugio, escombros, grietas, "qué hago", "números de emergencia", "dónde hay un punto de apoyo".
@@ -49,7 +49,7 @@ funciona, porque usa la del teléfono.
 En el chat de la app móvil hay un botón 🎙️ que usa el **reconocedor que trae el teléfono**
 (Google en Android, Apple en iOS) con el plugin `@capacitor-community/speech-recognition`
 (`src/vozNativa.ts`). Lo que se dice va al chat como si se escribiera: con red responde
-DeepSeek y sin red, Anay en modo básico.
+DeepSeek y sin red, Sísmico en modo básico.
 
 - **Sin datos** funciona si el teléfono tiene el español descargado para uso sin conexión.
   En Android: Ajustes → Google → Voz → Reconocimiento de voz sin conexión → Español. Si no lo
@@ -88,5 +88,5 @@ palabras clave y por ejemplos, los teléfonos, el flujo completo del bot, cancel
 cercanos.
 
 **A mano:** abre la app, carga el mapa y en las DevTools pon Network → *Offline*. Publica un
-"Necesito ayuda" o habla con Anay ("necesito agua"). Vuelve a *Online*: llega la notificación con
+"Necesito ayuda" o habla con Sísmico ("necesito agua"). Vuelve a *Online*: llega la notificación con
 el código.

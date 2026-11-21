@@ -1,11 +1,11 @@
-"""App combinada para Render: sirve el bot Anay en "/" y el ia-service en "/ia".
+"""App combinada para Render: sirve el bot Sísmico en "/" y el ia-service en "/ia".
 
 Render expone UN solo puerto por servicio web, así que para correr bot e
 ia-service en el mismo servidor se montan ambas apps FastAPI en una sola app
 ASGI con Starlette:
 
   GET  /health          → estado del bot
-  POST /chat            → chat del bot Anay
+  POST /chat            → chat del bot Sísmico
   GET  /ia/health       → estado del ia-service
   POST /ia/clasificar   → clasificación inteligente del tipo de reporte
 

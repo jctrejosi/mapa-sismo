@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onSosCaptured, type SosMessage } from '../services/sosBeacon'
+import { LifeBuoyIcon } from 'lucide-react'
 
 /** Vibración + pitido para que la alerta sea perceptible aunque el teléfono esté en el bolsillo. */
 function signalAlert() {
@@ -58,15 +59,15 @@ export default function SosAlert() {
       }}
     >
       <div className="card" style={{ maxWidth: 430, width: '100%', padding: 24, border: '2px solid #b91c1c' }}>
-        <div style={{ fontSize: 42, lineHeight: 1 }}>🆘</div>
+        <div style={{ fontSize: 42, lineHeight: 1 }}><LifeBuoyIcon className="ico" size="1em" aria-hidden /></div>
         <h2 style={{ fontSize: 20, fontWeight: 800, color: '#b91c1c', margin: '8px 0 6px' }}>
           ¡Señal de auxilio captada!
         </h2>
-        <p style={{ fontSize: 14, color: '#6b7280', margin: '0 0 12px' }}>
+        <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 12px' }}>
           Se recibió un mensaje de una persona que pide ayuda.
         </p>
 
-        <div style={{ background: '#f8f9fb', borderRadius: 10, padding: 12, fontSize: 14, color: '#1f2430', display: 'grid', gap: 4 }}>
+        <div style={{ background: '#f8f9fb', borderRadius: 10, padding: 12, fontSize: 14, color: 'var(--c-text)', display: 'grid', gap: 4 }}>
           {msg.tipo && <div><strong>Tipo:</strong> {msg.tipo}</div>}
           {msg.descripcion && <div><strong>Mensaje:</strong> {msg.descripcion}</div>}
           {msg.name && <div><strong>Nombre:</strong> {msg.name}</div>}

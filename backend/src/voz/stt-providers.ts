@@ -1,5 +1,5 @@
 /**
- * Proveedores de voz → texto (STT) para el asistente Anay.
+ * Proveedores de voz → texto (STT) para el asistente Sísmico.
  *
  * - groq:   Whisper en la nube (API compatible con OpenAI). Rápido; requiere
  *           GROQ_API_KEY.

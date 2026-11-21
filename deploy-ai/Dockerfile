@@ -1,4 +1,4 @@
-# ── Contenedor único para Render: bot Anay + ia-service ──
+# ── Contenedor único para Render: bot Sísmico + ia-service ──
 # Sirve el bot en "/" y el ia-service montado en "/ia" (ver app.py).
 FROM python:3.12-slim
 WORKDIR /app

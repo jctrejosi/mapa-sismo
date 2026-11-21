@@ -6,6 +6,7 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
 import SaverImg from '../components/SaverImg'
+import { CalendarIcon, CircleCheckBigIcon, HouseIcon, LockIcon, MapPinIcon, PencilIcon, PhoneIcon, SearchIcon, TriangleAlertIcon } from 'lucide-react'
 
 interface Props { store: Store }
 
@@ -116,16 +117,16 @@ export default function DanosPage({ store }: Props) {
     })
     if (!r) return
     setEditTarget(null)
-    alert('✅ Reporte de daños actualizado.')
+    alert('Reporte de daños actualizado.')
   }
 
   if (!showDanos) {
     return (
       <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
         <div className="page-container" style={{ maxWidth: 600 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', marginBottom: 16 }}>🏚️ Reporte de daños (Manizales)</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', marginBottom: 16 }}><HouseIcon className="ico" size="1em" aria-hidden /> Reporte de daños (Manizales)</h1>
           <div className="alert-yellow">
-            <strong>⚠️ Esta función solo está disponible en Manizales</strong>
+            <strong><TriangleAlertIcon className="ico" size="1em" aria-hidden /> Esta función solo está disponible en Manizales</strong>
             <p style={{ margin: '8px 0 0', fontSize: 13 }}>
               El reporte de daños estructurales opera bajo convenio con la Alcaldía de Manizales.
               Selecciona Manizales en el selector de ciudad del encabezado para acceder.
@@ -141,30 +142,30 @@ export default function DanosPage({ store }: Props) {
   return (
     <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="alert-red" style={{ borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderTop: 'none' }}>
-        <strong>⚠️ Esto NO es un canal de emergencia.</strong> Si hay riesgo de colapso o personas atrapadas, llama al <strong>📞 123</strong>.
+        <strong><TriangleAlertIcon className="ico" size="1em" aria-hidden /> Esto NO es un canal de emergencia.</strong> Si hay riesgo de colapso o personas atrapadas, llama al <strong><PhoneIcon className="ico" size="1em" aria-hidden /> 123</strong>.
       </div>
 
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🏚️ Daños estructurales</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><HouseIcon className="ico" size="1em" aria-hidden /> Daños estructurales</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>{ciudad} · Los marcadores aparecen en la capa Daños del Mapa principal</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn btn-outline btn-sm" onClick={() => setShowConsultar(true)}>🔎 Consultar radicado</button>
+            <button className="btn btn-outline btn-sm" onClick={() => setShowConsultar(true)}><SearchIcon className="ico" size="1em" aria-hidden /> Consultar radicado</button>
             <button className="btn btn-primary" onClick={() => setShowReportar(true)}>+ Reportar daño</button>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-          {[{ id: 'todos', label: 'Todos' }, { id: 'pendiente', label: '⚪ Pendientes' }, { id: 'visita_programada', label: '🟢 Con visita' }, { id: 'visitado', label: '✅ Visitados' }].map(f => (
+          {[{ id: 'todos', label: 'Todos' }, { id: 'pendiente', label: 'Pendientes' }, { id: 'visita_programada', label: 'Con visita' }, { id: 'visitado', label: 'Visitados' }].map(f => (
             <button key={f.id} className={`chip ${filter === f.id ? 'active' : ''}`} onClick={() => setFilter(f.id)}>{f.label}</button>
           ))}
         </div>
 
         {filtered.length === 0 && (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 36 }}>🏚️</p>
+            <p style={{ fontSize: 36 }}><HouseIcon className="ico" size="1em" aria-hidden /></p>
             <p>No hay reportes con este filtro en {ciudad}.</p>
           </div>
         )}
@@ -180,20 +181,20 @@ export default function DanosPage({ store }: Props) {
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
                   <span className={`tag ${d.estado === 'pendiente' ? 'tag-red' : d.estado === 'visita_programada' ? 'tag-orange' : 'tag-green'}`}>
-                    {d.estado === 'pendiente' ? '⚪ Pendiente' : d.estado === 'visita_programada' ? '🟢 Visita prog.' : '✅ Visitado'}
+                    {d.estado === 'pendiente' ? 'Pendiente' : d.estado === 'visita_programada' ? 'Visita prog.' : 'Visitado'}
                   </span>
                   <span className={`tag ${nivelColor[d.nivel_percibido] || 'tag-gray'}`} style={{ fontSize: 11 }}>
                     {d.nivel_percibido.toUpperCase()}
                   </span>
                 </div>
                 <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 4px', color: 'var(--c-text)' }}>{d.tipo_inmueble}</h3>
-                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 4px' }}>📍 {d.direccion}</p>
+                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 4px' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {d.direccion}</p>
                 <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 4px' }}>
-                  {d.habitado === 'si' ? '🏠 Habitado' : d.habitado === 'evacuado' ? '⚠️ Evacuado' : '🔒 Desocupado'} · {fmtFecha(d.fecha)}
+                  {d.habitado === 'si' ? 'Habitado' : d.habitado === 'evacuado' ? 'Evacuado' : 'Desocupado'} · {fmtFecha(d.fecha)}
                 </p>
                 {d.descripcion && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 8px' }}>{d.descripcion}</p>}
                 {d.resultado_visita && (
-                  <p style={{ fontSize: 12, color: 'var(--c-brand-text)', margin: '4px 0 0' }}>✅ {d.resultado_visita}</p>
+                  <p style={{ fontSize: 12, color: 'var(--c-brand-text)', margin: '4px 0 0' }}><CircleCheckBigIcon className="ico" size="1em" aria-hidden /> {d.resultado_visita}</p>
                 )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                   {d.telefono_reportante && !d.telefono_reportante.includes('*') && (
@@ -202,10 +203,10 @@ export default function DanosPage({ store }: Props) {
                       style={{ textDecoration: 'none' }}
                       href={`tel:${d.telefono_reportante.replace(/\D/g, '')}`}
                     >
-                      📞 Llamar
+                      <PhoneIcon className="ico" size="1em" aria-hidden /> Llamar
                     </a>
                   )}
-                  <button className="btn btn-primary btn-sm" onClick={() => openEdit(d)}>✎ Editar</button>
+                  <button className="btn btn-primary btn-sm" onClick={() => openEdit(d)}><PencilIcon className="ico" size="1em" aria-hidden /> Editar</button>
                 </div>
               </div>
             </div>
@@ -214,9 +215,9 @@ export default function DanosPage({ store }: Props) {
       </div>
 
       {showReportar && (
-        <Modal title="🏚️ Reportar daño estructural" onClose={() => setShowReportar(false)} onConfirm={submitReportar} confirmLabel="Enviar reporte">
+        <Modal title="Reportar daño estructural" onClose={() => setShowReportar(false)} onConfirm={submitReportar} confirmLabel="Enviar reporte">
           <div className="alert-red" style={{ marginBottom: 12, fontSize: 12 }}>
-            🔒 Tus datos de contacto solo los ve el equipo de visitas técnicas.
+            <LockIcon className="ico" size="1em" aria-hidden /> Tus datos de contacto solo los ve el equipo de visitas técnicas.
           </div>
           <div className="form-group">
             <label className="form-label">Tipo de inmueble <span className="req">*</span></label>
@@ -243,7 +244,7 @@ export default function DanosPage({ store }: Props) {
               <option value="leve">Leve (fisuras superficiales)</option>
               <option value="moderado">Moderado (grietas en muros)</option>
               <option value="severo">Severo (daño estructural)</option>
-              <option value="colapso">⚠️ Riesgo de colapso</option>
+              <option value="colapso">Riesgo de colapso</option>
             </select>
           </div>
           <div className="form-group">
@@ -270,7 +271,7 @@ export default function DanosPage({ store }: Props) {
       )}
 
       {showConsultar && (
-        <Modal title="🔎 Consultar estado de reporte" onClose={() => { setShowConsultar(false); setConsultaResult(null) }}>
+        <Modal title="Consultar estado de reporte" onClose={() => { setShowConsultar(false); setConsultaResult(null) }}>
           <div className="form-group">
             <label className="form-label">Número de radicado</label>
             <input className="form-input" value={consultaRadicado} onChange={e => setConsultaRadicado(e.target.value)} placeholder="DA482913" style={{ fontFamily: 'monospace', fontSize: 16, letterSpacing: 2 }} />
@@ -279,15 +280,15 @@ export default function DanosPage({ store }: Props) {
           {consultaResult && (
             <div style={{ background: 'var(--c-bg)', borderRadius: 8, padding: 14 }}>
               <span className={`tag ${consultaResult.estado === 'pendiente' ? 'tag-red' : consultaResult.estado === 'visita_programada' ? 'tag-orange' : 'tag-green'}`} style={{ marginBottom: 8, display: 'inline-block' }}>
-                {consultaResult.estado === 'pendiente' ? '⚪ Pendiente' : consultaResult.estado === 'visita_programada' ? '🟢 Visita programada' : '✅ Visitado'}
+                {consultaResult.estado === 'pendiente' ? 'Pendiente' : consultaResult.estado === 'visita_programada' ? 'Visita programada' : 'Visitado'}
               </span>
               <p style={{ fontSize: 14, margin: '8px 0 4px' }}><strong>{consultaResult.tipo_inmueble}</strong> — {consultaResult.direccion}</p>
               <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>Nivel: {consultaResult.nivel_percibido} · {fmtFecha(consultaResult.fecha)}</p>
               {consultaResult.fecha_visita && (
-                <p style={{ fontSize: 13, color: 'var(--c-brand-text)', margin: '0 0 4px' }}>📅 Visita: {consultaResult.fecha_visita}</p>
+                <p style={{ fontSize: 13, color: 'var(--c-brand-text)', margin: '0 0 4px' }}><CalendarIcon className="ico" size="1em" aria-hidden /> Visita: {consultaResult.fecha_visita}</p>
               )}
               {consultaResult.resultado_visita ? (
-                <p style={{ fontSize: 13, color: 'var(--c-brand-text)', margin: 0 }}>✅ {consultaResult.resultado_visita}</p>
+                <p style={{ fontSize: 13, color: 'var(--c-brand-text)', margin: 0 }}><CircleCheckBigIcon className="ico" size="1em" aria-hidden /> {consultaResult.resultado_visita}</p>
               ) : (
                 <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>Aún sin resultado de visita.</p>
               )}
@@ -298,7 +299,7 @@ export default function DanosPage({ store }: Props) {
 
       {editTarget && (
         <Modal
-          title={editStep === 'radicado' ? '✎ Editar reporte de daños' : `✎ Editar: ${editTarget.direccion}`}
+          title={editStep === 'radicado' ? 'Editar reporte de daños' : `Editar: ${editTarget.direccion}`}
           onClose={() => setEditTarget(null)}
           onConfirm={editStep === 'radicado' ? submitEditRadicado : submitEdit}
           confirmLabel={editStep === 'radicado' ? 'Continuar' : 'Guardar cambios'}
@@ -347,9 +348,9 @@ export default function DanosPage({ store }: Props) {
               <div className="form-group">
                 <label className="form-label">Estado</label>
                 <select className="form-select" value={eForm.estado} onChange={e => setEForm(p => ({ ...p, estado: e.target.value as any }))}>
-                  <option value="pendiente">⚪ Pendiente</option>
-                  <option value="visita_programada">🟢 Visita programada</option>
-                  <option value="visitado">✅ Visitado</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="visita_programada">Visita programada</option>
+                  <option value="visitado">Visitado</option>
                 </select>
               </div>
               <div className="form-group">

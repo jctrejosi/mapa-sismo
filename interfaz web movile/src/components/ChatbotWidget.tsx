@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import botImg from '../../assets/bot.png'
+import botImg from '../../assets/bot-sismico.webp'
 import { request } from '../api/client'
 import { esSinRed, SIN_RED_BOT } from '../offline'
 import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
 import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../vozNativa'
+import { MicIcon, SendHorizontalIcon, SmileIcon, XIcon } from 'lucide-react'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 /** Acciones rápidas = las calling functions del bot, como botones seleccionables. */
 const QUICK_ACTIONS: { label: string; message: string }[] = [
-  { label: '📝 Reportar una necesidad', message: 'Quiero reportar una necesidad' },
-  { label: '🤝 Buscar ayuda', message: 'Busco ayuda' },
+  { label: 'Reportar una necesidad', message: 'Quiero reportar una necesidad' },
+  { label: 'Buscar ayuda', message: 'Busco ayuda' },
 ]
 
 function getSessionId(): string {
@@ -21,12 +22,12 @@ function getSessionId(): string {
 
 interface Props {
   ciudad: string
-  /** Datos y cola del store: sin conexión, Anay responde con reglas y guarda reportes en la cola. */
+  /** Datos y cola del store: sin conexión, Sísmico responde con reglas y guarda reportes en la cola. */
   store?: Store
 }
 
 /**
- * Chatbot "Anay" de Monitor sísmico.
+ * Chatbot "Sísmico" de Monitor sísmico.
  * - Botón flotante con el ícono del bot sobre el mapa.
  * - En escritorio abre un panel flotante; en móvil el chat ocupa TODA la pantalla.
  * - El backend del bot tiene 2 funciones: realizar_reporte y buscar_ayuda.
@@ -44,7 +45,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
   // Bienvenida del bot al abrir por primera vez
   useEffect(() => {
     if (open && messages.length === 0) {
-      setMessages([{ role: 'assistant', content: '¡Hola! Soy Anay, tu asistente solidaria 😊 ¿Necesitas reportar algo o buscas quién te ayude?' }])
+      setMessages([{ role: 'assistant', content: '¡Hola! Soy Sísmico, tu asistente solidario ¿Necesitas reportar algo o buscas quién te ayude?' }])
       historyRef.current = []
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,7 +55,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, loading, open])
 
-  // ── Anay sin conexión (reglas locales + cola) ──
+  // ── Sísmico sin conexión (reglas locales + cola) ──
   const sinRedRef = useRef<EstadoBot>(LIBRE)
   const gpsRef = useRef<Promise<{ lat: number; lng: number } | null> | null>(null)
   const avisoSinRedRef = useRef(false)
@@ -67,7 +68,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
       const r = responderSinRed(text, sinRedRef.current, contextoBot(store, gps))
       sinRedRef.current = r.estado
       content = r.guardar ? await guardarReporte(store, ciudad, r.guardar, await gpsRef.current) : r.reply
-      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `📡 Sin conexión: te atiendo en modo básico.\n${content}` }
+      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `Sin conexión: te atiendo en modo básico.\n${content}` }
     }
     setMessages(prev => [...prev, { role: 'assistant', content }])
     historyRef.current.push({ role: 'assistant', content })
@@ -142,16 +143,16 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
         <button
           onClick={openWidget}
           className="bot-fab"
-          aria-label="Abrir chat con Anay"
+          aria-label="Abrir chat con Sísmico"
         >
-          <img src={botImg} alt="Anay" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+          <img src={botImg} alt="Sísmico" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
         </button>
       )}
 
       {/* ── Burbuja de atención ── */}
       {showHint && !open && (
         <div className="bot-hint" onClick={openWidget}>
-          ¡Hola! Soy Anay 😊 ¿Necesitas ayuda?
+          ¡Hola! Soy Sísmico <SmileIcon className="ico" size="1em" aria-hidden /> ¿Necesitas ayuda?
         </div>
       )}
 
@@ -161,14 +162,14 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
           <div className="bot-panel" onClick={e => e.stopPropagation()}>
             <div className="bot-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <img src={botImg} alt="Anay" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
+                <img src={botImg} alt="Sísmico" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Anay</div>
+                  <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Sísmico</div>
                   <div style={{ fontSize: 11, color: 'var(--c-brand-text)' }}>● En línea — Monitor sísmico</div>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--c-subtle)', padding: '0 2px', lineHeight: 1 }} aria-label="Cerrar chat">
-                ✕
+                <XIcon className="ico" size="1em" aria-hidden />
               </button>
             </div>
 
@@ -204,7 +205,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                 className="bot-input"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder={escuchando ? 'Te escucho… (toca 🎙️ para terminar)' : 'Escribe tu mensaje…'}
+                placeholder={escuchando ? 'Te escucho… (toca para terminar)' : 'Escribe tu mensaje…'}
                 disabled={loading || escuchando}
               />
               {hayVoz && (
@@ -213,14 +214,14 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                   className="bot-send"
                   onClick={tocarMicrofono}
                   disabled={loading}
-                  aria-label={escuchando ? 'Terminar de escuchar' : 'Hablar con Anay'}
+                  aria-label={escuchando ? 'Terminar de escuchar' : 'Hablar con Sísmico'}
                   aria-pressed={escuchando}
                   style={escuchando ? { background: '#c0392b', color: '#fff' } : undefined}
                 >
-                  🎙️
+                  <MicIcon className="ico" size="1em" aria-hidden />
                 </button>
               )}
-              <button type="submit" className="bot-send" disabled={loading || !input.trim()}>➤</button>
+              <button type="submit" className="bot-send" disabled={loading || !input.trim()}><SendHorizontalIcon className="ico" size="1em" aria-hidden /></button>
             </form>
           </div>
         </div>

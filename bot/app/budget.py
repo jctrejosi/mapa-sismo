@@ -1,4 +1,4 @@
-"""Presupuesto del bot Anay.
+"""Presupuesto del bot Sísmico.
 
 Delega en `shared.llm_budget`, que lleva una sola cuenta por **API key**. De
 este modo el bot y cualquier otro servicio que use la misma clave (por ejemplo
@@ -24,9 +24,12 @@ def _bootstrap_shared() -> None:
 
 _bootstrap_shared()
 
-from shared import llm_budget as _budget  # noqa: E402
-
+# `config` va PRIMERO: carga bot/.env (load_dotenv). `shared.llm_budget` lee sus límites
+# (LLM_DAILY_TOKEN_LIMIT, LLM_DAILY_BUDGET_USD, precios) al importarse; si se importa antes,
+# ignora lo definido en bot/.env y usa los valores por defecto.
 from . import config  # noqa: E402
+
+from shared import llm_budget as _budget  # noqa: E402
 
 BudgetExceeded = _budget.BudgetExceeded
 

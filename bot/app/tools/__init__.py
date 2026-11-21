@@ -1,4 +1,4 @@
-"""Herramientas de Anay (function calling) contra el backend de Monitor sísmico.
+"""Herramientas de Sísmico (function calling) contra el backend de Monitor sísmico.
 
 Cubren todo lo que ofrece la plataforma, para poder usarla por voz o por chat:
   - reportes.py     → registrar (necesidades, ofrecimientos, mascotas, daños,

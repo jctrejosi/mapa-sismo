@@ -4,6 +4,7 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
 import SaverImg from '../components/SaverImg'
+import { ClockIcon, HandIcon, HouseIcon, LockIcon, MapPinIcon, PencilIcon, PhoneIcon, TriangleAlertIcon, UsersIcon } from 'lucide-react'
 
 interface Props { store: Store }
 
@@ -63,7 +64,7 @@ export default function ViviendaPage({ store }: Props) {
     if (!r) return
     setShowInteres(null)
     setIForm({ nombre: '', telefono: '' })
-    alert('✅ Tu interés fue registrado. Coordina directamente con quien ofrece. Verifica bien con quién hablas antes de compartir datos personales.')
+    alert('Tu interés fue registrado. Coordina directamente con quien ofrece. Verifica bien con quién hablas antes de compartir datos personales.')
   }
 
   const submitUpdate = async () => {
@@ -73,7 +74,7 @@ export default function ViviendaPage({ store }: Props) {
     const r = await updateVivienda(showUpdate, { estado: uForm.estado, pin: uForm.pin })
     if (!r) return
     setShowUpdate(null)
-    alert('✅ Vivienda actualizada.')
+    alert('Vivienda actualizada.')
   }
 
   return (
@@ -81,34 +82,34 @@ export default function ViviendaPage({ store }: Props) {
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🏠 Vivienda y alojamiento</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><HouseIcon className="ico" size="1em" aria-hidden /> Vivienda y alojamiento</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>Ofertas comunitarias de alojamiento en {ciudad}</p>
           </div>
           <button className="btn btn-primary" onClick={() => setShowPublicar(true)}>+ Publicar oferta</button>
         </div>
 
         <div className="alert-yellow" style={{ marginBottom: 16 }}>
-          🔒 Por seguridad, no se publica la dirección exacta. Coordina el encuentro directamente con quien ofrece.
+          <LockIcon className="ico" size="1em" aria-hidden /> Por seguridad, no se publica la dirección exacta. Coordina el encuentro directamente con quien ofrece.
         </div>
 
         <div style={{ marginBottom: 14 }}>
-          <input className="form-input" placeholder="🔍 Buscar por sector, descripción o precio..." value={search} onChange={e => setSearch(e.target.value)} />
+          <input className="form-input" placeholder="Buscar por sector, descripción o precio..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-          {[{ id: 'todos', label: 'Todos' }, { id: 'gratis', label: '🏠 Gratis' }, { id: 'alquiler', label: '💰 Alquiler' }].map(f => (
+          {[{ id: 'todos', label: 'Todos' }, { id: 'gratis', label: 'Gratis' }, { id: 'alquiler', label: 'Alquiler' }].map(f => (
             <button key={f.id} className={`chip ${tipoFilter === f.id ? 'active' : ''}`} onClick={() => setTipoFilter(f.id)}>{f.label}</button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-          {[{ id: 'todos', label: 'Todos' }, { id: 'disponible', label: '🟢 Disponibles' }, { id: 'ocupado', label: '⚪ Ocupados' }].map(f => (
+          {[{ id: 'todos', label: 'Todos' }, { id: 'disponible', label: 'Disponibles' }, { id: 'ocupado', label: 'Ocupados' }].map(f => (
             <button key={f.id} className={`chip ${estadoFilter === f.id ? 'active' : ''}`} onClick={() => setEstadoFilter(f.id)}>{f.label}</button>
           ))}
         </div>
 
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: 40, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 32 }}>🏠</p>
+            <p style={{ fontSize: 32 }}><HouseIcon className="ico" size="1em" aria-hidden /></p>
             <p>No hay ofertas de vivienda con este filtro en {ciudad}.</p>
           </div>
         )}
@@ -126,23 +127,23 @@ export default function ViviendaPage({ store }: Props) {
                 <div style={{ padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <span className={`tag ${isOcupado ? 'tag-gray' : v.tipo === 'alquiler' ? 'tag-orange' : 'tag-green'}`}>
-                      {isOcupado ? '⚪ Ocupado' : v.tipo === 'alquiler' ? '💰 Alquiler' : '🏠 Gratis, disponible'}
+                      {isOcupado ? 'Ocupado' : v.tipo === 'alquiler' ? 'Alquiler' : 'Gratis, disponible'}
                     </span>
                     {v.tipo === 'alquiler' && v.precio && !isOcupado && (
                       <span style={{ fontWeight: 800, color: 'var(--c-brand-text)', fontSize: 15 }}>{v.precio}</span>
                     )}
                   </div>
-                  <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 6px' }}>📍 {v.sector_referencia}</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 6px' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {v.sector_referencia}</h3>
                   <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 6px' }}>
-                    👥 {v.capacidad} · 🕒 {v.tiempo_disponible}
+                    <UsersIcon className="ico" size="1em" aria-hidden /> {v.capacidad} · <ClockIcon className="ico" size="1em" aria-hidden /> {v.tiempo_disponible}
                   </p>
                   {v.descripcion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 8px' }}>{v.descripcion}</p>}
                   <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}>
-                    📞 Ofrece: <strong>{v.nombre_ofrece}</strong> · {v.telefono_ofrece}
+                    <PhoneIcon className="ico" size="1em" aria-hidden /> Ofrece: <strong>{v.nombre_ofrece}</strong> · {v.telefono_ofrece}
                   </p>
                   {v.interesado && !isOcupado && (
                     <div className="alert-yellow" style={{ marginBottom: 10, fontSize: 12 }}>
-                      🙋 Interesado: <strong>{v.interesado.nombre}</strong> · 📞 {v.interesado.telefono}
+                      <HandIcon className="ico" size="1em" aria-hidden /> Interesado: <strong>{v.interesado.nombre}</strong> · <PhoneIcon className="ico" size="1em" aria-hidden /> {v.interesado.telefono}
                     </div>
                   )}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -152,7 +153,7 @@ export default function ViviendaPage({ store }: Props) {
                     <button className="btn btn-outline btn-sm" onClick={() => {
                       setUForm({ estado: v.estado as any, pin: '' })
                       setShowUpdate(v.id)
-                    }}>✎ Actualizar</button>
+                    }}><PencilIcon className="ico" size="1em" aria-hidden /> Actualizar</button>
                   </div>
                 </div>
               </div>
@@ -162,15 +163,15 @@ export default function ViviendaPage({ store }: Props) {
       </div>
 
       {showPublicar && (
-        <Modal title="🏠 Publicar oferta de vivienda" onClose={() => setShowPublicar(false)} onConfirm={submitPublicar} confirmLabel="Publicar">
+        <Modal title="Publicar oferta de vivienda" onClose={() => setShowPublicar(false)} onConfirm={submitPublicar} confirmLabel="Publicar">
           <div className="alert-yellow" style={{ marginBottom: 12, fontSize: 12 }}>
-            🔒 No se publicará tu dirección exacta. Solo el sector de referencia.
+            <LockIcon className="ico" size="1em" aria-hidden /> No se publicará tu dirección exacta. Solo el sector de referencia.
           </div>
           <div className="form-group">
             <label className="form-label">Tipo <span className="req">*</span></label>
             <select className="form-select" value={pForm.tipo} onChange={e => setPForm(p => ({ ...p, tipo: e.target.value as any }))}>
-              <option value="gratis">🏠 Gratis</option>
-              <option value="alquiler">💰 Alquiler</option>
+              <option value="gratis">Gratis</option>
+              <option value="alquiler">Alquiler</option>
             </select>
           </div>
           {pForm.tipo === 'alquiler' && (
@@ -211,9 +212,9 @@ export default function ViviendaPage({ store }: Props) {
       )}
 
       {showInteres && (
-        <Modal title="🏠 Estoy interesado" onClose={() => setShowInteres(null)} onConfirm={submitInteres} confirmLabel="Registrar interés">
+        <Modal title="Estoy interesado" onClose={() => setShowInteres(null)} onConfirm={submitInteres} confirmLabel="Registrar interés">
           <div className="alert-red" style={{ marginBottom: 12 }}>
-            ⚠️ Verifica bien con quién hablas antes de compartir datos personales o acudir a un lugar.
+            <TriangleAlertIcon className="ico" size="1em" aria-hidden /> Verifica bien con quién hablas antes de compartir datos personales o acudir a un lugar.
           </div>
           <div className="form-group">
             <label className="form-label">Tu nombre <span className="req">*</span></label>
@@ -227,7 +228,7 @@ export default function ViviendaPage({ store }: Props) {
       )}
 
       {showUpdate && (
-        <Modal title="✎ Actualizar vivienda" onClose={() => setShowUpdate(null)} onConfirm={submitUpdate} confirmLabel="Guardar">
+        <Modal title="Actualizar vivienda" onClose={() => setShowUpdate(null)} onConfirm={submitUpdate} confirmLabel="Guardar">
           <div className="form-group">
             <label className="form-label">Estado</label>
             <select className="form-select" value={uForm.estado} onChange={e => setUForm(p => ({ ...p, estado: e.target.value as any }))}>
