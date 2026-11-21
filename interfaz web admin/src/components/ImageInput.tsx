@@ -27,7 +27,7 @@ export default function ImageInput({ value, onChange }: Props) {
     <div>
       {value ? (
         <div style={{ position: "relative", display: "inline-block" }}>
-          <img src={value} alt="Vista previa" style={{ width: 140, height: 100, objectFit: "cover", borderRadius: 8, border: "1px solid #e1e4e9" }} />
+          <img src={value} alt="Vista previa" style={{ width: 140, height: 100, objectFit: "cover", borderRadius: 8, border: "1px solid var(--c-border)" }} />
           <button
             type="button"
             onClick={() => { onChange(undefined); if (ref.current) ref.current.value = "" }}
@@ -37,7 +37,7 @@ export default function ImageInput({ value, onChange }: Props) {
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => ref.current?.click()}>📁 Subir imagen</button>
-          <span style={{ fontSize: 12, color: "#9AA0AC" }}>JPG, PNG, WEBP · se sube a Cloudinary al guardar</span>
+          <span style={{ fontSize: 12, color: "var(--c-subtle)" }}>JPG, PNG, WEBP · se sube a Cloudinary al guardar</span>
         </div>
       )}
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" style={{ display: "none" }} onChange={handleFile} />

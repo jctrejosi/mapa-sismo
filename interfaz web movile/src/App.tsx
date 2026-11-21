@@ -9,6 +9,7 @@ import EmergencyBanner from './components/EmergencyBanner'
 import EmergencySosButton from './components/EmergencySosButton'
 import PermissionGate from './components/PermissionGate'
 import UpdateBanner from './components/UpdateBanner'
+import OfflineBanner from './components/OfflineBanner'
 import { installSosEmitter } from './services/bleTransport'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
@@ -98,6 +99,7 @@ export default function App() {
       <EmergencyBanner />
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
       <UpdateBanner />
+      <OfflineBanner sinConexion={store.sinConexion} pendientes={store.pendientes} />
 
       <main style={{
         flex: 1,
