@@ -4,6 +4,7 @@ import { getAdminPass, getVisitorId, imgUrl, setAdminPass } from './api/client'
 import { cityLabel, CITIES as API_CITIES } from './api'
 import { subscribeEvents, type AppEvent } from './api/events'
 import { conMarcas, marcasDelArchivo } from './marcasIa'
+import * as offline from './offline'
 import type {
   CentroAcopio, Evento, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
   ReporteDano, Sector, Vivienda, ZonaCo2,
@@ -85,7 +86,14 @@ interface Data {
   zonasCo2: ZonaCo2[]
   notificaciones: Notificacion[]
   toasts: Notificacion[]
+  /** El último intento de hablar con el servidor falló por falta de red. */
+  sinConexion: boolean
+  /** Reportes guardados en el teléfono esperando red. */
+  pendientes: number
 }
+
+/** Listados que se guardan para verlos sin conexión. */
+const LISTADOS = ['sectores', 'necesidades', 'ofrecimientos', 'mascotas', 'centros', 'puntosApoyo', 'eventos', 'noticias', 'viviendas', 'danos', 'zonasCo2'] as const
 
 function loadNotificaciones(): Notificacion[] {
   try {
@@ -99,8 +107,11 @@ function loadNotificaciones(): Notificacion[] {
 let cache: Data = {
   sectores: [], necesidades: [], ofrecimientos: [], mascotas: [],
   centros: [], puntosApoyo: [], eventos: [], noticias: [], viviendas: [], danos: [], zonasCo2: [],
+  ...offline.leerDatos<Data>(),
   notificaciones: loadNotificaciones(),
   toasts: [],
+  sinConexion: typeof navigator !== 'undefined' && navigator.onLine === false,
+  pendientes: offline.contarReportes(),
 }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
@@ -161,7 +172,11 @@ async function refresh(ciudad: string): Promise<void> {
       load(api.listViviendas),
       load(c => api.listDanos(c, isAdmin)),
       load(api.listZonasCo2Safe),
-    ])
+    ]).catch((e) => {
+      // Sin red se sigue mostrando la última copia guardada.
+      if (offline.esSinRed(e) && !cache.sinConexion) { cache = { ...cache, sinConexion: true }; emit() }
+      throw e
+    })
 
   cache = {
     ...cache,
@@ -176,15 +191,20 @@ async function refresh(ciudad: string): Promise<void> {
     viviendas: viviendas.map(mapItem),
     danos: danos.map(mapItem),
     zonasCo2: zonasCo2.map(mapItem),
+    sinConexion: false,
   }
+  // La copia sin conexión es solo la vista pública (la de admin trae datos personales).
+  if (!isAdmin) offline.guardarDatos(Object.fromEntries(LISTADOS.map(k => [k, cache[k]])))
   emit()
+  if (offline.pendientes().length) enviarPendientes().catch(() => { /* reintenta luego */ })
 }
 
 /** Ejecuta una mutación y refresca; muestra errores como alert. */
 async function mutate(fn: () => Promise<unknown>, ciudad: string): Promise<any> {
   try {
     const res = await fn()
-    await refresh(ciudad)
+    // Si la mutación quedó en la cola (sin red), el refresco también fallará: no es un error.
+    await refresh(ciudad).catch(() => { /* se ve la última copia */ })
     return res
   } catch (e) {
     alert(e instanceof Error ? e.message : String(e))
@@ -199,6 +219,86 @@ async function withImage(img: string | null | undefined): Promise<string | null>
     return path
   }
   return img ?? null
+}
+
+// ── Envíos sin conexión ─────────────────────────────────────────────────────
+
+function avisar(mensaje: string) {
+  const notif: Notificacion = { id: genId(), type: 'offline', mensaje, ciudad: null, at: new Date().toISOString(), leida: false }
+  cache = {
+    ...cache,
+    notificaciones: [notif, ...cache.notificaciones].slice(0, MAX_NOTIFS),
+    toasts: [...cache.toasts, notif].slice(-MAX_TOASTS),
+  }
+  persistNotificaciones()
+}
+
+const contarPendientes = () => { cache = { ...cache, pendientes: offline.contarReportes() }; emit() }
+
+/** Guarda el reporte en el teléfono si el error fue falta de red; si no, relanza. */
+function encolarSiSinRed(e: unknown, tipo: offline.TipoPendiente, body: Record<string, any>): number | undefined {
+  if (!offline.esSinRed(e)) throw e
+  const tempId = offline.encolar(tipo, body)
+  cache = { ...cache, sinConexion: true }
+  contarPendientes()
+  return tempId
+}
+
+let enviando = false
+
+/** Reenvía en orden los reportes guardados. Se detiene en el primero que vuelva a fallar por red. */
+async function enviarPendientes(): Promise<void> {
+  if (enviando) return
+  enviando = true
+  try {
+    // Un solo envío a la vez aunque haya varias pestañas abiertas (comparten la cola):
+    // sin el candado, dos pestañas mandaban el mismo reporte dos veces.
+    const locks = (navigator as any).locks
+    await (locks ? locks.request('cr_pendientes', enviarCola) : enviarCola())
+  } finally {
+    enviando = false
+    contarPendientes()
+  }
+}
+
+async function enviarCola(): Promise<void> {
+  let enviados = 0
+  try {
+    for (const p of offline.pendientes()) {
+      // Otra pestaña pudo enviarlo mientras esta esperaba el candado.
+      if (!offline.pendientes().some(x => x.id === p.id)) continue
+      try {
+        const b = p.body as any // el mismo cuerpo que se intentó enviar al encolarlo
+        if (p.tipo === 'sector') {
+          const s = await api.createSector(b)
+          offline.resolverId(p.tempId!, s.id)
+        } else if (p.tipo === 'necesidad') {
+          const { pin } = await api.createNecesidad({ ...b, sector_id: offline.idReal(b.sector_id), imagen: await withImage(b.imagen) })
+          avisar(`✅ Se envió tu solicitud guardada sin conexión. Tu código de edición: ${pin}`)
+        } else {
+          const { radicado } = await api.createDano({ ...b, imagen: await withImage(b.imagen) })
+          avisar(`✅ Se envió tu reporte de daños guardado sin conexión. Radicado: ${radicado}`)
+        }
+        offline.quitar(p.id)
+        enviados++
+      } catch (e) {
+        if (offline.esSinRed(e)) break
+        // El servidor lo rechazó: reintentar no lo arregla, así que se descarta avisando.
+        offline.quitar(p.id)
+        avisar(`⚠️ No se pudo enviar un reporte guardado: ${e instanceof Error ? e.message : String(e)}`)
+      }
+    }
+  } finally {
+    contarPendientes()
+  }
+  if (enviados) refresh(currentCiudad).catch(() => { /* silencioso */ })
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => { enviarPendientes().catch(() => {}) })
+  window.addEventListener('offline', () => { cache = { ...cache, sinConexion: true }; emit() })
+  // shortcut: reintento fijo cada 30 s (sin espera creciente); basta para pocos reportes.
+  setInterval(() => { if (offline.pendientes().length) enviarPendientes().catch(() => {}) }, 30_000)
 }
 
 // ── Suscripción única al stream de eventos del backend ─────────────────────
@@ -330,13 +430,17 @@ export function useStore() {
   const addSector = (s: Omit<Sector, 'id'>): Promise<Sector> =>
     mutate(async () => {
       const contacto = s.contactos[0]
-      const created = await api.createSector({
+      const body = {
         ciudad: s.ciudad, nombre: s.nombre, barrio: s.barrio,
         lat: s.lat, lng: s.lng, descripcion: s.descripcion,
         nivel_afectacion: s.nivel_afectacion,
         contacto_nombre: contacto?.nombre, contacto_telefono: contacto?.telefono,
-      })
-      return mapItem(created)
+      }
+      try {
+        return mapItem(await api.createSector(body))
+      } catch (e) {
+        return { ...s, id: encolarSiSinRed(e, 'sector', body)! }
+      }
     }, ciudad)
 
   const updateSector = (id: number, b: Partial<Sector>): Promise<Sector> =>
@@ -346,7 +450,16 @@ export function useStore() {
     mutate(() => api.deleteSector(id), ciudad)
 
   const addNecesidad = (n: Omit<Necesidad, 'id' | 'pin'>): Promise<string> =>
-    mutate(async () => (await api.createNecesidad({ ...n, imagen: await withImage(n.imagen) })).pin, ciudad)
+    mutate(async () => {
+      try {
+        // Un sector creado sin red aún no existe en el servidor: la necesidad espera en la cola.
+        if (n.sector_id < 0) throw Object.assign(new Error('Sin conexión'), { status: 0 })
+        return (await api.createNecesidad({ ...n, imagen: await withImage(n.imagen) })).pin
+      } catch (e) {
+        encolarSiSinRed(e, 'necesidad', n)
+        return offline.PENDIENTE
+      }
+    }, ciudad)
 
   const updateNecesidad = (id: number, b: Partial<Necesidad> & { responsable?: { nombre: string; telefono: string } | null; pin?: string; direccion_sector?: string }): Promise<unknown> =>
     mutate(async () => {
@@ -475,7 +588,14 @@ export function useStore() {
     mutate(() => api.eliminarVivienda(id, pin), ciudad)
 
   const addDano = (d: Omit<ReporteDano, 'id' | 'radicado'>): Promise<string> =>
-    mutate(async () => (await api.createDano({ ...d, imagen: await withImage(d.imagen) })).radicado, ciudad)
+    mutate(async () => {
+      try {
+        return (await api.createDano({ ...d, imagen: await withImage(d.imagen) })).radicado
+      } catch (e) {
+        encolarSiSinRed(e, 'dano', d)
+        return offline.PENDIENTE
+      }
+    }, ciudad)
 
   const updateDano = (id: number, b: Partial<ReporteDano>): Promise<unknown> =>
     mutate(() => api.updateDanoAdmin(id, b as Record<string, unknown>), ciudad)

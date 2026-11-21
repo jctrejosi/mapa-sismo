@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Store } from '../store'
 import { fmtFecha } from '../store'
 import Modal from '../components/Modal'
+import ThemeToggle from '../components/ThemeToggle'
+import SaverToggle from '../components/SaverToggle'
 import ImageInput from '../components/ImageInput'
 import logoUn from '../../assets/logo-un.svg'
 import { restablecerPin, verPin, cityId, CITIES, listVisitas, visitasResumen, listAuditoria, clicsResumen, verifyAdmin, getIaConfig, saveIaKey, clearIaKey } from '../api'
@@ -73,7 +75,7 @@ const TAG: Record<string, string> = {
 const StatusTag = ({ v }: { v: string }) => <span className={`tag ${TAG[v] ?? 'tag-gray'}`}>{v.replace(/_/g, ' ')}</span>
 
 /** Marcas automáticas para el operador: posible duplicado y verificación de la foto. Decide el operador. */
-const ALERTA = { background: '#fdecea', color: '#b42318' }
+const ALERTA = { background: 'var(--c-alert-bg)', color: 'var(--c-alert-text)' }
 function Marcas({ r, onDescartar }: { r: MarcasVerificacion; onDescartar: () => void }) {
   const v = r.verificacion_imagen
   if (!r.posible_duplicado_de && !v) return null
@@ -172,14 +174,14 @@ function ImpactoMedido() {
     return () => { vivo = false; clearInterval(t) }
   }, [])
   if (error && !m) return null
-  if (!m) return <p style={{ color: '#6b7280', fontSize: 13, margin: '8px 4px' }}>Calculando impacto…</p>
+  if (!m) return <p style={{ color: 'var(--c-muted)', fontSize: 13, margin: '8px 4px' }}>Calculando impacto…</p>
   const atencion = duracion(m.atencion.mediana_horas_hasta_atencion)
   const voluntario = duracion(m.atencion.mediana_horas_hasta_voluntario)
   return (
     <div className="card admin-section">
       <div className="section-head">
         <h2><span className="section-icon">📈</span>Impacto medido (en vivo)</h2>
-        <span style={{ fontSize: 12, color: '#6b7280' }}>Calculado desde la base de datos · {new Date(m.generado_en).toLocaleTimeString()}</span>
+        <span style={{ fontSize: 12, color: 'var(--c-muted)' }}>Calculado desde la base de datos · {new Date(m.generado_en).toLocaleTimeString()}</span>
       </div>
       <div className="kpi-grid" style={{ padding: '4px 8px 12px' }}>
         <KpiCard icon="📥" label="Reportes recibidos" value={m.reportes.necesidades + m.reportes.danos} tone="blue" sub={`${m.reportes.ultimas_24h} en las últimas 24 h`} />
@@ -212,8 +214,8 @@ function KpiCard({ icon, label, value, tone = 'blue', sub, onClick }: { icon: st
       <div>
         <div className="kpi-value">{value}</div>
         <div className="kpi-label">{label}</div>
-        {sub && <div style={{ fontSize: 10.5, color: '#9AA0AC', marginTop: 2 }}>{sub}</div>}
-        {clickable && <div style={{ fontSize: 10.5, color: '#5f7a1a', fontWeight: 800, marginTop: 4 }}>Ver reportes →</div>}
+        {sub && <div style={{ fontSize: 10.5, color: 'var(--c-subtle)', marginTop: 2 }}>{sub}</div>}
+        {clickable && <div style={{ fontSize: 10.5, color: 'var(--c-brand-text)', fontWeight: 800, marginTop: 4 }}>Ver reportes →</div>}
       </div>
     </div>
   )
@@ -279,14 +281,14 @@ function Section({ title, icon, count, onExport, toolbar, children }: {
 }
 
 const Td = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
-  <td style={{ padding: '10px 14px', borderBottom: '1px solid #f0f0f0', fontSize: 13, verticalAlign: 'top', ...style }}>{children}</td>
+  <td style={{ padding: '10px 14px', borderBottom: '1px solid var(--c-border-soft)', fontSize: 13, verticalAlign: 'top', ...style }}>{children}</td>
 )
 const Th = ({ children }: { children: React.ReactNode }) => (
-  <th style={{ padding: '9px 14px', background: '#f8f9fb', borderBottom: '1px solid #e1e4e9', fontSize: 11.5, fontWeight: 700, textAlign: 'left', whiteSpace: 'nowrap', textTransform: 'uppercase', letterSpacing: '0.4px', color: '#6b7280' }}>{children}</th>
+  <th style={{ padding: '9px 14px', background: 'var(--c-gray-bg-2)', borderBottom: '1px solid var(--c-border)', fontSize: 11.5, fontWeight: 700, textAlign: 'left', whiteSpace: 'nowrap', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--c-muted)' }}>{children}</th>
 )
 
 const Empty = ({ text }: { text: string }) => (
-  <tr><td colSpan={99} style={{ padding: '28px 16px', textAlign: 'center', color: '#9AA0AC', fontSize: 13 }}>{text}</td></tr>
+  <tr><td colSpan={99} style={{ padding: '28px 16px', textAlign: 'center', color: 'var(--c-subtle)', fontSize: 13 }}>{text}</td></tr>
 )
 
 /** Select inline para cambiar el tipo de un reporte desde la tabla (con confirmación). */
@@ -815,7 +817,7 @@ export default function AdminPage({ store }: Props) {
     if ((section === 'auditoria' || section === 'visitas') && rol !== 'owner') {
       return (
         <Section title={section === 'auditoria' ? 'Auditoría' : 'Visitas'} icon="🔒" count={0}>
-          <p style={{ fontSize: 13, color: '#6b7280' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)' }}>
             🔒 Esta sección solo está disponible para el rol <strong>owner</strong>.
           </p>
         </Section>
@@ -839,16 +841,16 @@ export default function AdminPage({ store }: Props) {
               {needsRows.length === 0 && <Empty text="Sin necesidades con estos filtros." />}
               {needsRows.map((n: Necesidad) => (
                 <tr key={n.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha(n.fecha)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha(n.fecha)}</Td>
                   <Td>
                     <TipoSelect value={n.tipo} groups={TIPOS_NECESIDAD_GRUPOS} onPick={v => updateNecesidad(n.id, { tipo: v })} />
-                    {n.cantidad && <><br /><span style={{ color: '#6b7280', fontSize: 12 }}>{n.cantidad}</span></>}
-                    <br /><span style={{ fontSize: 12, color: '#6b7280' }}>{n.descripcion?.slice(0, 90)}</span>
+                    {n.cantidad && <><br /><span style={{ color: 'var(--c-muted)', fontSize: 12 }}>{n.cantidad}</span></>}
+                    <br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{n.descripcion?.slice(0, 90)}</span>
                     <Marcas r={n} onDescartar={() => descartarDuplicado('necesidades', n.id)} />
                   </Td>
                   <Td>{n.responsable ? <StatusTag v="en_proceso" /> : n.estado === 'atendida' ? <StatusTag v="atendida" /> : <StatusTag v="urgente" />}</Td>
                   <Td><span className={`tag ${n.prioridad === 'alta' ? 'tag-red' : n.prioridad === 'media' ? 'tag-orange' : 'tag-gray'}`}>{n.prioridad}</span></Td>
-                  <Td>{n.reportado_por}<br /><span style={{ fontSize: 12, color: '#6b7280' }}>{n.telefono_reporta}</span></Td>
+                  <Td>{n.reportado_por}<br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{n.telefono_reporta}</span></Td>
                   <Td style={{ fontSize: 12.5 }}>{sectorOf(n.sector_id)?.nombre ?? '—'}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -859,8 +861,8 @@ export default function AdminPage({ store }: Props) {
                       ) : (
                         <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { estado: 'requiere' })}>Reabrir</button>
                       )}
-                      {n.responsable && <span style={{ fontSize: 11, color: '#647e1e' }}>🙋 {n.responsable.nombre}</span>}
-                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑 PIN</button>
+                      {n.responsable && <span style={{ fontSize: 11, color: 'var(--c-brand-text)' }}>🙋 {n.responsable.nombre}</span>}
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}>✕</button>
                     </div>
                   </Td>
@@ -890,22 +892,22 @@ export default function AdminPage({ store }: Props) {
               {ofsRows.length === 0 && <Empty text="Sin ofrecimientos con estos filtros." />}
               {ofsRows.map(o => (
                 <tr key={o.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha(o.fecha)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha(o.fecha)}</Td>
                   <Td>{o.estado === 'entregado' ? <StatusTag v="entregado" /> : o.reservado_por ? <StatusTag v="reservado" /> : <StatusTag v="disponible" />}</Td>
                   <Td>
                     <TipoSelect value={o.tipo} options={CATEGORIAS_OFRECIMIENTO} onPick={v => updateOfrecimiento(o.id, { tipo: v })} />
-                    {o.cantidad && <><br /><span style={{ color: '#6b7280', fontSize: 12 }}>{o.cantidad}</span></>}
-                    <br /><span style={{ fontSize: 12, color: '#6b7280' }}>{o.descripcion?.slice(0, 80)}</span>
+                    {o.cantidad && <><br /><span style={{ color: 'var(--c-muted)', fontSize: 12 }}>{o.cantidad}</span></>}
+                    <br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{o.descripcion?.slice(0, 80)}</span>
                   </Td>
-                  <Td>{o.nombre_ofrece}<br /><span style={{ color: '#6b7280', fontSize: 12 }}>{o.telefono_ofrece}</span></Td>
-                  <Td>{o.reservado_por ? <span>{o.reservado_por.nombre}<br /><span style={{ color: '#6b7280', fontSize: 12 }}>{o.reservado_por.telefono}</span></span> : '—'}</Td>
+                  <Td>{o.nombre_ofrece}<br /><span style={{ color: 'var(--c-muted)', fontSize: 12 }}>{o.telefono_ofrece}</span></Td>
+                  <Td>{o.reservado_por ? <span>{o.reservado_por.nombre}<br /><span style={{ color: 'var(--c-muted)', fontSize: 12 }}>{o.reservado_por.telefono}</span></span> : '—'}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {o.reservado_por && <button className="btn btn-xs btn-outline" onClick={() => updateOfrecimiento(o.id, { reservado_por: null })}>Liberar</button>}
                       {o.estado === 'disponible' && !o.reservado_por && (
                         <button className="btn btn-xs btn-green" onClick={() => updateOfrecimiento(o.id, { estado: 'entregado' })}>✓ Entregado</button>
                       )}
-                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(o.pin, o.id, 'ofrecimiento')}>🔑 PIN</button>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(o.pin, o.id, 'ofrecimiento')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este ofrecimiento? Esta acción no se puede deshacer.', () => deleteOfrecimiento(o.id))}>✕</button>
                     </div>
                   </Td>
@@ -940,19 +942,19 @@ export default function AdminPage({ store }: Props) {
                 const ns = byDateDesc(necesidades.filter(n => n.sector_id === s.id), n => n.fecha)
                 return (
                   <tr key={s.id} className="row-hover">
-                    <Td><span style={{ fontWeight: 600 }}>{s.nombre}</span><br /><span style={{ color: '#6b7280', fontSize: 12 }}>{s.barrio}</span></Td>
+                    <Td><span style={{ fontWeight: 600 }}>{s.nombre}</span><br /><span style={{ color: 'var(--c-muted)', fontSize: 12 }}>{s.barrio}</span></Td>
                     <Td><span className={`tag ${s.nivel_afectacion === 'severo' ? 'tag-red' : s.nivel_afectacion === 'moderado' ? 'tag-orange' : 'tag-gray'}`}>{s.nivel_afectacion.toUpperCase()}</span></Td>
                     <Td><StatusTag v={s.estado} /></Td>
                     <Td>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         {ns.map(n => (
                           <div key={n.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
-                            <span style={{ flex: 1 }}>{n.tipo} {n.cantidad ? `(${n.cantidad})` : ''} · <span style={{ color: '#9AA0AC' }}>{fmtFecha(n.fecha)}</span></span>
+                            <span style={{ flex: 1 }}>{n.tipo} {n.cantidad ? `(${n.cantidad})` : ''} · <span style={{ color: 'var(--c-subtle)' }}>{fmtFecha(n.fecha)}</span></span>
                             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
                               <input type="checkbox" checked={n.estado === 'atendida'} onChange={e => updateNecesidad(n.id, { estado: e.target.checked ? 'atendida' : 'requiere' })} />
                               atendida
                             </label>
-                            <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑</button>
+                            <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑</button>
                             {n.responsable && <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { responsable: null })}>Liberar</button>}
                             <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}>✕</button>
                           </div>
@@ -966,7 +968,7 @@ export default function AdminPage({ store }: Props) {
                           const name = prompt('Nuevo nombre del sector:', s.nombre)
                           if (name) updateSector(s.id, { nombre: name })
                         }}>✎ Nombre</button>
-                        <button className="btn btn-xs" style={{ background: '#f3f6e9', color: '#5f7a1a' }} onClick={() => updateSector(s.id, { estado: s.estado === 'activo' ? 'cerrado' : 'activo' })}>
+                        <button className="btn btn-xs" style={{ background: 'var(--c-tint-2)', color: 'var(--c-brand-text)' }} onClick={() => updateSector(s.id, { estado: s.estado === 'activo' ? 'cerrado' : 'activo' })}>
                           {s.estado === 'activo' ? 'Cerrar' : 'Reactivar'}
                         </button>
                         <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este sector y sus necesidades? Esta acción no se puede deshacer.', () => deleteSector(s.id))}>✕</button>
@@ -1009,15 +1011,15 @@ export default function AdminPage({ store }: Props) {
               {danosRows.length === 0 && <Empty text="Sin reportes con estos filtros." />}
               {danosRows.map((d: ReporteDano) => (
                 <tr key={d.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha(d.fecha)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha(d.fecha)}</Td>
                   <Td><StatusTag v={d.estado} /></Td>
-                  <Td><code style={{ fontSize: 12, background: '#f1f3f5', padding: '2px 6px', borderRadius: 6 }}>{d.radicado}</code></Td>
+                  <Td><code style={{ fontSize: 12, background: 'var(--c-gray-bg)', padding: '2px 6px', borderRadius: 6 }}>{d.radicado}</code></Td>
                   <Td>
-                    <span style={{ fontWeight: 600 }}>{d.tipo_inmueble}</span><br /><span style={{ fontSize: 12, color: '#6b7280' }}>{d.direccion.slice(0, 40)}</span>
+                    <span style={{ fontWeight: 600 }}>{d.tipo_inmueble}</span><br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{d.direccion.slice(0, 40)}</span>
                     <Marcas r={d} onDescartar={() => descartarDuplicado('reportes_danos', d.id)} />
                   </Td>
                   <Td><span className={`tag ${d.nivel_percibido === 'colapso' || d.nivel_percibido === 'severo' ? 'tag-red' : d.nivel_percibido === 'moderado' ? 'tag-orange' : 'tag-gray'}`}>{d.nivel_percibido}</span></Td>
-                  <Td>{d.nombre_reportante}<br /><span style={{ fontSize: 12, color: '#6b7280' }}>{d.telefono_reportante}</span>{d.cedula && <span style={{ fontSize: 11, color: '#9AA0AC', display: 'block' }}>CC: {d.cedula}</span>}</Td>
+                  <Td>{d.nombre_reportante}<br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{d.telefono_reportante}</span>{d.cedula && <span style={{ fontSize: 11, color: 'var(--c-subtle)', display: 'block' }}>CC: {d.cedula}</span>}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       <button className="btn btn-xs btn-outline" onClick={() => {
@@ -1052,20 +1054,20 @@ export default function AdminPage({ store }: Props) {
               {petsRows.length === 0 && <Empty text="Sin mascotas con estos filtros." />}
               {petsRows.map(m => (
                 <tr key={m.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha(m.fecha_visto)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha(m.fecha_visto)}</Td>
                   <Td><StatusTag v={m.estado} /></Td>
                   <Td><span style={{ fontWeight: 600 }}>{m.nombre || 'S/N'}</span> ·{' '}
                     <TipoSelect value={m.tipo_animal} options={TIPOS_ANIMAL} onPick={v => updateMascota(m.id, { tipo_animal: v })} />
                   </Td>
-                  <Td style={{ maxWidth: 180 }}><span style={{ fontSize: 12, color: '#6b7280' }}>{m.senas.slice(0, 60)}</span></Td>
-                  <Td>{m.nombre_reporta}<br /><span style={{ fontSize: 12, color: '#6b7280' }}>{m.telefono_reporta}</span></Td>
+                  <Td style={{ maxWidth: 180 }}><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{m.senas.slice(0, 60)}</span></Td>
+                  <Td>{m.nombre_reporta}<br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{m.telefono_reporta}</span></Td>
                   <Td>{m.avistado_por ? `${m.avistado_por.nombre}` : '—'}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {m.estado === 'perdido' && (
                         <button className="btn btn-xs btn-green" onClick={() => { if (confirm('¿Marcar como encontrada?')) updateMascota(m.id, { estado: 'encontrado' }) }}>✓ Encontrada</button>
                       )}
-                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(m.pin, m.id, 'mascota')}>🔑 PIN</button>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(m.pin, m.id, 'mascota')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este registro de mascota? Esta acción no se puede deshacer.', () => deleteMascota(m.id))}>✕</button>
                     </div>
                   </Td>
@@ -1094,15 +1096,15 @@ export default function AdminPage({ store }: Props) {
               {viviendasRows.length === 0 && <Empty text="Sin viviendas con estos filtros." />}
               {viviendasRows.map(v => (
                 <tr key={v.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha((v as any).fecha)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha((v as any).fecha)}</Td>
                   <Td><StatusTag v={v.estado} /></Td>
                   <Td>{v.tipo === 'alquiler' ? `💰 ${v.precio}` : '🏠 Gratis'}</Td>
                   <Td>{v.sector_referencia}</Td>
-                  <Td>{v.nombre_ofrece}<br /><span style={{ fontSize: 12, color: '#6b7280' }}>{v.telefono_ofrece}</span></Td>
+                  <Td>{v.nombre_ofrece}<br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{v.telefono_ofrece}</span></Td>
                   <Td>{v.interesado ? `${v.interesado.nombre}` : '—'}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(v.pin, v.id, 'vivienda')}>🔑 PIN</button>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(v.pin, v.id, 'vivienda')}>🔑 PIN</button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta vivienda? Esta acción no se puede deshacer.', () => deleteVivienda(v.id))}>✕</button>
                     </div>
                   </Td>
@@ -1136,14 +1138,14 @@ export default function AdminPage({ store }: Props) {
               {centrosRows.map(c => (
                 <tr key={c.id} className="row-hover">
                   <Td><StatusTag v={c.estado} /></Td>
-                  <Td><span style={{ fontWeight: 600 }}>{c.nombre}</span><br /><span style={{ fontSize: 12, color: '#6b7280' }}>{c.organizacion}</span></Td>
+                  <Td><span style={{ fontWeight: 600 }}>{c.nombre}</span><br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{c.organizacion}</span></Td>
                   <Td>{[c.es_acopio && '📦', c.es_sangre && '🩸', c.es_alojamiento && '🏠'].filter(Boolean).join(' ')}</Td>
                   <Td style={{ maxWidth: 160 }}><span style={{ fontSize: 12 }}>{c.que_recibe.slice(0, 50)}</span></Td>
                   <Td style={{ fontSize: 12 }}>{c.direccion}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       <button className="btn btn-xs btn-outline" onClick={() => { setCentroForm({ ...c }); setShowCentroForm(c) }}>✎ Editar</button>
-                      <button className="btn btn-xs" style={{ background: '#f3f6e9', color: '#5f7a1a' }} onClick={() => updateCentro(c.id, { estado: c.estado === 'abierto' ? 'cerrado' : 'abierto' })}>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-2)', color: 'var(--c-brand-text)' }} onClick={() => updateCentro(c.id, { estado: c.estado === 'abierto' ? 'cerrado' : 'abierto' })}>
                         {c.estado === 'abierto' ? 'Cerrar' : 'Abrir'}
                       </button>
                       <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este centro? Esta acción no se puede deshacer.', () => deleteCentro(c.id))}>✕</button>
@@ -1189,7 +1191,7 @@ export default function AdminPage({ store }: Props) {
                   <Td style={{ fontSize: 12.5 }}>{p.direccion}</Td>
                   <Td style={{ fontSize: 12.5 }}>{p.telefono || '—'}</Td>
                   <Td>
-                    <button className="btn btn-xs" style={{ background: '#eef3df', color: '#5f7a1a' }} onClick={() => showPin(p.pin, p.id, 'punto')}>🔑 PIN</button>
+                    <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(p.pin, p.id, 'punto')}>🔑 PIN</button>
                   </Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -1230,14 +1232,14 @@ export default function AdminPage({ store }: Props) {
                   </Td>
                   <Td>
                     <span style={{ fontWeight: 600 }}>{e.titulo}</span>
-                    {e.descripcion && <div style={{ fontSize: 12, color: '#6b7280' }}>{e.descripcion}</div>}
+                    {e.descripcion && <div style={{ fontSize: 12, color: 'var(--c-muted)' }}>{e.descripcion}</div>}
                   </Td>
                   <Td>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: e.punto?.color ?? '#5f7a1a', border: '1px solid #e1e4e9', flexShrink: 0 }} />
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: e.punto?.color ?? '#5f7a1a', border: '1px solid var(--c-border)', flexShrink: 0 }} />
                       {e.punto?.nombre ?? '—'}
                     </span>
-                    {e.punto?.tipo && <div style={{ fontSize: 11.5, color: '#6b7280' }}>{e.punto.tipo}</div>}
+                    {e.punto?.tipo && <div style={{ fontSize: 11.5, color: 'var(--c-muted)' }}>{e.punto.tipo}</div>}
                   </Td>
                   <Td style={{ fontSize: 12 }}>
                     {e.fecha_inicio ? fmtFecha(e.fecha_inicio) : '—'}{e.fecha_fin ? ` → ${fmtFecha(e.fecha_fin)}` : ''}
@@ -1273,7 +1275,7 @@ export default function AdminPage({ store }: Props) {
               {noticiasRows.length === 0 && <Empty text="Sin comunicados con estos filtros." />}
               {noticiasRows.map(n => (
                 <tr key={n.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha(n.fecha)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha(n.fecha)}</Td>
                   <Td style={{ maxWidth: 240 }}><span style={{ fontWeight: 600 }}>{n.titulo.slice(0, 60)}</span></Td>
                   <Td>{n.ciudad === null ? <span className="tag tag-yellow">Todas</span> : n.ciudad}</Td>
                   <Td>{n.autor}</Td>
@@ -1299,13 +1301,13 @@ export default function AdminPage({ store }: Props) {
           </div>
         }>
           {/* 👇 Clics en enlaces (ej. DSI) dentro del módulo de visitas */}
-          <div style={{ background: '#f8f9fb', border: '1px solid #e1e4e9', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
+          <div style={{ background: 'var(--c-gray-bg-2)', border: '1px solid var(--c-border)', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#1f2430' }}>🔗 Clics en enlaces</h3>
+              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: 'var(--c-text)' }}>🔗 Clics en enlaces</h3>
               <button className="btn btn-outline btn-sm" onClick={loadClics}>↻</button>
             </div>
             {clics.porEnlace.length === 0 ? (
-              <p style={{ fontSize: 12.5, color: '#6b7280', margin: '8px 0 0' }}>Sin clics registrados todavía.</p>
+              <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '8px 0 0' }}>Sin clics registrados todavía.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
                 {/* DSI primero, Pure Water debajo, y el resto después */}
@@ -1315,14 +1317,14 @@ export default function AdminPage({ store }: Props) {
                 }).map(c => (
                   <div key={c.enlace} style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-                    background: '#fff',
-                    border: c.enlace === 'dsi' || c.enlace === 'water' ? '1.5px solid #5f7a1a' : '1px solid #e1e4e9',
+                    background: 'var(--c-surface)',
+                    border: c.enlace === 'dsi' || c.enlace === 'water' ? '1.5px solid #5f7a1a' : '1px solid var(--c-border)',
                     borderRadius: 10, padding: '8px 12px',
                   }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#1f2430' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-text)' }}>
                       {c.enlace === 'dsi' ? '🏢 DSI' : c.enlace === 'water' ? '💧 Pure Water' : c.enlace}
                     </span>
-                    <span style={{ fontSize: 18, fontWeight: 800, color: c.enlace === 'dsi' ? '#5f7a1a' : c.enlace === 'water' ? '#647e1e' : '#1f2430' }}>{c.total}</span>
+                    <span style={{ fontSize: 18, fontWeight: 800, color: c.enlace === 'dsi' ? 'var(--c-brand-text)' : c.enlace === 'water' ? 'var(--c-brand-text)' : 'var(--c-text)' }}>{c.total}</span>
                   </div>
                 ))}
               </div>
@@ -1334,12 +1336,12 @@ export default function AdminPage({ store }: Props) {
               {visitas.length === 0 && <Empty text="Sin visitas registradas." />}
               {visitas.map((v, i) => (
                 <tr key={v.id ?? i} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtDate(v.createdAt)}</Td>
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtTime(v.createdAt)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtDate(v.createdAt)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtTime(v.createdAt)}</Td>
                   <Td><code style={{ fontSize: 12 }}>{v.path ?? '/'}</code></Td>
                   <Td>{v.ciudad ?? '—'}</Td>
                   <Td style={{ fontSize: 12 }}>{v.lang ?? '—'}</Td>
-                  <Td style={{ maxWidth: 160, fontSize: 12, color: '#6b7280' }}>{v.referrer ? v.referrer.slice(0, 60) : '—'}</Td>
+                  <Td style={{ maxWidth: 160, fontSize: 12, color: 'var(--c-muted)' }}>{v.referrer ? v.referrer.slice(0, 60) : '—'}</Td>
                 </tr>
               ))}
             </tbody>
@@ -1361,7 +1363,7 @@ export default function AdminPage({ store }: Props) {
               {auditoria.length === 0 && <Empty text="Sin modificaciones registradas todavía." />}
               {auditoria.map(a => (
                 <tr key={a.id} className="row-hover">
-                  <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtDateTime(a.createdAt)}</Td>
+                  <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtDateTime(a.createdAt)}</Td>
                   <Td><code style={{ fontSize: 12 }}>{a.tabla}</code></Td>
                   <Td>#{a.registro_id}</Td>
                   <Td>
@@ -1386,20 +1388,20 @@ export default function AdminPage({ store }: Props) {
       return (
         <Section title="Configuración de IA" icon="⚙️" count={iaCfg?.configurada ? 1 : 0}>
           <div style={{ padding: 16, maxWidth: 760 }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: '#1f2430' }}>API key de DeepSeek</h3>
-            <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 16px' }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: 'var(--c-text)' }}>API key de DeepSeek</h3>
+            <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 16px' }}>
               La clave se guarda en la base de datos y la usan el bot <strong>Anay</strong> y la
               clasificación automática de reportes. Si se deja vacía, se usa la que esté en el <code>.env</code>.
             </p>
 
-            <div style={{ background: '#f8f9fb', border: '1px solid #e1e4e9', borderRadius: 10, padding: '12px 14px', marginBottom: 18 }}>
+            <div style={{ background: 'var(--c-gray-bg-2)', border: '1px solid var(--c-border)', borderRadius: 10, padding: '12px 14px', marginBottom: 18 }}>
               {iaLoading && !iaCfg ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#6b7280' }}>Consultando estado…</p>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--c-muted)' }}>Consultando estado…</p>
               ) : !iaCfg ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#6b7280' }}>Sin información. Pulsa «Actualizar».</p>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--c-muted)' }}>Sin información. Pulsa «Actualizar».</p>
               ) : (
                 <>
-                  <p style={{ margin: 0, fontSize: 13, color: '#1f2430' }}>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--c-text)' }}>
                     {iaCfg.configurada
                       ? <span className="tag tag-green">✓ Configurada</span>
                       : <span className="tag tag-gray">Sin clave en el panel</span>}
@@ -1409,7 +1411,7 @@ export default function AdminPage({ store }: Props) {
                       </span>
                     )}
                   </p>
-                  <p style={{ margin: '6px 0 0', fontSize: 12.5, color: '#6b7280' }}>
+                  <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--c-muted)' }}>
                     Origen: {iaCfg.origen === 'db' ? 'panel de administración' : iaCfg.origen === 'env' ? 'archivo .env (respaldo)' : '—'}
                     {iaCfg.actualizado_en && <> · Actualizada: {fmtDateTime(iaCfg.actualizado_en)}</>}
                   </p>
@@ -1429,7 +1431,7 @@ export default function AdminPage({ store }: Props) {
                 onChange={e => { setIaKeyInput(e.target.value); setIaMsg(null) }}
                 onKeyDown={e => { if (e.key === 'Enter') handleSaveIaKey() }}
               />
-              <p style={{ fontSize: 12, color: '#6b7280', margin: '4px 0 0' }}>
+              <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '4px 0 0' }}>
                 Se guarda completa en la base de datos, pero el panel solo muestra los últimos 4 caracteres.
               </p>
             </div>
@@ -1447,7 +1449,7 @@ export default function AdminPage({ store }: Props) {
             </div>
 
             {iaMsg && (
-              <p style={{ fontSize: 13, margin: '14px 0 0', color: iaMsg.ok ? '#3f5410' : '#b42318' }}>{iaMsg.text}</p>
+              <p style={{ fontSize: 13, margin: '14px 0 0', color: iaMsg.ok ? 'var(--c-brand-deep-text)' : 'var(--c-alert-text)' }}>{iaMsg.text}</p>
             )}
           </div>
         </Section>
@@ -1479,13 +1481,13 @@ export default function AdminPage({ store }: Props) {
           <div style={{ padding: '4px 8px 12px' }}>
             {actividad.length === 0 && <div className="empty-state" style={{ padding: '24px 12px' }}><p>Sin actividad todavía.</p></div>}
             {actividad.map(a => (
-              <div key={a.key} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid #f0f0f0', alignItems: 'flex-start' }}>
+              <div key={a.key} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'flex-start' }}>
                 <span style={{ fontSize: 18 }}>{a.icon}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: '#1f2430' }}>{a.titulo}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6b7280' }}>{a.detalle}</p>
+                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)' }}>{a.titulo}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--c-muted)' }}>{a.detalle}</p>
                 </div>
-                <span style={{ fontSize: 11.5, color: '#9AA0AC', whiteSpace: 'nowrap' }}>{fmtFecha(a.fecha)}</span>
+                <span style={{ fontSize: 11.5, color: 'var(--c-subtle)', whiteSpace: 'nowrap' }}>{fmtFecha(a.fecha)}</span>
               </div>
             ))}
           </div>
@@ -1498,11 +1500,11 @@ export default function AdminPage({ store }: Props) {
           </div>
           <div style={{ padding: '4px 8px 12px' }}>
             {byDateDesc(cNecesidades.filter(n => n.estado === 'requiere' && !n.responsable), n => n.fecha).slice(0, 8).map(n => (
-              <div key={n.id} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
+              <div key={n.id} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'center' }}>
                 <span style={{ fontSize: 18 }}>🆘</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: '#1f2430' }}>{n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6b7280' }}>📍 {sectorOf(n.sector_id)?.nombre ?? 'Sector'} · {n.reportado_por} · {n.telefono_reporta}</p>
+                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)' }}>{n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--c-muted)' }}>📍 {sectorOf(n.sector_id)?.nombre ?? 'Sector'} · {n.reportado_por} · {n.telefono_reporta}</p>
                 </div>
                 <button className="btn btn-xs btn-green" onClick={() => updateNecesidad(n.id, { estado: 'atendida' })}>✓ Atendida</button>
               </div>
@@ -1525,7 +1527,7 @@ export default function AdminPage({ store }: Props) {
             style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8 }}
           />
           <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>Acceso administrador</h2>
-          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 20 }}>Ingresa la contraseña de administración</p>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', marginBottom: 20 }}>Ingresa la contraseña de administración</p>
           <div className="form-group" style={{ textAlign: 'left' }}>
             <label className="form-label">Contraseña</label>
             <input
@@ -1537,7 +1539,7 @@ export default function AdminPage({ store }: Props) {
               onKeyDown={e => e.key === 'Enter' && handleLogin()}
               style={{ textAlign: 'center', letterSpacing: 4 }}
             />
-            {loginError && <p style={{ color: '#3f5410', fontSize: 12, margin: '4px 0 0' }}>Contraseña incorrecta.</p>}
+            {loginError && <p style={{ color: 'var(--c-brand-deep-text)', fontSize: 12, margin: '4px 0 0' }}>Contraseña incorrecta.</p>}
           </div>
           <button className="btn btn-primary" style={{ width: '100%' }} onClick={handleLogin}>Ingresar</button>
         </div>
@@ -1556,7 +1558,7 @@ export default function AdminPage({ store }: Props) {
           />
           <div>
             <strong>Administración</strong>
-            <span style={{ fontSize: 11, color: '#9AA0AC', display: 'block' }}>Monitor sísmico</span>
+            <span style={{ fontSize: 11, color: 'var(--c-subtle)', display: 'block' }}>Monitor sísmico</span>
           </div>
         </div>
         <nav className="admin-nav">
@@ -1575,11 +1577,15 @@ export default function AdminPage({ store }: Props) {
         <div className="admin-topbar">
           <div>
             <h1>{NAV.find(n => n.id === section)?.icon} {NAV.find(n => n.id === section)?.label}</h1>
-            <p style={{ fontSize: 12.5, color: '#6b7280', margin: '2px 0 0' }}>Ciudad: <strong>{ciudad}</strong></p>
+            <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '2px 0 0' }}>Ciudad: <strong>{ciudad}</strong></p>
           </div>
-          <select className="form-select" style={{ width: 'auto', fontSize: 13, padding: '5px 8px', maxWidth: 170 }} value={ciudad} onChange={e => store.setCiudad(e.target.value)} aria-label="Ciudad">
-            {CITIES.map(c => <option key={c.id} value={c.label}>{c.label}</option>)}
-          </select>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <SaverToggle variant="icon" />
+            <ThemeToggle />
+            <select className="form-select" style={{ width: 'auto', fontSize: 13, padding: '5px 8px', maxWidth: 170 }} value={ciudad} onChange={e => store.setCiudad(e.target.value)} aria-label="Ciudad">
+              {CITIES.map(c => <option key={c.id} value={c.label}>{c.label}</option>)}
+            </select>
+          </div>
         </div>
         {renderSection()}
       </main>
@@ -1587,7 +1593,7 @@ export default function AdminPage({ store }: Props) {
       {/* Detalle de auditoría */}
       {auditDetail && (
         <Modal title={`🧾 Cambios — ${auditDetail.tabla} #${auditDetail.registro_id}`} onClose={() => setAuditDetail(null)} hideCancel wide>
-          <p style={{ fontSize: 12.5, color: '#6b7280', margin: '0 0 10px' }}>
+          <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '0 0 10px' }}>
             {auditDetail.accion === 'create' ? 'Creado' : auditDetail.accion === 'update' ? 'Editado' : 'Borrado'} ·{' '}
             {auditDetail.autor === 'admin' ? '🔐 Admin' : auditDetail.autor === 'usuario' ? '👤 Usuario' : '⚙️ Sistema'} ·{' '}
             {fmtDateTime(auditDetail.createdAt)}
@@ -1595,7 +1601,7 @@ export default function AdminPage({ store }: Props) {
           {auditDetail.datos_previos && (
             <div className="form-group">
               <label className="form-label">Antes</label>
-              <pre style={{ background: '#f8f9fb', border: '1px solid #e1e4e9', borderRadius: 8, padding: 10, fontSize: 11.5, overflow: 'auto', maxHeight: 200, margin: 0 }}>
+              <pre style={{ background: 'var(--c-gray-bg-2)', border: '1px solid var(--c-border)', borderRadius: 8, padding: 10, fontSize: 11.5, overflow: 'auto', maxHeight: 200, margin: 0 }}>
                 {JSON.stringify(auditDetail.datos_previos, null, 2)}
               </pre>
             </div>
@@ -1603,7 +1609,7 @@ export default function AdminPage({ store }: Props) {
           {auditDetail.datos_nuevos && (
             <div className="form-group">
               <label className="form-label">Después</label>
-              <pre style={{ background: '#f8f9fb', border: '1px solid #e1e4e9', borderRadius: 8, padding: 10, fontSize: 11.5, overflow: 'auto', maxHeight: 200, margin: 0 }}>
+              <pre style={{ background: 'var(--c-gray-bg-2)', border: '1px solid var(--c-border)', borderRadius: 8, padding: 10, fontSize: 11.5, overflow: 'auto', maxHeight: 200, margin: 0 }}>
                 {JSON.stringify(auditDetail.datos_nuevos, null, 2)}
               </pre>
             </div>
@@ -1615,13 +1621,13 @@ export default function AdminPage({ store }: Props) {
       {showPinModal && (
         <Modal title="🔑 Código de edición" onClose={() => setShowPinModal(null)}>
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
-            <div style={{ background: '#eef3df', border: '2px dashed #5f7a1a', borderRadius: 10, padding: '16px 24px', marginBottom: 16 }}>
-              <p style={{ fontSize: 11, color: '#5f7a1a', fontWeight: 700, textTransform: 'uppercase', margin: '0 0 6px' }}>Código actual</p>
-              <p style={{ fontSize: 36, fontWeight: 800, color: '#5f7a1a', letterSpacing: 10, margin: 0 }}>
+            <div style={{ background: 'var(--c-tint-1)', border: '2px dashed #5f7a1a', borderRadius: 10, padding: '16px 24px', marginBottom: 16 }}>
+              <p style={{ fontSize: 11, color: 'var(--c-brand-text)', fontWeight: 700, textTransform: 'uppercase', margin: '0 0 6px' }}>Código actual</p>
+              <p style={{ fontSize: 36, fontWeight: 800, color: 'var(--c-brand-text)', letterSpacing: 10, margin: 0 }}>
                 {pinLoading ? '···' : (showPinModal.pin ?? '(sin código)')}
               </p>
             </div>
-            <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 12 }}>Restablecer genera un código nuevo — el anterior deja de funcionar.</p>
+            <p style={{ fontSize: 12, color: 'var(--c-muted)', marginBottom: 12 }}>Restablecer genera un código nuevo — el anterior deja de funcionar.</p>
             <button className="btn btn-outline btn-sm" onClick={() => resetPin(showPinModal.id, showPinModal.type)}>🔄 Restablecer código</button>
           </div>
         </Modal>
@@ -1862,7 +1868,7 @@ export default function AdminPage({ store }: Props) {
           confirmLabel={confirmLoading ? 'Verificando...' : 'Eliminar'}
           confirmClass="btn btn-red"
         >
-          <p style={{ fontSize: 14, color: '#1f2430', margin: '0 0 14px' }}>{confirmDel.label}</p>
+          <p style={{ fontSize: 14, color: 'var(--c-text)', margin: '0 0 14px' }}>{confirmDel.label}</p>
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label className="form-label">Contraseña de administrador</label>
             <input
@@ -1876,7 +1882,7 @@ export default function AdminPage({ store }: Props) {
               placeholder="••••••••"
             />
             {confirmError && (
-              <p style={{ color: '#3f5410', fontSize: 12, margin: '6px 0 0' }}>Contraseña incorrecta. Verifica e intenta de nuevo.</p>
+              <p style={{ color: 'var(--c-brand-deep-text)', fontSize: 12, margin: '6px 0 0' }}>Contraseña incorrecta. Verifica e intenta de nuevo.</p>
             )}
           </div>
         </Modal>
