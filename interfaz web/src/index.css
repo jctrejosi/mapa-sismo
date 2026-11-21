@@ -882,6 +882,20 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   box-shadow: 0 4px 14px rgba(0,0,0,0.15);
 }
 .voice-status-error { border-color: #f04438; color: #b42318; }
+/* Detener la voz de Anay (también se interrumpe hablando) */
+.voice-stop {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1.5px solid #5f7a1a;
+  background: #fff;
+  color: #5f7a1a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.voice-stop:hover { background: #5f7a1a; color: #fff; }
 .voice-toggle {
   margin-left: auto;
   margin-right: 8px;

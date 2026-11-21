@@ -86,6 +86,11 @@ def take_pending(session_id: str) -> Optional[Pendiente]:
     return None
 
 
+def restore_pending(session_id: str, pendiente: Pendiente) -> None:
+    """Devuelve un pendiente que se sacó pero no se pudo atender (p. ej. el modelo estaba saturado)."""
+    _PENDIENTES.setdefault(str(session_id or ""), pendiente)
+
+
 # ── Interpretar «sí» / «no» ──────────────────────────────────────────
 
 def _norm(value: str) -> str:

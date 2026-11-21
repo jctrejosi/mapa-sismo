@@ -5,7 +5,7 @@ import { esSinRed, SIN_RED_BOT } from '../offline'
 import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
 import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
 import type { Store } from '../store'
-import { detectLocalCommand, detectWakeWord, isNoise } from '../voice/wakeWord'
+import { detectLocalCommand, detectWakeWord, isEchoOf, isNoise, type LocalCommand } from '../voice/wakeWord'
 import { transcribeAudio } from '../voice/transcribe'
 import { canSpeak, speak, stopSpeaking } from '../voice/speak'
 import { useVoiceListener, type ListenerState } from '../voice/useVoiceListener'
@@ -24,7 +24,8 @@ const VOICE_STATUS: Record<ListenerState, string> = {
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 /** Acción de interfaz que Anay pide ejecutar (abrir sección o cambiar de ciudad). */
-type BotAccion = { tipo: 'navegar'; pagina: string } | { tipo: 'ciudad'; ciudad: string }
+// `auto`: Anay abrió la sección por su cuenta tras una consulta (no la pidió la persona).
+type BotAccion = { tipo: 'navegar'; pagina: string; auto?: boolean } | { tipo: 'ciudad'; ciudad: string }
 /** Registro listo pero NO guardado: se espera «sí» (guardar) o «no» (corregir). */
 type BotConfirmacion = { tipo: string; resumen: string[] }
 type BotResponse = {
@@ -46,6 +47,9 @@ const QUICK_ACTIONS: { label: string; message: string }[] = [
 const WELCOME =
   '¡Hola! Soy Anay, tu asistente solidaria 😊 Puedo reportar necesidades, buscar quién te ayude, ' +
   'registrar mascotas, daños, viviendas o puntos de apoyo, mostrarte eventos y llevarte a cualquier sección. ¿Qué necesitas?'
+
+/** Aviso (solo en pantalla, Anay no lo lee) tras decir «detente» o «apaga el micrófono». */
+const MIC_APAGADO = 'Listo, me detuve y apagué el micrófono. Toca 🎙️ cuando quieras volver a hablar conmigo.'
 
 /** En pantallas pequeñas el chat tapa la página: al navegar se minimiza (la conversación por voz sigue). */
 const isSmallScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
@@ -96,6 +100,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
   const lastReplyRef = useRef('')
   // true cuando el chat se minimizó para mostrar una sección: no corta la conversación por voz.
   const minimizedRef = useRef(false)
+  // La frase en curso empezó interrumpiendo a Anay (para descartar el eco de su propia voz).
+  const bargedInRef = useRef(false)
 
   // Bienvenida del bot al abrir por primera vez
   useEffect(() => {
@@ -181,7 +187,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
     if (accion.tipo === 'ciudad' && accion.ciudad) onCiudad?.(accion.ciudad)
     if (accion.tipo === 'navegar' && accion.pagina) {
       onNavigate?.(accion.pagina)
-      if (isSmallScreen()) { minimizedRef.current = true; setOpen(false) }
+      // Si la abrió Anay sola y se chatea por texto, el chat sigue visible para leer la respuesta.
+      const leerEnPantalla = accion.auto && !voiceOnRef.current
+      if (isSmallScreen() && !leerEnPantalla) { minimizedRef.current = true; setOpen(false) }
     }
   }
 
@@ -215,15 +223,34 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
   }
 
   /**
-   * Comandos de voz que se resuelven al instante en el navegador (sin pasar por Anay):
-   * "cerrar", "repite", "apaga la voz", "abre el chat". Devuelve true si se atendió.
+   * Apaga el modo voz: Anay deja de hablar, termina la conversación y se libera el micrófono
+   * (con `enabled` en false, useVoiceListener detiene el audio). Se puede llamar varias veces.
    */
-  async function handleLocalCommand(text: string): Promise<boolean> {
-    const command = detectLocalCommand(text)
+  function turnOffVoice() {
+    voiceOnRef.current = false // say() ya no habla aunque llegue una respuesta antes del próximo render
+    stopSpeaking()
+    setSpeaking(false)
+    endConversation()
+    setVoiceOn(false)
+  }
+
+  /** «Detente» o «apaga el micrófono»: se apaga todo y queda el aviso en el chat (si hay conversación). */
+  function stopByVoice() {
+    turnOffVoice()
+    setMessages(prev => (prev.length ? [...prev, { role: 'assistant', content: MIC_APAGADO }] : prev))
+  }
+
+  /**
+   * Comandos de voz que se resuelven al instante en el navegador (sin pasar por Anay):
+   * "cerrar", "repite", "abre el chat", "para". Devuelve true si se atendió.
+   * («Detente» y «apaga el micrófono» se atienden antes, en handleUtterance.)
+   */
+  async function handleLocalCommand(command: LocalCommand | null): Promise<boolean> {
     if (!command) return false
     if (command === 'cerrar') { closeChat(); return true }
-    if (command === 'apagar_voz') { toggleVoice(); return true }
     if (command === 'abrir_chat') { minimizedRef.current = false; setOpen(true); keepConversation(); return true }
+    // «para», «silencio», «espera»: la voz de Anay ya se cortó; queda escuchando.
+    if (command === 'callar') { stopSpeaking(); keepConversation(); return true }
     keepConversation()
     await say(lastReplyRef.current || 'Aún no he dicho nada. ¿En qué te ayudo?')
     return true
@@ -231,6 +258,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
 
   /** Cada frase hablada: se transcribe (Groq o Paimon) y se decide qué hacer con ella. */
   async function handleUtterance(wav: Blob) {
+    // ¿Esta frase empezó interrumpiendo a Anay? Se lee y se reinicia ya (aunque falle la transcripción).
+    const barged = bargedInRef.current
+    bargedInRef.current = false
     setTranscribing(true)
     let text = ''
     try {
@@ -245,9 +275,15 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
       setTranscribing(false)
     }
     if (isNoise(text)) return
+    // «Detente» va primero: funciona siempre (con o sin conversación abierta) y antes del filtro
+    // de eco, que podría descartar una frase mezclada con lo que Anay estaba diciendo.
+    const command = detectLocalCommand(text)
+    if (command === 'detener' || command === 'apagar_voz') { stopByVoice(); return }
+    // Interrupción falsa: el micrófono captó la propia voz de Anay por los altavoces.
+    if (barged && isEchoOf(text, lastReplyRef.current)) { setLastHeard(''); return }
 
     if (conversingRef.current) {
-      if (await handleLocalCommand(text)) return
+      if (await handleLocalCommand(command)) return
       keepConversation()
       await send(text)
       return
@@ -267,18 +303,30 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
     }
   }
 
+  /** La persona empezó a hablar mientras Anay hablaba: se corta la voz de Anay (la persona tiene prioridad). */
+  function interruptSpeech() {
+    stopSpeaking()
+    setSpeaking(false)
+  }
+
+  /** La persona habló encima de Anay: se corta su voz y se graba lo que dice. */
+  function handleBargeIn() {
+    bargedInRef.current = true
+    interruptSpeech()
+  }
+
   const { state: listenerState, error: listenerError } = useVoiceListener({
     enabled: voiceOn,
     paused: speaking || transcribing || loading,
+    // Mientras Anay habla (y no se está procesando nada) la persona puede interrumpirla hablando.
+    interruptible: speaking && !transcribing && !loading,
+    onBargeIn: handleBargeIn,
     onUtterance: wav => { void handleUtterance(wav) },
   })
 
   const toggleVoice = () => {
-    if (voiceOn) {
-      stopSpeaking()
-      endConversation()
-    }
-    setVoiceOn(v => !v)
+    if (voiceOn) turnOffVoice()
+    else setVoiceOn(true)
   }
 
   // Al cerrar el chat se termina la conversación por voz (vuelve a esperar "ayuda"),
@@ -296,7 +344,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
   const voiceStatus = transcribing
     ? 'Procesando lo que dijiste…'
     : speaking
-      ? 'Anay está hablando…'
+      ? 'Anay está hablando… (di «detente» para detenerla)'
       : listenerState === 'escuchando' && conversing && awaitingConfirm
         ? 'Di «sí» para guardar o «no» para corregir'
         : listenerState === 'escuchando' && !conversing
@@ -337,6 +385,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
       {voiceOn && !open && (listenerError || voiceStatus) && (
         <div className={`voice-status${listenerError ? ' voice-status-error' : ''}`} role="status" aria-live="polite">
           {listenerError ?? voiceStatus}
+          {speaking && (
+            <button type="button" className="voice-stop" onClick={interruptSpeech} aria-label="Detener la voz de Anay">⏹</button>
+          )}
         </div>
       )}
 
@@ -358,6 +409,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
                   <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Anay</div>
                   <div style={{ fontSize: 11, color: listenerError ? '#b42318' : 'var(--c-brand-text)' }} role="status" aria-live="polite">
                     {voiceOn ? `🎙️ ${listenerError ?? (voiceStatus || 'Modo voz')}` : '● En línea — Monitor sísmico'}
+                    {speaking && (
+                      <button type="button" className="voice-stop" onClick={interruptSpeech} aria-label="Detener la voz de Anay">⏹ Detener</button>
+                    )}
                   </div>
                 </div>
               </div>
