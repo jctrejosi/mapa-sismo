@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { CapacitorWifi } from '@capgo/capacitor-wifi'
+import { SosBeacon } from './sosNative'
 
 /**
  * Red local de emergencia levantada por el nodo ESP32 ("sismico").
@@ -91,22 +92,9 @@ export async function ensureSismicoNetwork(
     if (!enabled) return { ok: false, state: 'wifi-off', ssid: current }
     if (current === SISMICO_SSID) return { ok: true, state: 'already', ssid: current }
 
-    let saved = false
-    try {
-      saved = (await CapacitorWifi.isNetworkSaved({ ssid: SISMICO_SSID })).isSaved
-    } catch {
-      saved = false
-    }
-
-    // Sugerencia: el sistema se une solo cuando el nodo esté en el aire
-    // (incluso con la app cerrada).
-    if (!saved) {
-      try {
-        await CapacitorWifi.addNetwork({ ssid: SISMICO_SSID, password: SISMICO_PASSWORD })
-      } catch {
-        /* ya registrada o sin permisos: el intento de conexión dirá más */
-      }
-    }
+    // Sugerencia del sistema: se registra siempre (es idempotente). Con esto
+    // el teléfono se une solo cuando el nodo está cerca, sin pedir contraseña.
+    await registrarSugerencia()
 
     // Sólo intentamos la unión inmediata si el nodo está visible: pedir una red
     // que no existe abre un diálogo del sistema "no encontrada".
@@ -153,6 +141,56 @@ export async function ensureSismicoNetwork(
       state: 'error',
       message: error instanceof Error ? error.message : String(error),
     }
+  }
+}
+
+let sugerenciaRegistrada = false
+
+/**
+ * Guarda la red del nodo como sugerencia del sistema (Android 10+).
+ *
+ * No se usa `CapacitorWifi.addNetwork`: en Android 10+ ese plugin abre la
+ * pantalla de «agregar red», y de ahí viene el diálogo que pedía la contraseña
+ * a mano. La sugerencia nativa no muestra ninguna UI.
+ */
+export async function registrarSugerencia(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false
+  if (sugerenciaRegistrada) return true
+  try {
+    const r = await SosBeacon.addWifiSuggestion({ ssid: SISMICO_SSID, password: SISMICO_PASSWORD })
+    sugerenciaRegistrada = r.ok
+    if (r.ok) console.log('[sismico] red registrada como sugerencia del sistema')
+    return r.ok
+  } catch (e) {
+    console.log('[sismico] no se pudo registrar la sugerencia:', e)
+    return false
+  }
+}
+
+let watchTimer: ReturnType<typeof setInterval> | null = null
+
+/**
+ * Vigila el nodo mientras la app está abierta: en cuanto aparece y no estamos
+ * en su red, se intenta la unión (una vez por minuto para no encadenar
+ * diálogos del sistema).
+ */
+export function startSismicoWatch(): void {
+  if (!Capacitor.isNativePlatform() || watchTimer) return
+  void registrarSugerencia()
+  watchTimer = setInterval(() => {
+    void (async () => {
+      if (await isOnSismico()) return
+      if (!(await isSismicoVisible())) return
+      const r = await ensureSismicoNetwork({ timeoutMs: 8000 })
+      if (r.state === 'connected') console.log('[sismico] unido por vigilancia')
+    })()
+  }, 60_000)
+}
+
+export function stopSismicoWatch(): void {
+  if (watchTimer) {
+    clearInterval(watchTimer)
+    watchTimer = null
   }
 }
 

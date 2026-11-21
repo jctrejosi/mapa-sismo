@@ -13,7 +13,7 @@ import OfflineBanner from './components/OfflineBanner'
 import { installSosEmitter } from './services/bleTransport'
 import { installNodeSos, startNodeSync } from './services/nodeSos'
 import { checkUpdateStatus, installedVersion } from './services/appUpdate'
-import { autoJoinSismico } from './services/wifiNetwork'
+import { autoJoinSismico, startSismicoWatch } from './services/wifiNetwork'
 import { SosBeacon } from './services/sosNative'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
@@ -121,6 +121,10 @@ export default function App() {
       // La app está visible: el servicio nativo no debe duplicar la notificación.
       void SosBeacon.setSeekForeground({ foreground: true }).catch(() => {})
     }).then(handle => { cleanups.push(() => handle.remove()) })
+
+    // Vigilancia del nodo mientras la app esté abierta: si aparece la red
+    // «sismico» y no estamos en ella, se intenta la unión automáticamente.
+    startSismicoWatch()
 
     CapacitorApp.addListener('pause', () => {
       void SosBeacon.setSeekForeground({ foreground: false }).catch(() => {})
