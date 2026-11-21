@@ -1,8 +1,0 @@
-feat(voz): usar Paimon del VPS con x-api-key y pasar PAIMON_* al contenedor
-
-- stt-providers: envia la cabecera `x-api-key` cuando PAIMON_API_KEY esta
-  definida (el Paimon del VPS tiene API_AUTH_REQUIRED=1).
-- docker-compose: el backend recibe PAIMON_URL/PAIMON_API_KEY/PAIMON_MODEL;
-  por defecto apunta a `paimon-audio-processing:8000`, que ya comparte la red
-  `shared_edge` con monitor_api.
-- .env.example: documenta PAIMON_API_KEY y la URL interna.
