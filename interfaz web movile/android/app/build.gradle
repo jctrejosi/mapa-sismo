@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+// ── Firma de release (ver signing/README.md) ─────────────────────────────────
+// Las credenciales viven en signing/monitor-signing.properties, que no se
+// versiona. Si el archivo falta, el build de release queda sin firmar y
+// ../build-apk.sh aborta antes de publicar nada.
+def monitorSigningPropsFile = rootProject.file('../signing/monitor-signing.properties')
+def monitorSigningProps = new Properties()
+if (monitorSigningPropsFile.exists()) {
+    monitorSigningPropsFile.withInputStream { monitorSigningProps.load(it) }
+}
+def hasMonitorSigning = monitorSigningPropsFile.exists()
+
 android {
     namespace = "xyz.jcti.monitorsismico"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +18,8 @@ android {
         applicationId "xyz.jcti.monitorsismico"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 2
+        versionName "1.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +27,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasMonitorSigning) {
+            release {
+                storeFile rootProject.file(monitorSigningProps['storeFile'])
+                storePassword monitorSigningProps['storePassword']
+                keyAlias monitorSigningProps['keyAlias']
+                keyPassword monitorSigningProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Firma de release: monitor-sismico (ver signing/README.md).
+            signingConfig hasMonitorSigning ? signingConfigs.release : null
         }
     }
 }

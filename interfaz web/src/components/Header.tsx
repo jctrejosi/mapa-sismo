@@ -50,6 +50,22 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
 
         <div style={{ flex: 1, minWidth: 0 }} />
 
+        {/* Descarga de la app Android. El APK firmado lo publica
+            "interfaz web movile/build-apk.sh" en public/apk/. */}
+        <a
+          className="header-apk-btn"
+          href="/apk/monitor-sismico.apk"
+          download="monitor-sismico.apk"
+          title="Descargar la app para Android (APK)"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="M7 11l5 5 5-5" />
+            <path d="M4 20h16" />
+          </svg>
+          <span>APK</span>
+        </a>
+
         {/* Selector de ciudad: <select> nativo en escritorio… */}
         <select
           className="form-select header-city-native"

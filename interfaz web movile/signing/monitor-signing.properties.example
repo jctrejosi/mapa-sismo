@@ -1,0 +1,6 @@
+# Copia este archivo como monitor-signing.properties y coloca la contraseña real.
+# No subas el archivo con credenciales al repositorio.
+storeFile=../signing/monitor-sismico.jks
+storePassword=CAMBIAR
+keyAlias=monitor-sismico
+keyPassword=CAMBIAR

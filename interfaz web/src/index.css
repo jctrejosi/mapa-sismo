@@ -383,6 +383,35 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 }
 .header-city-btn:active { background: #e6edd4; }
 
+/* Descarga de la APK desde el header (botón siempre visible) */
+.header-apk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #5f7a1a;
+  border: 1.5px solid #5f7a1a;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  letter-spacing: 0.3px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.header-apk-btn:hover { background: #4d6515; border-color: #4d6515; }
+.header-apk-btn:active { background: #42560f; border-color: #42560f; }
+
+@media (max-width: 400px) {
+  /* En pantallas muy estrechas el logo y la ciudad ya ocupan el ancho */
+  .header-apk-btn span { display: none; }
+  .header-apk-btn { padding: 6px 7px; }
+}
+
 @media (max-width: 720px) {
   .header-city-native { display: none !important; }
   .header-city-btn { display: inline-flex; }

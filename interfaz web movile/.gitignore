@@ -26,6 +26,9 @@ android/app/src/main/assets/capacitor.plugins.json
 android/app/src/main/res/xml/config.xml
 *.jks
 *.keystore
+# Credenciales de firma (no subir). El keystore lo cubre *.jks.
+signing/*.properties
+!signing/*.properties.example
 
 # APK compilada (artefacto de build)
 apk/

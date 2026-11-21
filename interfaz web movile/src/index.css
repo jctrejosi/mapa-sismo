@@ -569,6 +569,27 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   .reportes-modal { border-radius: 16px 16px 0 0; max-height: 88vh; }
 }
 
+/* ── Botón SOS (abajo del bot de Anay) ── */
+.sos-fab {
+  position: fixed;
+  right: 12px; bottom: 190px;
+  z-index: 2200;
+}
+.sos-fab-msg {
+  position: absolute;
+  top: 100%; right: 0;
+  margin-top: 6px;
+  width: max-content;
+  max-width: 210px;
+  background: #fff;
+  border: 1px solid #e1e4e9;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #6b7280;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
 /* ── Chatbot Anay ── */
 .bot-fab {
   position: fixed;
@@ -729,8 +750,9 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 
 /* Móvil: el chat ocupa toda la pantalla */
 @media (max-width: 720px) {
-  .bot-fab { bottom: 122px; right: 12px; }
-  .bot-hint { bottom: 186px; right: 12px; max-width: 240px; }
+  .bot-fab { bottom: 190px; right: 12px; }
+  .bot-hint { bottom: 254px; right: 12px; max-width: 240px; }
+  .sos-fab { bottom: 122px; }
   .bot-overlay { align-items: stretch; justify-content: stretch; background: #fff; }
   .bot-panel {
     width: 100%;
@@ -888,6 +910,40 @@ html, body {
    cambia nada en escritorio. */
 .nav-drawer {
   padding-top: max(env(safe-area-inset-top, 0px), 24px);
+}
+
+/* ── Aviso de nueva versión de la APK ────────────────────────────────────── */
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: #f6f9ee;
+  border-bottom: 1px solid #dfe7c8;
+  flex-shrink: 0;
+}
+.update-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 170px;
+}
+.update-banner-text strong {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 13.5px;
+  color: #4a6113;
+}
+.update-banner-text span {
+  font-size: 12px;
+  color: #647e1e;
+  line-height: 1.35;
+}
+.update-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
 }
 @media (max-width: 720px) {
   .bot-panel {

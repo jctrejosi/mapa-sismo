@@ -38,22 +38,7 @@ export default function EmergencySosButton() {
   if (st.state !== 'idle') return null
 
   return (
-    <div
-      style={{
-        position: 'fixed', right: 12, bottom: 190, zIndex: 2200,
-        display: 'grid', gap: 6, justifyItems: 'end',
-      }}
-    >
-      {msg && (
-        <span
-          style={{
-            background: '#fff', border: '1px solid #e1e4e9', borderRadius: 8,
-            padding: '4px 8px', fontSize: 11, color: '#6b7280', maxWidth: 210,
-          }}
-        >
-          {msg}
-        </span>
-      )}
+    <div className="sos-fab">
       <button
         onClick={tap}
         aria-label="SOS: toca 3 veces"
@@ -66,6 +51,8 @@ export default function EmergencySosButton() {
       >
         SOS
       </button>
+      {/* Debajo del botón: arriba queda el botón de Anay */}
+      {msg && <span className="sos-fab-msg">{msg}</span>}
     </div>
   )
 }
