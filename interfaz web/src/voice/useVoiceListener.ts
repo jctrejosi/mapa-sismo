@@ -39,7 +39,9 @@ const MAX_UTTERANCE_MS = 15_000
 // para no cortarla por un golpe o una tos.
 const BARGE_MIN_THRESHOLD = 0.03
 const BARGE_ECHO_FACTOR = 3
-const BARGE_MS = 350
+// 300 ms = 4 bloques de audio (≈ 0,34 s a 48 kHz, ≈ 0,37 s a 44,1 kHz): alcanza para una palabra
+// corta como «detente» (≈ 0,5 s) y sigue descartando golpes o toses.
+const BARGE_MS = 300
 // Al empezar a hablar Anay, primero se mide el eco de su voz (sin permitir interrupciones).
 const BARGE_CALIBRATION_MS = 700
 

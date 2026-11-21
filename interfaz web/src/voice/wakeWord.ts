@@ -40,7 +40,15 @@ export function isNoise(text: string): boolean {
   return HALLUCINATIONS.some(h => norm.includes(h))
 }
 
-export type LocalCommand = 'cerrar' | 'repetir' | 'apagar_voz' | 'abrir_chat' | 'callar'
+export type LocalCommand = 'cerrar' | 'repetir' | 'apagar_voz' | 'abrir_chat' | 'callar' | 'detener'
+
+/**
+ * «Detente» (también «detén» o «deténgase»): Anay deja de hablar y se APAGA el micrófono.
+ * Se busca en cualquier parte de la frase porque, al interrumpir a Anay, la grabación puede
+ * traer el final de lo que ella decía ("…en la sección. Detente."). Solo cuentan esas formas
+ * del imperativo: "no se detiene" o "hay que detener" son parte de un mensaje normal.
+ */
+const DETENER = /\b(detente|deten|detengase)\b|\bde tente\b/
 
 /**
  * Órdenes cortas que se resuelven en el navegador sin consultar a Anay. Solo se
@@ -52,13 +60,16 @@ const LOCAL_COMMANDS: { command: LocalCommand; pattern: RegExp }[] = [
   { command: 'cerrar', pattern: /^(anay )?(cierra|cerrar|cierre)( el)?( chat)?$|^(adios|chao|hasta luego|eso es todo|gracias eso es todo)( anay)?$/ },
   { command: 'repetir', pattern: /^(anay )?(repite|repitelo|repetir|otra vez|no te entendi|como dijiste|que dijiste)( por favor)?$/ },
   { command: 'abrir_chat', pattern: /^(anay )?(abre|abrir|muestra|mostrar)( el)? chat$/ },
-  // Interrumpir a Anay mientras habla: la voz ya se cortó al detectar que la persona habló.
-  { command: 'callar', pattern: /^(anay )?(para|pare|detente|deten|alto|silencio|callate|calla|espera|un momento|stop)( anay)?( por favor)?$/ },
+  // Interrumpir a Anay mientras habla, SIN apagar el micrófono (para eso está «detente»).
+  { command: 'callar', pattern: /^(anay )?(para|pare|alto|silencio|callate|calla|espera|un momento|stop)( anay)?( por favor)?$/ },
 ]
 
 export function detectLocalCommand(text: string): LocalCommand | null {
   const norm = normalizeSpeech(text)
-  if (!norm || norm.split(' ').length > 5) return null
+  if (!norm) return null
+  // «Detente» va antes del límite de palabras: debe funcionar aunque la frase venga mezclada.
+  if (DETENER.test(norm)) return 'detener'
+  if (norm.split(' ').length > 5) return null
   return LOCAL_COMMANDS.find(c => c.pattern.test(norm))?.command ?? null
 }
 
