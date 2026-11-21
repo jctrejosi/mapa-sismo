@@ -1,4 +1,4 @@
-import { BarChart3Icon, BellIcon, BotIcon, CalendarIcon, CircleHelpIcon, ClipboardListIcon, HandHeartIcon, HouseIcon, KeyRoundIcon, LifeBuoyIcon, MapIcon, NewspaperIcon, PawPrintIcon, PencilIcon, PhoneIcon, StoreIcon, TriangleAlertIcon, type LucideIcon } from 'lucide-react'
+import { BarChart3Icon, BellIcon, BotIcon, CalendarIcon, CircleHelpIcon, ClipboardListIcon, HandHeartIcon, HouseIcon, KeyRoundIcon, LifeBuoyIcon, LockIcon, MapIcon, NewspaperIcon, PawPrintIcon, PencilIcon, PhoneIcon, StoreIcon, TriangleAlertIcon, type LucideIcon } from 'lucide-react'
 interface Props { setPage: (p: string) => void }
 
 const Step = ({ n, text }: { n: number; text: string }) => (
@@ -135,6 +135,15 @@ export default function AyudaPage({ setPage }: Props) {
         <Block icon={NewspaperIcon} title="Noticias">
           <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: 0 }}>
             En <strong><NewspaperIcon className="ico" size="1em" aria-hidden /> Noticias</strong> se publican los comunicados oficiales de la emergencia.
+          </p>
+        </Block>
+
+        <Block icon={LockIcon} title="Privacidad y tratamiento de datos (Ley 1581 de 2012)">
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 8px', lineHeight: 1.6 }}>
+            Monitor Sísmico trata los datos ingresados únicamente para coordinar la atención de la emergencia conforme a la <strong>Ley 1581 de 2012</strong> (Colombia).
+          </p>
+          <p style={{ fontSize: 13.5, color: 'var(--c-muted)', margin: 0, lineHeight: 1.6 }}>
+            Los teléfonos de quienes piden ayuda, voluntarios y datos personales de reportes de daños (nombre, teléfono y cédula) <strong>nunca se muestran públicamente</strong> en el mapa ni en la API abierta. Puedes actualizar o eliminar tu publicación en cualquier momento usando tu PIN de 4 dígitos o número de radicado.
           </p>
         </Block>
 
