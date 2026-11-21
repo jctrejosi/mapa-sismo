@@ -170,14 +170,37 @@ reiniciar la base local. Para no repetirlo: generar la migración con `npm run d
 
 ---
 
-## 6. Pruebas
+## 6. Privacidad de los teléfonos (Ley 1581)
+
+**Código:** `backend/src/common/privacidad.ts` (pruebas en `privacidad.test.ts`), registrado como
+interceptor global en `app.module.ts` y aplicado también al stream de eventos (`events.module.ts`).
+
+Antes, cualquiera podía consultar `GET /api/necesidades` o `GET /api/danos` sin contraseña y ver los
+teléfonos de quienes piden ayuda. Ahora, en toda respuesta **GET pública** y en los **eventos en vivo**:
+
+| Se oculta (`*** *** **67`) | Sigue visible |
+|---|---|
+| Quien reporta: necesidades, daños, mascotas | Ofrecimientos y viviendas (se publican para ser contactados) |
+| Contactos de los sectores (cada "Necesito ayuda" crea uno con el teléfono de quien reporta) | Puntos de apoyo, centros de acopio, eventos (institucionales) |
+| Voluntario responsable y lista de voluntarios | |
+| Esos mismos datos en el buscador y en `/api/public/reportes` | |
+
+- Con el header `x-admin-password` válido (el panel admin lo envía) se ve todo completo.
+- Los envíos de WhatsApp no cambian: el backend usa los teléfonos de la base, no los de la respuesta.
+- En el mapa, si el teléfono está oculto, el botón "Llamar por WhatsApp" se reemplaza por:
+  "🔒 El teléfono está protegido. Usa «Yo te ayudo» y le avisamos por WhatsApp a quien reportó."
+- Se conservan los 2 últimos dígitos para que cada persona reconozca su propio reporte.
+
+---
+
+## 7. Pruebas
 
 ```sh
 cd backend
-npx tsx --test src/duplicados/puntaje.test.ts src/imagenes/*.test.ts src/seguimiento/parse-respuesta.test.ts
+npx tsx --test src/duplicados/puntaje.test.ts src/imagenes/*.test.ts src/seguimiento/parse-respuesta.test.ts src/common/privacidad.test.ts
 ```
 
-24 pruebas (puntaje de duplicados, decisión de fotos, metadatos de IA y respuestas SÍ/NO).
+31 pruebas (puntaje de duplicados, decisión de fotos, metadatos de IA, respuestas SÍ/NO y privacidad).
 Los `*.test.ts` no entran al build (`tsconfig.build.json`).
 
 ### Probar a mano en local

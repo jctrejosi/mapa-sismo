@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { PrivacidadInterceptor } from './common/privacidad';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppThrottlerGuard } from './common/throttler.guard';
 import { DatabaseModule } from './db/database';
@@ -71,6 +72,8 @@ import { AjustesModule } from './ajustes/ajustes.module';
       provide: APP_GUARD,
       useClass: AppThrottlerGuard,
     },
+    // Ley 1581: oculta los teléfonos privados en las respuestas públicas (ver common/privacidad.ts)
+    { provide: APP_INTERCEPTOR, useClass: PrivacidadInterceptor },
   ],
 })
 export class AppModule {}

@@ -2221,7 +2221,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
           <DetailImageCarousel images={detailItem.imagenes ?? []} />
           {detailItem.detalle && <p style={{ fontSize: 14, color: '#1f2430', margin: '0 0 8px' }}>{detailItem.detalle}</p>}
           {detailItem.ubicacion && <p style={{ fontSize: 12.5, color: '#6b7280', margin: '0 0 12px' }}>📍 {detailItem.ubicacion}</p>}
-          {detailItem.telefono ? (
+          {detailItem.telefono && !detailItem.telefono.includes('*') ? (
             <a
               href={`https://wa.me/${waNumber(detailItem.telefono)}`}
               target="_blank"
@@ -2235,7 +2235,9 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               📞 Llamar por WhatsApp
             </a>
           ) : (
-            <p style={{ fontSize: 12.5, color: '#9AA0AC', margin: 0 }}>No hay teléfono registrado para este reporte.</p>
+            <p style={{ fontSize: 12.5, color: '#9AA0AC', margin: 0 }}>{detailItem.telefono
+              ? '🔒 El teléfono está protegido. Usa «Yo te ayudo» y le avisamos por WhatsApp a quien reportó.'
+              : 'No hay teléfono registrado para este reporte.'}</p>
           )}
           {liveItem && (() => {
             const tipo = detailItem.editable?.tipo ?? (detailItem.ayuda ? 'punto' : null)
@@ -2266,9 +2268,11 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                       {detailHelpers.slice(0, 5).map((h: any) => (
                         <div key={h.id} style={{ fontSize: 12, color: '#3f5410' }}>
                           🙋 {h.nombre} ·{' '}
-                          <a href={`https://wa.me/${waNumber(h.telefono)}`} target="_blank" rel="noreferrer" style={{ color: '#3f5410', fontWeight: 700 }}>
-                            {h.telefono}
-                          </a>
+                          {h.telefono?.includes('*') ? <span>{h.telefono}</span> : (
+                            <a href={`https://wa.me/${waNumber(h.telefono)}`} target="_blank" rel="noreferrer" style={{ color: '#3f5410', fontWeight: 700 }}>
+                              {h.telefono}
+                            </a>
+                          )}
                         </div>
                       ))}
                       {detailHelpers.length > 5 && <span style={{ fontSize: 11, color: '#6b7280' }}>y {detailHelpers.length - 5} más…</span>}

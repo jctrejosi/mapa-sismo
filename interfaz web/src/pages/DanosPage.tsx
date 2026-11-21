@@ -195,7 +195,7 @@ export default function DanosPage({ store }: Props) {
                   <p style={{ fontSize: 12, color: '#647e1e', margin: '4px 0 0' }}>✅ {d.resultado_visita}</p>
                 )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                  {d.telefono_reportante && (
+                  {d.telefono_reportante && !d.telefono_reportante.includes('*') && (
                     <a
                       className="btn btn-outline btn-sm"
                       style={{ textDecoration: 'none' }}
