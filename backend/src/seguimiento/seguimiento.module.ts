@@ -59,7 +59,9 @@ export function parseRespuesta(texto: unknown): { respuesta: 'si' | 'no' | null;
 }
 
 type WebhookPayload = {
-  chat?: { id?: string; phone_number?: string | null; is_group?: boolean };
+  event?: string;
+  session_phone?: string;
+  chat?: { id?: string; phone?: string | null; phone_number?: string | null; is_group?: boolean };
   message?: { phone?: string; body?: string; from_me?: boolean };
 };
 
@@ -143,9 +145,10 @@ class SeguimientoService implements OnModuleInit, OnModuleDestroy {
     if (!msg || msg.from_me || p.chat?.is_group) return { ok: true, accion: 'ignorado' };
 
     const { respuesta, pin } = parseRespuesta(msg.body);
-    const responderA = p.chat?.id || msg.phone || '';
-    // Vassago traduce el id interno de WhatsApp (@lid) al número real en chat.phone_number.
-    const n = await this.buscarNecesidad(p.chat?.phone_number || msg.phone, pin);
+    // El nuevo Vassago trae el número en chat.phone; el viejo usaba chat.phone_number.
+    const phone = msg.phone || p.chat?.phone || p.chat?.phone_number || '';
+    const responderA = phone || p.chat?.id || '';
+    const n = await this.buscarNecesidad(phone, pin);
 
     if (!respuesta) {
       // Solo se aclara a quien tiene un seguimiento reciente; cualquier otro mensaje se ignora.

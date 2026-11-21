@@ -72,6 +72,13 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      # Vassago (WhatsApp Web). En el VPS vive en la red shared_edge; la URL
+      # interna no necesita auth. Para la URL pública se define VASSAGO_PASSWORD.
+      VASSAGO_URL: ${VASSAGO_URL:-http://vassago_whatsapp:10000}
+      VASSAGO_USER: ${VASSAGO_USER:-vassago}
+      VASSAGO_PASSWORD: ${VASSAGO_PASSWORD:-}
+      # Clave que Vassago manda en x-webhook-secret; igual a BOT_WEBHOOK_SECRET.
+      WHATSAPP_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET:-}
     volumes:
       - monitor_uploads:/app/uploads
       # Estado del presupuesto de DeepSeek (por API key); persiste entre despliegues.
@@ -83,6 +90,7 @@ services:
         condition: service_healthy
     networks:
       - internal
+      - shared_edge
     healthcheck:
       test:
         [
