@@ -63,6 +63,10 @@ import java.util.UUID;
         @Permission(
             alias = "wifi",
             strings = { Manifest.permission.NEARBY_WIFI_DEVICES }
+        ),
+        @Permission(
+            alias = "notif",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
         )
     }
 )
@@ -150,6 +154,52 @@ public class SosBeaconPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("granted", getPermissionState("wifi") == PermissionState.GRANTED);
         call.resolve(ret);
+    }
+
+    /** Android 13+: la notificación persistente del servicio en segundo plano. */
+    @PluginMethod
+    public void requestNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && getPermissionState("notif") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notif", call, "onNotifPermission");
+            return;
+        }
+        JSObject ret = new JSObject();
+        ret.put("granted", true);
+        call.resolve(ret);
+    }
+
+    @PermissionCallback
+    private void onNotifPermission(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", getPermissionState("notif") == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    // ── Servicio en primer plano (búsqueda permanente) ─────────────────────
+
+    @PluginMethod
+    public void startSeekService(PluginCall call) {
+        Intent intent = new Intent(getContext(), SosSeekService.class);
+        if (Build.VERSION.SDK_INT >= 26) {
+            getContext().startForegroundService(intent);
+        } else {
+            getContext().startService(intent);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopSeekService(PluginCall call) {
+        getContext().stopService(new Intent(getContext(), SosSeekService.class));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setSeekForeground(PluginCall call) {
+        boolean foreground = call.getBoolean("foreground", true);
+        SosSeekService.setForeground(foreground);
+        call.resolve();
     }
 
     /**

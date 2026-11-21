@@ -19,6 +19,12 @@ export interface SosBeaconPlugin {
   startPowerGesture(): Promise<{ ok: boolean }>
   /** Vibración de la alerta (nativa, no depende de la API del WebView). */
   vibrate(): Promise<void>
+  /** Servicio en primer plano: búsqueda permanente en segundo plano. */
+  startSeekService(): Promise<void>
+  stopSeekService(): Promise<void>
+  setSeekForeground(options: { foreground: boolean }): Promise<void>
+  /** Android 13+: permiso de notificación para el servicio en segundo plano. */
+  requestNotificationPermission(): Promise<{ granted: boolean }>
   stopPowerGesture(): Promise<{ ok: boolean }>
   addListener(
     eventName: 'acknowledged' | 'powerTriple',

@@ -14,6 +14,7 @@ import { installSosEmitter } from './services/bleTransport'
 import { installNodeSos, startNodeSync } from './services/nodeSos'
 import { checkForUpdate, installedVersion } from './services/appUpdate'
 import { autoJoinSismico } from './services/wifiNetwork'
+import { SosBeacon } from './services/sosNative'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
 import EmergencyBadge from './components/EmergencyBadge'
@@ -102,10 +103,19 @@ export default function App() {
   // nodo "sismico" (si ya está unido, la comprobación es instantánea).
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
-    let remove: (() => void) | undefined
-    CapacitorApp.addListener('resume', () => { void autoJoinSismico() })
-      .then(handle => { remove = () => handle.remove() })
-    return () => remove?.()
+    const cleanups: Array<() => void> = []
+
+    CapacitorApp.addListener('resume', () => {
+      void autoJoinSismico()
+      // La app está visible: el servicio nativo no debe duplicar la notificación.
+      void SosBeacon.setSeekForeground({ foreground: true }).catch(() => {})
+    }).then(handle => { cleanups.push(() => handle.remove()) })
+
+    CapacitorApp.addListener('pause', () => {
+      void SosBeacon.setSeekForeground({ foreground: false }).catch(() => {})
+    }).then(handle => { cleanups.push(() => handle.remove()) })
+
+    return () => cleanups.forEach((c) => c())
   }, [])
 
   // Botón "atrás" de Android: cierra el menú, vuelve al mapa o minimiza la app.

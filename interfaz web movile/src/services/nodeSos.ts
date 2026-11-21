@@ -154,11 +154,13 @@ let pollTimer: ReturnType<typeof setInterval> | null = null
 export const nodeTransport: SosTransport = {
   name: 'WiFi (nodo)',
   async start(emit) {
-    if (!(await isOnSismico())) throw new Error('sin red sismico')
     if (pollTimer) return
 
     const seen = new Set(loadSeen())
     const tick = async () => {
+      // Sin red del nodo no hay error: el escaneo sigue armado y se activa
+      // solo en cuanto el teléfono se una a "sismico".
+      if (!(await isOnSismico())) return
       const items = await fetchNodeMessages(20)
       if (!items) return
       let changed = false
