@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import { addBaseLayer } from '../mapTiles'
 import 'leaflet/dist/leaflet.css'
 import type { Store } from '../store'
 import { compressImage } from '../store'
@@ -8,11 +9,13 @@ import PinModal from '../components/PinModal'
 import { ICONO_PUNTO_APOYO } from '../data/mock'
 import { uploadImage } from '../api'
 import SaverImg from '../components/SaverImg'
+import { CalendarIcon, ClockIcon, KeyRoundIcon, MapIcon, MapPinIcon, PaperclipIcon, PencilIcon, PhoneIcon, StoreIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { Emo, svg, svgOf } from '../icons'
 
 // Marcador UN (verde institucional) en lugar del pin azul por defecto de Leaflet.
 const UN_MARKER = L.divIcon({
   className: '',
-  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5F7A1A;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)"></div>',
+  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5b34c9;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)"></div>',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 })
@@ -38,9 +41,9 @@ function MiniMap({ lat, lng, onChange }: { lat: number; lng: number; onChange: (
     if (!mapRef.current || mapInst.current) return
     const map = L.map(mapRef.current, { zoomControl: true, attributionControl: false })
       .setView([lat, lng], 15)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    addBaseLayer(map, {
       attribution: '© OpenStreetMap',
-    }).addTo(map)
+    })
     const mk = L.marker([lat, lng], { draggable: true, icon: UN_MARKER }).addTo(map)
     mk.on('dragend', () => {
       const p = mk.getLatLng()
@@ -76,9 +79,9 @@ function MapaEventos({ eventos, fmtPeriodo }: { eventos: any[]; fmtPeriodo: (e: 
     const e0 = eventos[0]
     const map = L.map(mapRef.current, { zoomControl: true })
       .setView(e0 && Number.isFinite(Number(e0.lat)) ? [Number(e0.lat), Number(e0.lng)] : [5.0703, -75.5138], e0 ? 13 : 12)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    addBaseLayer(map, {
       attribution: '© OpenStreetMap contributors',
-    }).addTo(map)
+    })
 
     const bounds: [number, number][] = []
     const now = Date.now()
@@ -92,19 +95,19 @@ function MapaEventos({ eventos, fmtPeriodo }: { eventos: any[]; fmtPeriodo: (e: 
       const icon = L.divIcon({
         className: '',
         html: vigente
-          ? `<div class="evt-marker" style="--evc:${color}"><span class="evt-ping"></span><div class="evt-core"${img ? ` style="background-image:url('${img}')"` : ''}><span class="evt-badge">📅</span></div></div>`
-          : `<div style="width:28px;height:28px;border-radius:50%;background:#b6bcc9;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.85">📅</div>`,
+          ? `<div class="evt-marker" style="--evc:${color}"><span class="evt-ping"></span><div class="evt-core"${img ? ` style="background-image:url('${img}')"` : ''}><span class="evt-badge">${svg(CalendarIcon)}</span></div></div>`
+          : `<div style="width:28px;height:28px;border-radius:50%;background:#b6bcc9;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.85">${svg(CalendarIcon)}</div>`,
         iconSize: vigente ? [34, 34] : [28, 28],
         iconAnchor: vigente ? [17, 17] : [14, 14],
       })
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
-          <span style="background:${vigente ? '#f0f5e4' : '#f1f3f5'};color:${vigente ? '#647e1e' : '#6b7280'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${vigente ? '🟢 VIGENTE' : '⚪ INACTIVO'}</span>
-          <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">📅 ${e.titulo}</h4>
-          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🏪 ${e.punto?.nombre ?? 'Punto de apoyo'}</p>
-          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🕒 ${fmtPeriodo(e)}</p>
-          ${e.direccion ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 6px">📍 ${e.direccion}</p>` : ''}
-          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          <span style="background:${vigente ? 'var(--c-tint-1)' : 'var(--c-gray-bg)'};color:${vigente ? 'var(--c-brand-text)' : 'var(--c-muted)'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${vigente ? 'VIGENTE' : 'INACTIVO'}</span>
+          <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${svg(CalendarIcon)} ${e.titulo}</h4>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${svg(StoreIcon)} ${e.punto?.nombre ?? 'Punto de apoyo'}</p>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${svg(ClockIcon)} ${fmtPeriodo(e)}</p>
+          ${e.direccion ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 6px">${svg(MapPinIcon)} ${e.direccion}</p>` : ''}
+          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">${svg(MapIcon)} Cómo llegar</a>
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -134,9 +137,9 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
     const lng = Number(punto?.lng)
     const map = L.map(mapRef.current, { zoomControl: true })
       .setView([Number.isFinite(lat) ? lat : 5.0703, Number.isFinite(lng) ? lng : -75.5138], 14)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    addBaseLayer(map, {
       attribution: '© OpenStreetMap contributors',
-    }).addTo(map)
+    })
 
     const bounds: [number, number][] = []
     if (punto && Number.isFinite(lat) && Number.isFinite(lng)) {
@@ -144,15 +147,15 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
       const emoji = ICONO_PUNTO_APOYO[punto.tipo] ?? '🏪'
       const icon = L.divIcon({
         className: '',
-        html: `<div style="width:38px;height:38px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);background:${punto.color || '#5f7a1a'} url('${img}') center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:16px">${img ? '' : emoji}</div>`,
+        html: `<div style="width:38px;height:38px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);background:${punto.color || '#5b34c9'} url('${img}') center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:16px">${img ? '' : svgOf(emoji, 18, '#fff')}</div>`,
         iconSize: [38, 38], iconAnchor: [19, 19],
       })
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
-          <h4 style="margin:0 0 4px;font-size:14px;font-weight:700">${emoji} ${punto.nombre}</h4>
+          <h4 style="margin:0 0 4px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px">${svgOf(emoji)} ${punto.nombre}</h4>
           <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${punto.tipo}</p>
-          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${punto.direccion || ''}</p>
-          ${punto.telefono ? `<p style="font-size:12px;margin:0">📞 ${punto.telefono}</p>` : ''}
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${svg(MapPinIcon)} ${punto.direccion || ''}</p>
+          ${punto.telefono ? `<p style="font-size:12px;margin:0">${svg(PhoneIcon)} ${punto.telefono}</p>` : ''}
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -169,17 +172,17 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
       const icon = L.divIcon({
         className: '',
         html: vigente
-          ? `<div class="evt-marker" style="--evc:${color}"><span class="evt-ping"></span><div class="evt-core"${img ? ` style="background-image:url('${img}')"` : ''}><span class="evt-badge">📅</span></div></div>`
-          : `<div style="width:28px;height:28px;border-radius:50%;background:#b6bcc9;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.85">📅</div>`,
+          ? `<div class="evt-marker" style="--evc:${color}"><span class="evt-ping"></span><div class="evt-core"${img ? ` style="background-image:url('${img}')"` : ''}><span class="evt-badge">${svg(CalendarIcon)}</span></div></div>`
+          : `<div style="width:28px;height:28px;border-radius:50%;background:#b6bcc9;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.85">${svg(CalendarIcon)}</div>`,
         iconSize: vigente ? [34, 34] : [28, 28],
         iconAnchor: vigente ? [17, 17] : [14, 14],
       })
       L.marker([elat, elng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:190px;max-width:250px">
-          <span style="background:${vigente ? '#f0f5e4' : '#f1f3f5'};color:${vigente ? '#647e1e' : '#6b7280'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${vigente ? '🟢 VIGENTE' : '⚪ INACTIVO'}</span>
-          <h4 style="margin:6px 0 4px;font-size:13.5px;font-weight:700">📅 ${e.titulo}</h4>
-          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🕒 ${fmtPeriodo(e)}</p>
-          <a href="https://maps.google.com/?q=${elat},${elng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          <span style="background:${vigente ? 'var(--c-tint-1)' : 'var(--c-gray-bg)'};color:${vigente ? 'var(--c-brand-text)' : 'var(--c-muted)'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${vigente ? 'VIGENTE' : 'INACTIVO'}</span>
+          <h4 style="margin:6px 0 4px;font-size:13.5px;font-weight:700">${svg(CalendarIcon)} ${e.titulo}</h4>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${svg(ClockIcon)} ${fmtPeriodo(e)}</p>
+          <a href="https://maps.google.com/?q=${elat},${elng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">${svg(MapIcon)} Cómo llegar</a>
         </div>
       `, { maxWidth: 270 })
       bounds.push([elat, elng])
@@ -399,7 +402,7 @@ export default function EventosPage({ store }: Props) {
       })
       if (!r) return
       setShowForm(null)
-      alert('✅ Evento actualizado.')
+      alert('Evento actualizado.')
     } else {
       if (!eForm.puntoPin.trim()) { alert('Ingresa el PIN (código de 4 dígitos) del punto de apoyo al que se asocia este evento.'); return }
       const pin = await addEvento({
@@ -421,7 +424,7 @@ export default function EventosPage({ store }: Props) {
     if (!r) return
     setDeleteTarget(null)
     setDeletePin('')
-    alert('🗑 Evento eliminado.')
+    alert('Evento eliminado.')
   }
 
   const fmtPeriodo = (e: any) => {
@@ -438,13 +441,13 @@ export default function EventosPage({ store }: Props) {
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>📅 Eventos</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><CalendarIcon className="ico" size="1em" aria-hidden /> Eventos</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>
               Actividades temporales de la red de Monitor sísmico en {ciudad}. Para crearlos necesitas el PIN del punto de apoyo que los organiza.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-outline" onClick={() => setShowMapaEventos(true)}>🗺️ Ver eventos en el mapa</button>
+            <button className="btn btn-outline" onClick={() => setShowMapaEventos(true)}><MapIcon className="ico" size="1em" aria-hidden /> Ver eventos en el mapa</button>
             <button className="btn btn-primary" onClick={openAdd}>+ Crear evento</button>
           </div>
         </div>
@@ -452,7 +455,7 @@ export default function EventosPage({ store }: Props) {
         <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
           <input
             className="form-input"
-            placeholder="🔍 Buscar por título, descripción, dirección o punto de apoyo..."
+            placeholder="Buscar por título, descripción, dirección o punto de apoyo..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             style={{ flex: 1, minWidth: 220 }}
@@ -464,9 +467,9 @@ export default function EventosPage({ store }: Props) {
             style={{ width: 'auto', maxWidth: 280 }}
             aria-label="Filtrar por punto de apoyo"
           >
-            <option value="todos">🏪 Todos los puntos de apoyo</option>
+            <option value="todos">Todos los puntos de apoyo</option>
             {puntosDeCiudad.map(p => (
-              <option key={p.id} value={p.id}>{ICONO_PUNTO_APOYO[p.tipo] ?? '🏪'} {p.nombre}</option>
+              <option key={p.id} value={p.id}>{p.nombre}</option>
             ))}
           </select>
         </div>
@@ -474,8 +477,8 @@ export default function EventosPage({ store }: Props) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}>
           {[
             { id: 'todos', label: 'Todos' },
-            { id: 'vigentes', label: '🟢 Vigentes' },
-            { id: 'inactivos', label: '⚪ Inactivos / finalizados' },
+            { id: 'vigentes', label: 'Vigentes' },
+            { id: 'inactivos', label: 'Inactivos / finalizados' },
           ].map(f => (
             <button key={f.id} className={`chip ${estadoFilter === f.id ? 'active' : ''}`} onClick={() => setEstadoFilter(f.id)}>
               {f.label}
@@ -485,7 +488,7 @@ export default function EventosPage({ store }: Props) {
 
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 36 }}>📅</p>
+            <p style={{ fontSize: 36 }}><CalendarIcon className="ico" size="1em" aria-hidden /></p>
             <p>No hay eventos registrados en {ciudad} todavía.</p>
           </div>
         )}
@@ -534,9 +537,9 @@ export default function EventosPage({ store }: Props) {
                         boxShadow: '0 1px 3px rgba(0,0,0,0.04)', transition: 'background .15s',
                       }}
                     >
-                      <span style={{ width: 14, height: 14, borderRadius: '50%', background: punto?.color ?? '#5f7a1a', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)' }} />
+                      <span style={{ width: 14, height: 14, borderRadius: '50%', background: punto?.color ?? '#5b34c9', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)' }} />
                       <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--c-text)', margin: 0, flex: 1 }}>
-                        {punto ? `${ICONO_PUNTO_APOYO[punto.tipo] ?? '🏪'} ${punto.nombre}` : '🏪 Puntos de apoyo'}
+                        {punto ? `${punto.nombre}` : 'Puntos de apoyo'}
                       </h2>
                       {punto && (
                         <button
@@ -545,11 +548,11 @@ export default function EventosPage({ store }: Props) {
                           onClick={(ev) => { ev.stopPropagation(); setMapaPunto(punto) }}
                           style={{ flexShrink: 0 }}
                         >
-                          🗺️
+                          <MapIcon className="ico" size="1em" aria-hidden />
                         </button>
                       )}
                       {punto?.tipo && (
-                        <span className="tag tag-blue" style={{ fontSize: 10.5 }}>{ICONO_PUNTO_APOYO[punto.tipo] ?? '🏪'} {punto.tipo}</span>
+                        <span className="tag tag-blue" style={{ fontSize: 10.5 }}><Emo e={ICONO_PUNTO_APOYO[punto.tipo]} /> {punto.tipo}</span>
                       )}
                       <span style={{ fontSize: 11.5, color: 'var(--c-subtle)' }}>
                         {eventos.length} evento{eventos.length === 1 ? '' : 's'}
@@ -566,14 +569,14 @@ export default function EventosPage({ store }: Props) {
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                                   <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: 'var(--c-text)' }}>{e.titulo}</h3>
                                   <span className={`tag ${vigente ? 'tag-green' : 'tag-gray'}`} style={{ fontSize: 10.5 }}>
-                                    {vigente ? '🟢 Vigente' : '⚪ Inactivo'}
+                                    {vigente ? 'Vigente' : 'Inactivo'}
                                   </span>
                                 </div>
                                 <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 8px' }}>
-                                  🕒 {fmtPeriodo(e)}
+                                  <ClockIcon className="ico" size="1em" aria-hidden /> {fmtPeriodo(e)}
                                 </p>
                                 {e.descripcion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>{e.descripcion}</p>}
-                                {e.direccion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 10px' }}>📍 {e.direccion}</p>}
+                                {e.direccion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 10px' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {e.direccion}</p>}
                                 {e.imagenes && e.imagenes.length > 0 && (
                                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 10px' }}>
                                     {e.imagenes.map((img, i) => {
@@ -595,10 +598,10 @@ export default function EventosPage({ store }: Props) {
                                     target="_blank"
                                     rel="noreferrer"
                                   >
-                                    🗺️ Cómo llegar
+                                    <MapIcon className="ico" size="1em" aria-hidden /> Cómo llegar
                                   </a>
-                                  <button className="btn btn-outline btn-sm" onClick={() => openEdit(e)}>✎ Editar / activar</button>
-                                  <button className="btn btn-red btn-sm" onClick={() => { setDeleteTarget(e); setDeletePin('') }}>🗑</button>
+                                  <button className="btn btn-outline btn-sm" onClick={() => openEdit(e)}><PencilIcon className="ico" size="1em" aria-hidden /> Editar / activar</button>
+                                  <button className="btn btn-red btn-sm" onClick={() => { setDeleteTarget(e); setDeletePin('') }}><Trash2Icon className="ico" size="1em" aria-hidden /></button>
                                 </div>
                               </div>
                             </div>
@@ -617,7 +620,7 @@ export default function EventosPage({ store }: Props) {
       {/* Formulario con mini-mapa para ubicar el evento */}
       {showForm !== null && (
         <Modal
-          title={showForm.id ? '✎ Editar evento' : '+ Crear evento'}
+          title={showForm.id ? 'Editar evento' : '+ Crear evento'}
           onClose={() => setShowForm(null)}
           onConfirm={submit}
           confirmLabel={showForm.id ? 'Guardar cambios' : 'Publicar evento'}
@@ -625,7 +628,7 @@ export default function EventosPage({ store }: Props) {
         >
           {!showForm.id && (
             <div className="alert-blue" style={{ marginBottom: 12, fontSize: 13 }}>
-              🔑 Este evento quedará asociado al punto de apoyo cuyo <strong>PIN</strong> ingreses.
+              <KeyRoundIcon className="ico" size="1em" aria-hidden /> Este evento quedará asociado al punto de apoyo cuyo <strong>PIN</strong> ingreses.
               El PIN es el código de 4 dígitos que se entregó al publicar el punto.
             </div>
           )}
@@ -648,9 +651,9 @@ export default function EventosPage({ store }: Props) {
                       <button
                         type="button"
                         onClick={() => quitarEvidencia(i)}
-                        style={{ position: 'absolute', top: -6, right: -6, background: '#5f7a1a', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, fontSize: 12, cursor: 'pointer', lineHeight: 1 }}
+                        style={{ position: 'absolute', top: -6, right: -6, background: '#5b34c9', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, fontSize: 12, cursor: 'pointer', lineHeight: 1 }}
                         aria-label={`Quitar evidencia ${i + 1}`}
-                      >✕</button>
+                      ><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <input
@@ -661,7 +664,7 @@ export default function EventosPage({ store }: Props) {
                         style={{ fontSize: 13 }}
                       />
                       <span style={{ fontSize: 11, color: ev.descripcion.trim() ? 'var(--c-brand-text)' : 'var(--c-brand-text)' }}>
-                        {ev.descripcion.trim() ? '✓ Descripción lista' : '⚠️ La descripción es obligatoria'}
+                        {ev.descripcion.trim() ? 'Descripción lista' : 'La descripción es obligatoria'}
                       </span>
                     </div>
                   </div>
@@ -673,7 +676,7 @@ export default function EventosPage({ store }: Props) {
               className="btn btn-sm btn-outline"
               onClick={() => evidenciaRef.current?.click()}
             >
-              📎 Adjuntar evidencia
+              <PaperclipIcon className="ico" size="1em" aria-hidden /> Adjuntar evidencia
             </button>
             <span style={{ fontSize: 11.5, color: 'var(--c-subtle)', display: 'block', marginTop: 6 }}>
               JPG, PNG, WEBP — adjunta una foto de la actividad y escribe qué muestra (la descripción es obligatoria).
@@ -688,9 +691,9 @@ export default function EventosPage({ store }: Props) {
           )}
           {showForm.id && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-              <span style={{ width: 12, height: 12, borderRadius: '50%', background: showForm.punto?.color ?? '#5f7a1a', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)' }} />
+              <span style={{ width: 12, height: 12, borderRadius: '50%', background: showForm.punto?.color ?? '#5b34c9', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)' }} />
               <span style={{ fontSize: 13.5, fontWeight: 600 }}>
-                {ICONO_PUNTO_APOYO[showForm.punto?.tipo ?? ''] ?? '🏪'} {showForm.punto?.nombre} · {showForm.punto?.tipo}
+                <Emo e={ICONO_PUNTO_APOYO[showForm.punto?.tipo ?? '']} /> {showForm.punto?.nombre} · {showForm.punto?.tipo}
               </span>
             </div>
           )}
@@ -730,7 +733,7 @@ export default function EventosPage({ store }: Props) {
 
       {/* Eliminar con PIN */}
       {deleteTarget && (
-        <Modal title={`🗑 Eliminar evento: ${deleteTarget.titulo}`} onClose={() => setDeleteTarget(null)} onConfirm={submitDelete} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
+        <Modal title={`Eliminar evento: ${deleteTarget.titulo}`} onClose={() => setDeleteTarget(null)} onConfirm={submitDelete} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
           <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Ingresa el código de 4 dígitos que se te dio al publicar para eliminar este evento.
           </p>
@@ -745,7 +748,7 @@ export default function EventosPage({ store }: Props) {
 
       {/* Mapa con los eventos activos de la ciudad (respetando los filtros activos) */}
       {showMapaEventos && (
-        <Modal title={`🗺️ Eventos activos — ${ciudad}`} onClose={() => setShowMapaEventos(false)} hideCancel wide>
+        <Modal title={`Eventos activos — ${ciudad}`} onClose={() => setShowMapaEventos(false)} hideCancel wide>
           {(() => {
             const activos = items.filter(isVigente)
             return activos.length === 0 ? (
@@ -764,14 +767,14 @@ export default function EventosPage({ store }: Props) {
 
       {/* Mapa individual de un punto de apoyo (su marcador + sus eventos) */}
       {mapaPunto && (
-        <Modal title={`🗺️ ${ICONO_PUNTO_APOYO[mapaPunto.tipo] ?? '🏪'} ${mapaPunto.nombre}`} onClose={() => setMapaPunto(null)} hideCancel wide>
+        <Modal title={`${mapaPunto.nombre}`} onClose={() => setMapaPunto(null)} hideCancel wide>
           <MapaPunto
             punto={mapaPunto}
             eventos={eventos.filter(e => matchesCiudad(e.ciudad) && String(e.punto?.id) === String(mapaPunto.id))}
             fmtPeriodo={fmtPeriodo}
           />
           <p style={{ fontSize: 11.5, color: 'var(--c-subtle)', margin: '8px 0 0' }}>
-            📍 {mapaPunto.direccion || 'Sin dirección'} · 📞 {mapaPunto.telefono || '—'} · {eventos.filter(e => matchesCiudad(e.ciudad) && String(e.punto?.id) === String(mapaPunto.id)).length} evento(s)
+            <MapPinIcon className="ico" size="1em" aria-hidden /> {mapaPunto.direccion || 'Sin dirección'} · <PhoneIcon className="ico" size="1em" aria-hidden /> {mapaPunto.telefono || '—'} · {eventos.filter(e => matchesCiudad(e.ciudad) && String(e.punto?.id) === String(mapaPunto.id)).length} evento(s)
           </p>
         </Modal>
       )}

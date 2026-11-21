@@ -1,16 +1,18 @@
 import { useEffect } from 'react'
 import type { Notificacion } from '../store'
+import { BellIcon, CloudFogIcon, HandHeartIcon, HouseIcon, LifeBuoyIcon, MapPinIcon, NewspaperIcon, PackageIcon, PawPrintIcon, WifiOffIcon, XIcon, type LucideIcon } from 'lucide-react'
 
-const ICONS: Record<string, string> = {
-  sector: '📍',
-  necesidad: '🆘',
-  ofrecimiento: '🤝',
-  mascota: '🐾',
-  noticia: '📰',
-  vivienda: '🏠',
-  dano: '🏚️',
-  centro: '📦',
-  co2_alerta: '🌫️',
+const ICONS: Record<string, LucideIcon> = {
+  sector: MapPinIcon,
+  necesidad: LifeBuoyIcon,
+  ofrecimiento: HandHeartIcon,
+  mascota: PawPrintIcon,
+  noticia: NewspaperIcon,
+  vivienda: HouseIcon,
+  dano: HouseIcon,
+  centro: PackageIcon,
+  co2_alerta: CloudFogIcon,
+  offline: WifiOffIcon,
 }
 
 interface Props {
@@ -42,21 +44,21 @@ function Toast({ t, onDismiss }: { t: Notificacion; onDismiss: (id: string) => v
   }, [t.id])
 
   const isCo2 = t.type === 'co2_alerta'
+  const Icono = ICONS[t.type] ?? BellIcon
 
   return (
     <div className="card" style={{
       padding: '12px 14px',
-      borderLeft: `4px solid ${isCo2 ? '#b91c1c' : '#5f7a1a'}`,
-      borderRadius: isCo2 ? 4 : undefined,
-      background: isCo2 ? '#fffaf9' : '#fff',
-      boxShadow: '0 8px 28px rgba(0,0,0,0.22)',
+      borderLeft: `4px solid ${isCo2 ? 'var(--c-danger)' : 'var(--c-brand)'}`,
+      background: isCo2 ? 'var(--c-danger-bg)' : 'var(--c-surface)',
+      boxShadow: 'var(--shadow-lg)',
       display: 'flex', gap: 10, alignItems: 'flex-start',
       pointerEvents: 'auto', animation: 'toast-in 0.25s ease',
     }}>
-      <span style={{ fontSize: 20, flexShrink: 0 }}>{ICONS[t.type] ?? '🔔'}</span>
+      <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, borderRadius: 10, background: isCo2 ? 'transparent' : 'var(--c-tint-1)', color: isCo2 ? 'var(--c-danger)' : 'var(--c-brand-text)' }}><Icono size={18} aria-hidden /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
         {isCo2 && (
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#b91c1c', marginBottom: 2 }}>
+          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: 'var(--c-danger-text)', marginBottom: 2 }}>
             PATENTE UNAL NC2022-0005468 · IONOSFERA CO₂
           </div>
         )}
@@ -67,9 +69,9 @@ function Toast({ t, onDismiss }: { t: Notificacion; onDismiss: (id: string) => v
       </div>
       <button
         onClick={() => onDismiss(t.id)}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--c-subtle)', fontSize: 14, padding: 0, lineHeight: 1 }}
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--c-subtle)', padding: 0, lineHeight: 1 }}
         aria-label="Cerrar notificación"
-      >✕</button>
+      ><XIcon size={16} aria-hidden /></button>
     </div>
   )
 }

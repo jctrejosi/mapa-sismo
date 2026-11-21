@@ -1,0 +1,141 @@
+/* ── Sísmico: acabado visual común (web, APK y panel admin) ─────────────────
+   Se importa en main.tsx DESPUÉS de index.css, así que estas reglas ganan.
+   Los colores salen de los tokens de index.css (claro y oscuro).
+   Archivo idéntico en las tres apps: si lo cambias, cópialo a las otras dos. */
+
+/* Íconos (lucide) alineados con el texto */
+.ico { display: inline-block; flex-shrink: 0; vertical-align: -0.17em; }
+.ico-lg { vertical-align: middle; }
+
+/* Franja de marca: violeta → naranja → dorado del logo */
+.brand-band { height: 4px; background: linear-gradient(90deg, var(--c-brand) 0%, var(--c-accent) 70%, var(--c-gold) 100%); }
+
+/* Etiquetas con significado (antes todas eran verdes) */
+.tag { gap: 5px; padding: 3px 10px; letter-spacing: 0.03em; }
+.tag-red    { background: var(--c-danger-bg); color: var(--c-danger-text); border: none; }
+.tag-orange { background: var(--c-warn-bg);   color: var(--c-warn-text);   border: none; }
+.tag-green  { background: var(--c-ok-bg);     color: var(--c-ok-text);     border: none; }
+.tag-blue   { background: var(--c-tint-1);    color: var(--c-brand-text);  border: none; }
+.tag-yellow { background: var(--c-warn-bg);   color: var(--c-warn-text);   border: 1px solid color-mix(in srgb, var(--c-gold) 55%, transparent); }
+.tag-gray   { background: var(--c-gray-bg);   color: var(--c-muted); }
+
+/* Botones */
+.btn { border-radius: 10px; font-weight: 700; letter-spacing: 0.01em; transition: background 0.15s, box-shadow 0.15s, transform 0.1s; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:focus-visible, .chip:focus-visible, .bottom-tab:focus-visible, .admin-nav-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--c-brand) 45%, transparent); outline-offset: 2px; }
+.btn-primary, .btn-green { background: var(--c-brand); color: var(--c-on-brand); box-shadow: 0 2px 8px color-mix(in srgb, var(--c-brand) 35%, transparent); }
+.btn-primary:hover, .btn-green:hover { background: var(--c-brand-hover); }
+.btn-red { background: var(--c-danger); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--c-danger) 35%, transparent); }
+.btn-red:hover { background: color-mix(in srgb, var(--c-danger) 85%, #000); }
+.btn-outline { color: var(--c-brand-text); border: 1.5px solid color-mix(in srgb, var(--c-brand-text) 55%, transparent); }
+.btn-outline:hover { background: var(--c-tint-1); border-color: var(--c-brand-text); }
+
+/* Chips de filtro */
+.chip { border-radius: 999px; border-color: var(--c-border); }
+.chip:hover { border-color: var(--c-brand-text); color: var(--c-brand-text); background: var(--c-tint-2); }
+.chip.active { background: var(--c-brand); color: var(--c-on-brand); border-color: var(--c-brand); }
+
+/* Tarjetas y superficies */
+.card { border-radius: 16px; border-color: var(--c-border); box-shadow: var(--shadow-sm); }
+.card-hover:hover, .stat-card:hover, .kpi-card:hover { box-shadow: var(--shadow-md); }
+.stat-card, .kpi-card { border-radius: 16px; box-shadow: var(--shadow-sm); }
+
+/* Avisos */
+.alert-yellow { background: var(--c-warn-bg); border: 1px solid color-mix(in srgb, var(--c-warn) 45%, transparent); color: var(--c-warn-text); border-radius: 12px; }
+.alert-red    { background: var(--c-danger-bg); border: 1px solid color-mix(in srgb, var(--c-danger) 40%, transparent); color: var(--c-danger-text); border-radius: 12px; }
+.alert-blue   { background: var(--c-tint-1); border: 1px solid var(--c-tint-line); color: var(--c-brand-deep-text); border-radius: 12px; }
+
+/* Modales */
+.modal-overlay { background: rgba(15, 12, 26, 0.55); backdrop-filter: blur(3px); }
+.modal-box { border-radius: 20px; box-shadow: var(--shadow-lg); border: 1px solid var(--c-border-soft); }
+.modal-footer { border-top-color: var(--c-border-soft); }
+
+/* Formularios */
+.form-input, .form-select { border-radius: 10px; transition: border-color 0.15s, box-shadow 0.15s; }
+.form-input:focus, .form-select:focus { border-color: var(--c-brand-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-brand) 22%, transparent); }
+.req { color: var(--c-danger); }
+
+/* Títulos */
+.page-title { letter-spacing: -0.02em; }
+.empty-state-icon { color: var(--c-brand-text); opacity: 0.8; }
+
+/* Barra inferior (móvil): pestaña activa con pastilla */
+.bottom-tab-bar { background: var(--c-surface-glass); backdrop-filter: blur(12px); border-top-color: var(--c-border-soft); }
+.bottom-tab-icon { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 999px; transition: background 0.15s, color 0.15s; }
+.bottom-tab.active .bottom-tab-icon { background: var(--c-tint-1); color: var(--c-brand-text); transform: none; }
+
+/* Panel admin: navegación lateral */
+.admin-nav-btn { border-radius: 10px; }
+.admin-nav-btn.active { background: var(--c-brand); color: var(--c-on-brand); box-shadow: 0 2px 8px color-mix(in srgb, var(--c-brand) 30%, transparent); }
+.kpi-icon { color: var(--c-brand-text); }
+.section-icon { display: inline-flex; color: var(--c-brand-text); }
+.count-pill { border-radius: 999px; }
+
+/* Mapa: popups y controles con los colores del tema */
+html .leaflet-popup-content-wrapper { border-radius: 14px !important; box-shadow: var(--shadow-lg) !important; border: 1px solid var(--c-border-soft); }
+html .leaflet-bar { border: 1px solid var(--c-border) !important; border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-md) !important; }
+html .leaflet-bar a { width: 34px !important; height: 34px !important; line-height: 34px !important; }
+
+/* Logo */
+.logo-sismico { display: block; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18)); }
+
+/* Puntos de estado (reemplazan 🟢 ⚪ 🟥 🟧) */
+.dot { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 50%; vertical-align: 0.05em; flex-shrink: 0; }
+.dot-ok { background: var(--c-ok); }
+.dot-warn { background: var(--c-warn); }
+.dot-danger { background: var(--c-danger); }
+.dot-info { background: var(--c-info); }
+.dot-gold { background: var(--c-gold); }
+.dot-dark { background: var(--c-text); }
+.dot-off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-subtle); }
+
+/* Ícono grande del aviso de código / guardado sin conexión */
+.pin-hero { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--c-ok-bg); color: var(--c-ok-text); }
+.pin-hero-warn { background: var(--c-warn-bg); color: var(--c-warn-text); }
+
+/* Botones flotantes del mapa: NECESITO AYUDA es la acción urgente (rojo → naranja) */
+@keyframes sismico-ayuda-pulse {
+  0%, 100% { box-shadow: 0 2px 10px color-mix(in srgb, var(--c-danger) 45%, transparent); }
+  50%      { box-shadow: 0 2px 20px color-mix(in srgb, var(--c-danger) 85%, transparent); }
+}
+.necesito-ayuda { background: linear-gradient(135deg, var(--c-danger), var(--c-accent)); border-color: transparent; animation-name: sismico-ayuda-pulse; }
+.ver-reportes { background: linear-gradient(135deg, var(--c-brand-hover), var(--c-brand)); border-color: transparent; }
+.emergency-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--c-warn-bg); color: var(--c-warn-text); }
+
+/* Celulares angostos: el logo ya dice SÍSMICO, el nombre se oculta para que quepa la ciudad */
+@media (max-width: 420px) { .header-logo-name { display: none; } }
+
+/* Capas del mapa: un botón + panel (reemplaza la columna de botones) */
+.capas-btn {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 7px;
+  height: 38px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  background: var(--c-surface-glass); color: var(--c-text); border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-md); backdrop-filter: blur(8px); font: 700 13px 'Nunito', sans-serif;
+}
+.capas-btn:hover, .capas-btn[aria-expanded="true"] { border-color: var(--c-brand-text); color: var(--c-brand-text); }
+.capas-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--c-brand); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.capas-panel {
+  pointer-events: auto; width: min(340px, calc(100vw - 20px)); max-height: min(60vh, 460px); overflow-y: auto;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 12px;
+  animation: capas-in 0.16s ease;
+}
+@keyframes capas-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.capas-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; color: var(--c-text); }
+.capas-head strong { flex: 1; }
+.capas-all, .capas-close { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--c-brand-text); font: 700 12px 'Nunito', sans-serif; padding: 4px; border-radius: 8px; }
+.capas-close { color: var(--c-muted); }
+.capas-all:hover, .capas-close:hover { background: var(--c-tint-1); }
+.capas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.capa {
+  display: flex; align-items: center; gap: 7px; min-width: 0; text-align: left; cursor: pointer;
+  padding: 8px 9px; border-radius: 10px; font: 600 12px 'Nunito', sans-serif;
+  background: var(--c-gray-bg-2); color: var(--c-muted); border: 1px solid var(--c-border-soft);
+}
+.capa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capa.on { background: var(--c-tint-1); color: var(--c-brand-deep-text); border-color: var(--c-tint-line); }
+.capa:hover { border-color: var(--c-brand-text); }
+.capas-tip { margin: 8px 2px 0; font-size: 11.5px; color: var(--c-subtle); }
+
+/* Burbuja de saludo de Anay: se va sola */
+.bot-hint { animation: bot-hint-in 0.3s ease, bot-hint-out 0.4s ease 7s forwards; }
+@keyframes bot-hint-out { to { opacity: 0; transform: translateY(6px); visibility: hidden; pointer-events: none; } }

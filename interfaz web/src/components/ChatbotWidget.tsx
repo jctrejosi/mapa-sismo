@@ -9,6 +9,7 @@ import { detectLocalCommand, detectWakeWord, isNoise } from '../voice/wakeWord'
 import { transcribeAudio } from '../voice/transcribe'
 import { canSpeak, speak, stopSpeaking } from '../voice/speak'
 import { useVoiceListener, type ListenerState } from '../voice/useVoiceListener'
+import { CircleCheckBigIcon, MicIcon, PencilIcon, SendHorizontalIcon, SmileIcon, XIcon } from 'lucide-react'
 
 /** Tras este tiempo sin hablar, vuelve a esperar la palabra "ayuda". */
 const CONVERSATION_TIMEOUT_MS = 45_000
@@ -35,16 +36,16 @@ type BotResponse = {
 
 /** Acciones rápidas: lo más usado de la plataforma, como botones (también se puede decir por voz). */
 const QUICK_ACTIONS: { label: string; message: string }[] = [
-  { label: '📝 Reportar necesidad', message: 'Quiero reportar una necesidad' },
-  { label: '🤝 Buscar ayuda', message: 'Busco ayuda' },
-  { label: '🎁 Ofrecer ayuda', message: 'Quiero ofrecer ayuda' },
-  { label: '🐾 Mascota perdida', message: 'Quiero reportar una mascota perdida' },
-  { label: '🏚️ Daños en mi casa', message: 'Quiero reportar daños en mi vivienda' },
-  { label: '🏪 Puntos de apoyo', message: '¿Qué puntos de apoyo hay cerca?' },
+  { label: 'Reportar necesidad', message: 'Quiero reportar una necesidad' },
+  { label: 'Buscar ayuda', message: 'Busco ayuda' },
+  { label: 'Ofrecer ayuda', message: 'Quiero ofrecer ayuda' },
+  { label: 'Mascota perdida', message: 'Quiero reportar una mascota perdida' },
+  { label: 'Daños en mi casa', message: 'Quiero reportar daños en mi vivienda' },
+  { label: 'Puntos de apoyo', message: '¿Qué puntos de apoyo hay cerca?' },
 ]
 
 const WELCOME =
-  '¡Hola! Soy Anay, tu asistente solidaria 😊 Puedo reportar necesidades, buscar quién te ayude, ' +
+  '¡Hola! Soy Anay, tu asistente solidaria Puedo reportar necesidades, buscar quién te ayude, ' +
   'registrar mascotas, daños, viviendas o puntos de apoyo, mostrarte eventos y llevarte a cualquier sección. ¿Qué necesitas?'
 
 /** En pantallas pequeñas el chat tapa la página: al navegar se minimiza (la conversación por voz sigue). */
@@ -123,7 +124,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
       const r = responderSinRed(text, sinRedRef.current, contextoBot(store, gps))
       sinRedRef.current = r.estado
       content = r.guardar ? await guardarReporte(store, ciudad, r.guardar, await gpsRef.current) : r.reply
-      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `📡 Sin conexión: te atiendo en modo básico.\n${content}` }
+      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `Sin conexión: te atiendo en modo básico.\n${content}` }
       setAwaitingConfirm(r.estado.paso === 'confirmar')
     }
     setMessages(prev => [...prev, { role: 'assistant', content }])
@@ -331,7 +332,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
           aria-label={voiceOn ? 'Desactivar el modo voz' : 'Activar el modo voz: di «ayuda» para hablar con Anay'}
           title={voiceOn ? 'Desactivar modo voz' : 'Activar modo voz (di «ayuda»)'}
         >
-          🎙️
+          <MicIcon className="ico" size="1em" aria-hidden />
         </button>
       )}
       {voiceOn && !open && (listenerError || voiceStatus) && (
@@ -343,7 +344,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
       {/* ── Burbuja de atención ── */}
       {showHint && !open && !voiceOn && (
         <div className="bot-hint" onClick={openWidget}>
-          ¡Hola! Soy Anay 😊 ¿Necesitas ayuda?
+          ¡Hola! Soy Anay <SmileIcon className="ico" size="1em" aria-hidden /> ¿Necesitas ayuda?
         </div>
       )}
 
@@ -357,7 +358,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Anay</div>
                   <div style={{ fontSize: 11, color: listenerError ? '#b42318' : 'var(--c-brand-text)' }} role="status" aria-live="polite">
-                    {voiceOn ? `🎙️ ${listenerError ?? (voiceStatus || 'Modo voz')}` : '● En línea — Monitor sísmico'}
+                    {voiceOn ? `${listenerError ?? (voiceStatus || 'Modo voz')}` : '● En línea — Monitor sísmico'}
                   </div>
                 </div>
               </div>
@@ -369,10 +370,10 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
                 aria-label={voiceOn ? 'Desactivar el modo voz' : 'Activar el modo voz'}
                 title={voiceOn ? 'Desactivar modo voz' : 'Hablar con Anay por voz'}
               >
-                🎙️
+                <MicIcon className="ico" size="1em" aria-hidden />
               </button>
               <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--c-subtle)', padding: '0 2px', lineHeight: 1 }} aria-label="Cerrar chat">
-                ✕
+                <XIcon className="ico" size="1em" aria-hidden />
               </button>
             </div>
 
@@ -389,10 +390,10 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
             {awaitingConfirm && !loading && (
               <div className="bot-confirm" role="group" aria-label="Confirmar el registro">
                 <button type="button" className="bot-confirm-yes" onClick={() => send('Sí')}>
-                  ✅ Sí, guardar
+                  <CircleCheckBigIcon className="ico" size="1em" aria-hidden /> Sí, guardar
                 </button>
                 <button type="button" className="bot-confirm-no" onClick={() => send('No')}>
-                  ✏️ No, corregir
+                  <PencilIcon className="ico" size="1em" aria-hidden /> No, corregir
                 </button>
               </div>
             )}
@@ -423,7 +424,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
                 placeholder="Escribe tu mensaje…"
                 disabled={loading}
               />
-              <button type="submit" className="bot-send" disabled={loading || !input.trim()}>➤</button>
+              <button type="submit" className="bot-send" disabled={loading || !input.trim()}><SendHorizontalIcon className="ico" size="1em" aria-hidden /></button>
             </form>
           </div>
         </div>

@@ -4,19 +4,19 @@ export const CITIES = ['Colombia', 'Manizales', 'Riosucio', 'Pereira', 'Cali', '
 
 /** Tipos de necesidad organizados por familia para los dropdowns (con ícono). */
 export const TIPOS_NECESIDAD_GRUPOS: { group: string; items: { value: string; icon: string }[] }[] = [
-  { group: '🍞 Alimentación', items: [{ value: 'Comida y agua', icon: '🍞' }] },
-  { group: '🩺 Salud y bienestar', items: [
+  { group: 'Alimentación', items: [{ value: 'Comida y agua', icon: '🍞' }] },
+  { group: 'Salud y bienestar', items: [
     { value: 'Servicios médicos', icon: '🏥' },
     { value: 'Atención psicosocial', icon: '🧠' },
   ] },
-  { group: '🏠 Hogar y reconstrucción', items: [
+  { group: 'Hogar y reconstrucción', items: [
     { value: 'Refugio y abrigo', icon: '🛏️' },
     { value: 'Escombros', icon: '🧱' },
     { value: 'Maquinaria y rescate', icon: '🚜' },
   ] },
-  { group: '🚗 Movilidad', items: [{ value: 'Transporte', icon: '🚗' }] },
-  { group: '🤝 Apoyo comunitario', items: [{ value: 'Voluntariado', icon: '🤝' }] },
-  { group: '🐾 Mascotas', items: [{ value: 'Mascotas', icon: '🐾' }] },
+  { group: 'Movilidad', items: [{ value: 'Transporte', icon: '🚗' }] },
+  { group: 'Apoyo comunitario', items: [{ value: 'Voluntariado', icon: '🤝' }] },
+  { group: 'Mascotas', items: [{ value: 'Mascotas', icon: '🐾' }] },
   { group: 'Otros', items: [{ value: 'Otro', icon: '🏪' }] },
 ]
 
@@ -52,15 +52,15 @@ export const ICONO_PUNTO_APOYO: Record<string, string> = {
 
 /** Capas de marcadores por tipo de necesidad (orden y etiquetas de los toggles). */
 export const NEED_LAYERS = [
-  { key: 'agua', icon: '💧', label: '💧 Agua' },
-  { key: 'alimentos', icon: '🍞', label: '🍞 Comida y agua' },
-  { key: 'refugio', icon: '⛺', label: '⛺ Refugio y abrigo' },
-  { key: 'medicamentos', icon: '💊', label: '💊 Medicamentos' },
-  { key: 'salud', icon: '🩺', label: '🩺 Servicios médicos' },
-  { key: 'ropa', icon: '🧥', label: '🧥 Ropa / Cobijas' },
-  { key: 'maquinaria', icon: '🚜', label: '🚜 Maquinaria y rescate' },
-  { key: 'escombros', icon: '🧱', label: '🧱 Escombros' },
-  { key: 'otro', icon: '🆘', label: '🆘 Otros' },
+  { key: 'agua', icon: '💧', label: 'Agua' },
+  { key: 'alimentos', icon: '🍞', label: 'Comida y agua' },
+  { key: 'refugio', icon: '⛺', label: 'Refugio y abrigo' },
+  { key: 'medicamentos', icon: '💊', label: 'Medicamentos' },
+  { key: 'salud', icon: '🩺', label: 'Servicios médicos' },
+  { key: 'ropa', icon: '🧥', label: 'Ropa / Cobijas' },
+  { key: 'maquinaria', icon: '🚜', label: 'Maquinaria y rescate' },
+  { key: 'escombros', icon: '🧱', label: 'Escombros' },
+  { key: 'otro', icon: '🆘', label: 'Otros' },
 ]
 
 /**

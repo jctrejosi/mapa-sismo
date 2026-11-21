@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import Modal from './Modal'
 import { CITIES } from '../data/mock'
-import logoUn from '../../assets/logo-un.svg'
+import logo from '../../assets/logo-sismico.webp'
+import { BarChart3Icon, CalendarIcon, CheckIcon, ChevronDownIcon, CircleHelpIcon, ClipboardListIcon, HandHeartIcon, HouseIcon, MapIcon, MapPinIcon, StoreIcon } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import SaverToggle from './SaverToggle'
 import EmergencyBadge from './EmergencyBadge'
@@ -14,14 +15,14 @@ interface Props {
 }
 
 const NAV = [
-  { id: 'mapa',          label: '🗺️ Mapa' },
-  { id: 'reportes',      label: '📋 Reportes' },
-  { id: 'puntos',        label: '🏪 Puntos de apoyo' },
-  { id: 'eventos',       label: '📅 Eventos' },
-  { id: 'ofrecimientos', label: '🤝 Ofrecimientos' },
-  { id: 'danos',         label: '🏚️ Daños' },
-  { id: 'dashboard',     label: '📊 Impacto' },
-  { id: 'ayuda',         label: '❓ Cómo usar' },
+  { id: 'mapa',          icon: MapIcon,           label: 'Mapa' },
+  { id: 'reportes',      icon: ClipboardListIcon, label: 'Reportes' },
+  { id: 'puntos',        icon: StoreIcon,         label: 'Puntos de apoyo' },
+  { id: 'eventos',       icon: CalendarIcon,      label: 'Eventos' },
+  { id: 'ofrecimientos', icon: HandHeartIcon,     label: 'Ofrecimientos' },
+  { id: 'danos',         icon: HouseIcon,         label: 'Daños' },
+  { id: 'dashboard',     icon: BarChart3Icon,     label: 'Impacto' },
+  { id: 'ayuda',         icon: CircleHelpIcon,    label: 'Cómo usar' },
 ]
 
 export default function Header({ currentPage, setPage, ciudad, setCiudad }: Props) {
@@ -38,10 +39,10 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden' }}
         >
           <img
-            src={logoUn}
-            className="logo-un"
-            alt="Universidad Nacional de Colombia"
-            style={{ height: 34, width: 34, objectFit: 'contain', flexShrink: 0 }}
+            src={logo}
+            className="logo-sismico"
+            alt=""
+            style={{ height: 40, width: 40, flexShrink: 0 }}
           />
           <span className="header-logo-name" style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 17, color: 'var(--c-brand-text)', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             Monitor sísmico
@@ -72,10 +73,9 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
           onClick={() => setCityOpen(true)}
           aria-label="Cambiar ciudad"
         >
-          📍 {ciudad}
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M2 3.5 L5 6.5 L8 3.5" />
-          </svg>
+          <MapPinIcon size={14} aria-hidden />
+          {ciudad}
+          <ChevronDownIcon size={14} aria-hidden />
         </button>
       </div>
 
@@ -86,16 +86,18 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
             key={n.id}
             onClick={() => setPage(n.id)}
             style={{
-              background: currentPage === n.id ? '#5f7a1a' : 'none',
-              color: currentPage === n.id ? '#fff' : 'var(--c-text-2)',
-              border: 'none', borderRadius: 6,
-              padding: '5px 10px', fontSize: 13, fontWeight: 600,
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              background: currentPage === n.id ? 'var(--c-brand)' : 'none',
+              color: currentPage === n.id ? 'var(--c-on-brand)' : 'var(--c-text-2)',
+              border: 'none', borderRadius: 999,
+              padding: '6px 12px', fontSize: 13, fontWeight: 700,
               cursor: 'pointer', fontFamily: "'Nunito', sans-serif", whiteSpace: 'nowrap',
               transition: 'background 0.12s, color 0.12s',
             }}
             onMouseEnter={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = 'var(--c-tint-2)' }}
             onMouseLeave={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = 'none' }}
           >
+            <n.icon size={15} aria-hidden />
             {n.label}
           </button>
         ))}
@@ -103,7 +105,7 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
 
       {/* Modal de ciudad (móvil) */}
       {cityOpen && (
-        <Modal title="📍 Ciudad" onClose={() => setCityOpen(false)} hideCancel>
+        <Modal title="Ciudad" onClose={() => setCityOpen(false)} hideCancel>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {CITIES.map(c => (
               <button
@@ -114,12 +116,12 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
                   width: '100%', textAlign: 'left', padding: '12px 14px', fontSize: 14, fontWeight: 600,
                   fontFamily: "'Nunito', sans-serif", color: c === ciudad ? 'var(--c-brand-text)' : 'var(--c-text)',
                   background: c === ciudad ? 'var(--c-tint-1)' : 'var(--c-surface)',
-                  border: c === ciudad ? '1.5px solid #5f7a1a' : '1.5px solid var(--c-border)',
+                  border: c === ciudad ? '1.5px solid var(--c-brand)' : '1.5px solid var(--c-border)',
                   borderRadius: 10, cursor: 'pointer',
                 }}
               >
                 <span>{c}</span>
-                {c === ciudad && <span style={{ fontSize: 15 }}>✅</span>}
+                {c === ciudad && <CheckIcon size={18} aria-label="Seleccionada" />}
               </button>
             ))}
           </div>

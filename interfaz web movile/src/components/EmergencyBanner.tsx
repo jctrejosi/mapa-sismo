@@ -32,7 +32,7 @@ export default function EmergencyBanner() {
       }}
     >
       <strong style={{ fontSize: 15 }}>
-        {active ? '🆘 SOS activo' : '✅ Ayuda notificada'}
+        {active ? 'SOS activo' : 'Ayuda notificada'}
       </strong>
       <span style={{ fontSize: 13, flex: 1, minWidth: 180 }}>
         {active
@@ -43,7 +43,7 @@ export default function EmergencyBanner() {
       {active && (
         <button
           className="btn btn-sm"
-          style={{ background: '#fff', color: '#b91c1c' }}
+          style={{ background: 'var(--c-surface)', color: '#b91c1c' }}
           onClick={() => markEmergencyAcknowledged('demo')}
         >
           Simular llegada

@@ -6,13 +6,14 @@ import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffli
 import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../vozNativa'
+import { MicIcon, SendHorizontalIcon, SmileIcon, XIcon } from 'lucide-react'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 /** Acciones rápidas = las calling functions del bot, como botones seleccionables. */
 const QUICK_ACTIONS: { label: string; message: string }[] = [
-  { label: '📝 Reportar una necesidad', message: 'Quiero reportar una necesidad' },
-  { label: '🤝 Buscar ayuda', message: 'Busco ayuda' },
+  { label: 'Reportar una necesidad', message: 'Quiero reportar una necesidad' },
+  { label: 'Buscar ayuda', message: 'Busco ayuda' },
 ]
 
 function getSessionId(): string {
@@ -44,7 +45,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
   // Bienvenida del bot al abrir por primera vez
   useEffect(() => {
     if (open && messages.length === 0) {
-      setMessages([{ role: 'assistant', content: '¡Hola! Soy Anay, tu asistente solidaria 😊 ¿Necesitas reportar algo o buscas quién te ayude?' }])
+      setMessages([{ role: 'assistant', content: '¡Hola! Soy Anay, tu asistente solidaria ¿Necesitas reportar algo o buscas quién te ayude?' }])
       historyRef.current = []
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,7 +68,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
       const r = responderSinRed(text, sinRedRef.current, contextoBot(store, gps))
       sinRedRef.current = r.estado
       content = r.guardar ? await guardarReporte(store, ciudad, r.guardar, await gpsRef.current) : r.reply
-      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `📡 Sin conexión: te atiendo en modo básico.\n${content}` }
+      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `Sin conexión: te atiendo en modo básico.\n${content}` }
     }
     setMessages(prev => [...prev, { role: 'assistant', content }])
     historyRef.current.push({ role: 'assistant', content })
@@ -151,7 +152,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
       {/* ── Burbuja de atención ── */}
       {showHint && !open && (
         <div className="bot-hint" onClick={openWidget}>
-          ¡Hola! Soy Anay 😊 ¿Necesitas ayuda?
+          ¡Hola! Soy Anay <SmileIcon className="ico" size="1em" aria-hidden /> ¿Necesitas ayuda?
         </div>
       )}
 
@@ -168,7 +169,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                 </div>
               </div>
               <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--c-subtle)', padding: '0 2px', lineHeight: 1 }} aria-label="Cerrar chat">
-                ✕
+                <XIcon className="ico" size="1em" aria-hidden />
               </button>
             </div>
 
@@ -204,7 +205,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                 className="bot-input"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder={escuchando ? 'Te escucho… (toca 🎙️ para terminar)' : 'Escribe tu mensaje…'}
+                placeholder={escuchando ? 'Te escucho… (toca para terminar)' : 'Escribe tu mensaje…'}
                 disabled={loading || escuchando}
               />
               {hayVoz && (
@@ -217,10 +218,10 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                   aria-pressed={escuchando}
                   style={escuchando ? { background: '#c0392b', color: '#fff' } : undefined}
                 >
-                  🎙️
+                  <MicIcon className="ico" size="1em" aria-hidden />
                 </button>
               )}
-              <button type="submit" className="bot-send" disabled={loading || !input.trim()}>➤</button>
+              <button type="submit" className="bot-send" disabled={loading || !input.trim()}><SendHorizontalIcon className="ico" size="1em" aria-hidden /></button>
             </form>
           </div>
         </div>

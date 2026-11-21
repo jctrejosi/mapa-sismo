@@ -16,7 +16,7 @@
           if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
           var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', dark ? '#1c2119' : '#ffffff');
+          if (meta) meta.setAttribute('content', dark ? '#1a1628' : '#ffffff');
           var sv = localStorage.getItem('cr_saver'), cn = navigator.connection;
           if (sv === 'on' || (sv !== 'off' && cn && (cn.saveData || cn.effectiveType === 'slow-2g' || cn.effectiveType === '2g'))) document.documentElement.setAttribute('data-saver', 'on');
         } catch (e) { /* sin almacenamiento: se sigue al sistema */ }

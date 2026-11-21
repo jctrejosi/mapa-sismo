@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import { compressImage } from "../store"
+import { FolderIcon, XIcon } from 'lucide-react'
 
 interface Props {
   value?: string
@@ -31,12 +32,12 @@ export default function ImageInput({ value, onChange }: Props) {
           <button
             type="button"
             onClick={() => { onChange(undefined); if (ref.current) ref.current.value = "" }}
-            style={{ position: "absolute", top: -6, right: -6, background: "#3f5410", color: "#fff", border: "none", borderRadius: "50%", width: 20, height: 20, fontSize: 12, cursor: "pointer", lineHeight: 1 }}
-          >✕</button>
+            style={{ position: "absolute", top: -6, right: -6, background: "#3d1f8f", color: "#fff", border: "none", borderRadius: "50%", width: 20, height: 20, fontSize: 12, cursor: "pointer", lineHeight: 1 }}
+          ><XIcon className="ico" size="1em" aria-hidden /></button>
         </div>
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => ref.current?.click()}>📁 Subir imagen</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => ref.current?.click()}><FolderIcon className="ico" size="1em" aria-hidden /> Subir imagen</button>
           <span style={{ fontSize: 12, color: "var(--c-subtle)" }}>JPG, PNG, WEBP · se sube a Cloudinary al guardar</span>
         </div>
       )}

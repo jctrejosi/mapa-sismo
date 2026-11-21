@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react'
+import { XIcon } from 'lucide-react'
 
 interface Props {
   title: string
@@ -17,7 +18,7 @@ export default function Modal({ title, onClose, onConfirm, confirmLabel = 'Guard
       <div className="modal-box" style={{ maxWidth: wide ? 600 : 460 }}>
         <div className="modal-header">
           <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--c-text)', margin: 0 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--c-subtle)', padding: 0, lineHeight: 1 }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--c-subtle)', padding: 0, lineHeight: 1 }}><XIcon className="ico" size="1em" aria-hidden /></button>
         </div>
         <div className="modal-body">{children}</div>
         {onConfirm && (

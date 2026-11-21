@@ -3,11 +3,13 @@ interface Props {
   className?: string
 }
 
+import { TriangleAlertIcon } from 'lucide-react'
+
 /** Aviso del evento vigente. Se muestra en el encabezado (PC) y en el menú lateral (móvil). */
 export default function EmergencyBadge({ className }: Props) {
   return (
     <span className={`emergency-badge${className ? ` ${className}` : ''}`}>
-      ⚠️ Terremoto 10/08/26
+      <TriangleAlertIcon size={13} aria-hidden /> Terremoto 10/08/26
     </span>
   )
 }

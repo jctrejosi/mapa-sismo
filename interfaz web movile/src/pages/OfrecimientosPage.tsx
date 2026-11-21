@@ -8,6 +8,7 @@ import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { reverseGeocode } from '../api/geo'
 import SaverImg from '../components/SaverImg'
+import { CircleCheckBigIcon, HandIcon, HandHeartIcon, MapPinIcon, PencilIcon, PhoneIcon } from 'lucide-react'
 
 interface Props { store: Store }
 
@@ -62,9 +63,9 @@ export default function OfrecimientosPage({ store }: Props) {
     })
 
   const getTag = (o: typeof items[0]) => {
-    if (o.estado === 'entregado') return <span className="tag tag-gray">✅ Entregado</span>
-    if (o.reservado_por) return <span className="tag tag-orange">🟢 Reservado</span>
-    return <span className="tag tag-green">🟢 Disponible</span>
+    if (o.estado === 'entregado') return <span className="tag tag-gray"><CircleCheckBigIcon className="ico" size="1em" aria-hidden /> Entregado</span>
+    if (o.reservado_por) return <span className="tag tag-orange"><span className="dot dot-ok" aria-hidden="true" /> Reservado</span>
+    return <span className="tag tag-green"><span className="dot dot-ok" aria-hidden="true" /> Disponible</span>
   }
 
   const submitPublicar = async () => {
@@ -95,7 +96,7 @@ export default function OfrecimientosPage({ store }: Props) {
     if (!r) return
     setShowReservar(null)
     setRForm({ nombre: '', telefono: '' })
-    alert('✅ Coordinación registrada. El ofrecimiento quedó marcado como reservado.')
+    alert('Coordinación registrada. El ofrecimiento quedó marcado como reservado.')
   }
 
   const submitUpdate = async () => {
@@ -116,7 +117,7 @@ export default function OfrecimientosPage({ store }: Props) {
       await updateOfrecimiento(showUpdate, { reservado_por: null })
     }
     setShowUpdate(null)
-    alert('✅ Ofrecimiento actualizado.')
+    alert('Ofrecimiento actualizado.')
   }
 
   return (
@@ -124,7 +125,7 @@ export default function OfrecimientosPage({ store }: Props) {
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🤝 Ofrecimientos de ayuda</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><HandHeartIcon className="ico" size="1em" aria-hidden /> Ofrecimientos de ayuda</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>
               Ayuda que la comunidad ofrece en {ciudad}
             </p>
@@ -136,7 +137,7 @@ export default function OfrecimientosPage({ store }: Props) {
         <div style={{ marginBottom: 14 }}>
           <input
             className="form-input"
-            placeholder="🔍 Buscar por tipo, descripción o nombre..."
+            placeholder="Buscar por tipo, descripción o nombre..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -155,9 +156,9 @@ export default function OfrecimientosPage({ store }: Props) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
           {[
             { id: 'todos', label: 'Todos' },
-            { id: 'disponible', label: '🟢 Disponibles' },
-            { id: 'reservado', label: '🟢 Reservados' },
-            { id: 'entregado', label: '✅ Entregados' },
+            { id: 'disponible', label: 'Disponibles' },
+            { id: 'reservado', label: 'Reservados' },
+            { id: 'entregado', label: 'Entregados' },
           ].map(f => (
             <button key={f.id} className={`chip ${estadoFilter === f.id ? 'active' : ''}`} onClick={() => setEstadoFilter(f.id)}>{f.label}</button>
           ))}
@@ -165,7 +166,7 @@ export default function OfrecimientosPage({ store }: Props) {
 
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: 40, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 32 }}>🤝</p>
+            <p style={{ fontSize: 32 }}><HandHeartIcon className="ico" size="1em" aria-hidden /></p>
             <p>No hay ofrecimientos con este filtro en {ciudad}.</p>
           </div>
         )}
@@ -188,11 +189,11 @@ export default function OfrecimientosPage({ store }: Props) {
                   </div>
                   {o.descripcion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 8px' }}>{o.descripcion}</p>}
                   <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}>
-                    📞 Ofrece: <strong>{o.nombre_ofrece}</strong> · {o.telefono_ofrece} · {fmtFecha(o.fecha)}
+                    <PhoneIcon className="ico" size="1em" aria-hidden /> Ofrece: <strong>{o.nombre_ofrece}</strong> · {o.telefono_ofrece} · {fmtFecha(o.fecha)}
                   </p>
                   {isReservado && o.reservado_por && (
                     <div className="alert-yellow" style={{ marginBottom: 10, fontSize: 12 }}>
-                      🙋 Coordina: <strong>{o.reservado_por.nombre}</strong> · 📞 {o.reservado_por.telefono}
+                      <HandIcon className="ico" size="1em" aria-hidden /> Coordina: <strong>{o.reservado_por.nombre}</strong> · <PhoneIcon className="ico" size="1em" aria-hidden /> {o.reservado_por.telefono}
                     </div>
                   )}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -202,7 +203,7 @@ export default function OfrecimientosPage({ store }: Props) {
                     <button className="btn btn-outline btn-sm" onClick={() => {
                       setUForm({ cantidad: o.cantidad, descripcion: o.descripcion, estado: o.estado as any, pin: '', cancelReserva: false })
                       setShowUpdate(o.id)
-                    }}>✎ Actualizar</button>
+                    }}><PencilIcon className="ico" size="1em" aria-hidden /> Actualizar</button>
                   </div>
                 </div>
               </div>
@@ -212,10 +213,10 @@ export default function OfrecimientosPage({ store }: Props) {
       </div>
 
       {showPublicar && (
-        <Modal title="🤝 Publicar ofrecimiento" onClose={() => setShowPublicar(false)} onConfirm={submitPublicar} confirmLabel="Publicar"
+        <Modal title="Publicar ofrecimiento" onClose={() => setShowPublicar(false)} onConfirm={submitPublicar} confirmLabel="Publicar"
           footerExtra={
             <button type="button" className={`btn btn-sm ${showMap ? 'btn-primary' : 'btn-outline'}`} onClick={() => setShowMap(v => !v)}>
-              {showMap ? '🗺️ Ocultar mapa' : '🗺️ Ubicación'}
+              {showMap ? 'Ocultar mapa' : 'Ubicación'}
             </button>
           }>
           {showMap && (
@@ -230,7 +231,7 @@ export default function OfrecimientosPage({ store }: Props) {
               />
               {pForm.lat && pForm.lng && (
                 <p style={{ fontSize: 11.5, color: 'var(--c-muted)', marginTop: 6 }}>
-                  📍 {ubicacionTxt || `${pForm.lat.toFixed(5)}, ${pForm.lng.toFixed(5)}`}
+                  <MapPinIcon className="ico" size="1em" aria-hidden /> {ubicacionTxt || `${pForm.lat.toFixed(5)}, ${pForm.lng.toFixed(5)}`}
                 </p>
               )}
             </div>
@@ -265,7 +266,7 @@ export default function OfrecimientosPage({ store }: Props) {
       )}
 
       {showReservar && (
-        <Modal title="📞 Coordinar / reservar" onClose={() => setShowReservar(null)} onConfirm={submitReservar} confirmLabel="Confirmar">
+        <Modal title="Coordinar / reservar" onClose={() => setShowReservar(null)} onConfirm={submitReservar} confirmLabel="Confirmar">
           <div className="alert-yellow" style={{ marginBottom: 12 }}>
             Tu nombre y teléfono quedarán visibles para coordinar directamente con quien ofrece.
           </div>
@@ -283,7 +284,7 @@ export default function OfrecimientosPage({ store }: Props) {
       {showUpdate && (() => {
         const o = ofrecimientos.find(x => x.id === showUpdate)!
         return (
-          <Modal title="✎ Actualizar ofrecimiento" onClose={() => setShowUpdate(null)} onConfirm={submitUpdate} confirmLabel="Guardar cambios">
+          <Modal title="Actualizar ofrecimiento" onClose={() => setShowUpdate(null)} onConfirm={submitUpdate} confirmLabel="Guardar cambios">
             <div className="form-group">
               <label className="form-label">Cantidad actualizada</label>
               <input className="form-input" value={uForm.cantidad} onChange={e => setUForm(p => ({ ...p, cantidad: e.target.value }))} />
