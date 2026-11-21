@@ -3,7 +3,7 @@ import botImg from '../../assets/bot-sismico.webp'
 import { request } from '../api/client'
 import { esSinRed, SIN_RED_BOT } from '../offline'
 import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
-import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
+import { contextoBot, guardarReporte, ubicacionGps, ubicacionParaBot } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../vozNativa'
 import { cargarVozLocal, transcribirLocal } from '../voice/vozLocal'
@@ -96,13 +96,14 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
       return
     }
     try {
+      const gps = await ubicacionParaBot(text)
       const data = await request<{ reply: string; session_id?: string; payload?: unknown }>('/bot/chat', {
         method: 'POST',
         body: {
           message: text,
           session_id: sessionRef.current,
           history: historyRef.current.slice(-12),
-          contexto: { ciudad },
+          contexto: { ciudad, modo_voz: modoVozRef.current, ...(gps ?? {}) },
         },
       })
       if (data.session_id) sessionRef.current = data.session_id

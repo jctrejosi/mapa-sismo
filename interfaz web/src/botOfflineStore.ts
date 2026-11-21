@@ -40,6 +40,18 @@ export function ubicacionGps(): Promise<Punto | null> {
   })
 }
 
+/** ¿El mensaje pide algo que depende de dónde está la persona? Solo entonces se manda su ubicación al bot (Ley 1581: mínimo necesario). */
+export function pideCercania(texto: string): boolean {
+  const t = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  return /\b(cerca|cerquita|cercan[oa]s?|lejos|distancia|como llego|como (puedo )?llegar|a cuanto (queda|esta)|cuanto (me )?(demoro|tardo)|ruta (a|hacia))\b/.test(t)
+}
+
+/** Ubicación para el bot, esperando como máximo `esperaMs` (el GPS puede tardar o estar sin permiso). */
+export async function ubicacionParaBot(texto: string, esperaMs = 2500): Promise<Punto | null> {
+  if (!pideCercania(texto)) return null
+  return Promise.race([ubicacionGps(), new Promise<null>(r => setTimeout(() => r(null), esperaMs))])
+}
+
 /** Guarda el reporte con el store (sin red queda en la cola) y devuelve el mensaje para el chat. */
 export async function guardarReporte(store: Store, ciudad: string, b: Borrador, ubicacion: Punto | null): Promise<string> {
   const { lat, lng } = ubicacion ?? CENTRO_CIUDAD[ciudad] ?? CENTRO_CIUDAD.Manizales
