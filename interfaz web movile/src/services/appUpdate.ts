@@ -36,10 +36,25 @@ export type InstallOutcome = 'started' | 'needs-permission' | 'opened-browser'
 const MANIFEST_URL: string =
   (import.meta.env.VITE_UPDATE_URL as string | undefined) || `${SITE_ORIGIN}/apk/version.json`
 
-function absoluteUrl(url: string): string {
-  if (/^https?:\/\//i.test(url)) return url
-  return `${SITE_ORIGIN}/${url.replace(/^\/+/, '')}`
+/**
+ * La APK solo se descarga por HTTPS y desde el mismo sitio que publica la app. Si el manifiesto
+ * (`version.json`) llegara alterado, no puede mandar la descarga a otro servidor ni a HTTP en claro.
+ */
+function urlDeDescargaSegura(url: string): string | null {
+  try {
+    const u = new URL(url, SITE_ORIGIN)
+    if (u.protocol !== 'https:' || u.origin !== new URL(SITE_ORIGIN).origin) return null
+    return u.href
+  } catch {
+    return null
+  }
 }
+
+/** Sin una huella SHA-256 válida no se instala nada: es lo que garantiza que la APK es la publicada. */
+const SHA256_VALIDO = /^[0-9a-f]{64}$/i
+
+/** Tiempo máximo para consultar el manifiesto; sin él, una red a medias dejaría el botón colgado. */
+const TIEMPO_MANIFIESTO_MS = 10_000
 
 /** Versión instalada (solo tiene sentido dentro de la APK de Android). */
 export async function installedVersion(): Promise<{ versionName: string; versionCode: number } | null> {
@@ -70,20 +85,26 @@ export async function checkUpdateStatus(): Promise<UpdateStatus> {
   const local = await installedVersion()
   if (!local) return { state: 'unsupported' }
 
+  const controlador = new AbortController()
+  const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MANIFIESTO_MS)
   try {
-    const res = await fetch(MANIFEST_URL, { cache: 'no-store' })
+    const res = await fetch(MANIFEST_URL, { cache: 'no-store', signal: controlador.signal })
     if (!res.ok) return { state: 'unreachable' }
     const raw = (await res.json()) as Partial<UpdateInfo>
     const versionCode = Number(raw.versionCode)
     if (!Number.isFinite(versionCode) || !raw.versionName || !raw.url) return { state: 'unreachable' }
     if (versionCode <= local.versionCode) return { state: 'current', installed: local.versionName }
 
+    // Hay una versión más nueva, pero solo se ofrece si la descarga es segura y trae su huella.
+    const url = urlDeDescargaSegura(String(raw.url))
+    if (!url || !SHA256_VALIDO.test(String(raw.sha256 ?? ''))) return { state: 'unreachable' }
+
     return {
       state: 'available',
       info: {
         versionCode,
         versionName: String(raw.versionName),
-        url: absoluteUrl(String(raw.url)),
+        url,
         sha256: raw.sha256,
         notes: raw.notes,
         size: raw.size,
@@ -93,6 +114,8 @@ export async function checkUpdateStatus(): Promise<UpdateStatus> {
   } catch {
     // Sin red o manifiesto inválido: no se pudo comprobar, que no es lo mismo que «al día».
     return { state: 'unreachable' }
+  } finally {
+    clearTimeout(temporizador)
   }
 }
 

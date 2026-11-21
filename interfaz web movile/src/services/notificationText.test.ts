@@ -10,12 +10,29 @@ test('cada tipo de evento tiene un título claro y los desconocidos usan el nomb
   assert.equal(systemTitle('algo_nuevo'), 'Monitor sísmico')
 })
 
-test('el cuerpo antepone la ciudad cuando existe y recorta los mensajes muy largos', () => {
-  assert.equal(systemBody({ mensaje: 'Hay agua en el acopio', ciudad: 'Manizales' }), 'Manizales: Hay agua en el acopio')
-  assert.equal(systemBody({ mensaje: 'Aviso general', ciudad: null }), 'Aviso general')
-  const largo = systemBody({ mensaje: 'x'.repeat(500), ciudad: null })
+test('las alertas de CO₂ (generadas por el sistema) muestran su mensaje con la ciudad', () => {
+  const m = 'Alerta CO₂ (11.2% > 10%): Centro Histórico'
+  assert.equal(systemBody({ type: 'co2_alerta', mensaje: m, ciudad: 'Manizales' }), `Manizales: ${m}`)
+  assert.equal(systemBody({ type: 'co2_alerta', mensaje: m, ciudad: null }), m)
+  const largo = systemBody({ type: 'co2_alerta', mensaje: 'x'.repeat(500), ciudad: null })
   assert.equal(largo.length, 200)
   assert.ok(largo.endsWith('…'))
+})
+
+test('el texto libre de las personas NUNCA llega a la bandeja del sistema (evita falsas alertas y datos personales)', () => {
+  const malicioso = 'EVACUAR YA, llama al 3001234567 cédula 1053000000'
+  for (const type of ['necesidad', 'ofrecimiento', 'mascota', 'noticia', 'vivienda', 'dano', 'centro', 'sector', 'tipo_nuevo']) {
+    const cuerpo = systemBody({ type, mensaje: malicioso, ciudad: 'Manizales' })
+    assert.ok(!cuerpo.includes('EVACUAR'), `${type} filtró texto libre`)
+    assert.ok(!/\d{7,}/.test(cuerpo), `${type} filtró un número`)
+    assert.ok(cuerpo.startsWith('Manizales: '), `${type} sin ciudad`)
+  }
+})
+
+test('cada tipo tiene un texto fijo claro, con o sin ciudad', () => {
+  assert.equal(systemBody({ type: 'necesidad', mensaje: 'x', ciudad: 'Cali' }), 'Cali: hay una nueva solicitud de ayuda. Ábrela en la app.')
+  assert.equal(systemBody({ type: 'dano', mensaje: 'x', ciudad: null }), 'Hay un nuevo reporte de daño. Ábrelo en la app.')
+  assert.equal(systemBody({ type: 'tipo_nuevo', mensaje: 'x', ciudad: null }), 'Hay una novedad. Ábrela en la app.')
 })
 
 test('el aviso de «sin conexión» no se publica en la bandeja del sistema', () => {

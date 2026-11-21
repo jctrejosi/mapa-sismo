@@ -73,10 +73,20 @@ public class AppUpdatePlugin extends Plugin {
     public void downloadAndInstall(PluginCall call) {
         final String url = call.getString("url");
         final String sha256 = call.getString("sha256");
-        final String fileName = call.getString("fileName", "monitor-sismico.apk");
+        // Solo el nombre: así un manifiesto alterado no puede escribir fuera de la carpeta de descargas.
+        final String fileName = new File(call.getString("fileName", "monitor-sismico.apk")).getName();
 
         if (url == null || url.isEmpty()) {
             call.reject("Falta la URL del APK");
+            return;
+        }
+        if (!url.startsWith("https://")) {
+            call.reject("Solo se descargan actualizaciones por HTTPS", "BAD_URL");
+            return;
+        }
+        // Sin una huella SHA-256 válida no se instala nada: es lo que garantiza que la APK es la publicada.
+        if (sha256 == null || !sha256.matches("(?i)[0-9a-f]{64}")) {
+            call.reject("Falta la huella SHA-256 válida de la actualización", "BAD_HASH");
             return;
         }
         if (!canInstall()) {
@@ -162,6 +172,10 @@ public class AppUpdatePlugin extends Plugin {
         String url = call.getString("url");
         if (url == null || url.isEmpty()) {
             call.reject("Falta la URL del APK");
+            return;
+        }
+        if (!url.startsWith("https://")) {
+            call.reject("Solo se abren descargas por HTTPS", "BAD_URL");
             return;
         }
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

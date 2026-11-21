@@ -60,9 +60,20 @@ export interface NotificacionSistema {
   ciudad: string | null
 }
 
+/** Entre dos avisos corrientes debe pasar este tiempo: una ráfaga de eventos no debe llenar la bandeja. */
+const INTERVALO_MIN_MS = 3000
+/** Las alertas de CO₂ las genera el sistema y son críticas: nunca se descartan por ritmo. */
+const SIN_LIMITE = new Set(['co2_alerta'])
+let ultimoAviso = 0
+
 /** Publica la notificación en la bandeja del sistema si hay permiso. */
 export async function showSystemNotification(n: NotificacionSistema): Promise<void> {
   if (!isNative() || !shouldNotifyOutsideApp(n.type)) return
+  if (!SIN_LIMITE.has(n.type)) {
+    const ahora = Date.now()
+    if (ahora - ultimoAviso < INTERVALO_MIN_MS) return
+    ultimoAviso = ahora
+  }
   try {
     const status = await LocalNotifications.checkPermissions()
     if (status.display !== 'granted') return
