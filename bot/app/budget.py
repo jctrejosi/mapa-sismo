@@ -26,19 +26,26 @@ _bootstrap_shared()
 
 from shared import llm_budget as _budget  # noqa: E402
 
+from . import config  # noqa: E402
+
 BudgetExceeded = _budget.BudgetExceeded
 
 
-def check(api_key: str) -> None:
-    _budget.check(api_key)
+def _key(api_key: str | None) -> str:
+    """Clave efectiva: la administrada en el panel o, si no hay, la del entorno."""
+    return api_key or config.BUDGET_KEY
 
 
-def record(api_key: str, usage: dict | None) -> dict:
-    return _budget.record(api_key, usage)
+def check(api_key: str | None = None) -> None:
+    _budget.check(_key(api_key))
 
 
-def status(api_key: str) -> dict:
-    return _budget.status(api_key)
+def record(usage: dict | None, api_key: str | None = None) -> dict:
+    return _budget.record(_key(api_key), usage)
+
+
+def status(api_key: str | None = None) -> dict:
+    return _budget.status(_key(api_key))
 
 
 def token_limit() -> int:

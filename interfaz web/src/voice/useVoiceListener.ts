@@ -23,7 +23,8 @@ const MIN_THRESHOLD = 0.012
 const NOISE_FACTOR = 2.5
 const PREROLL_MS = 400
 const SILENCE_END_MS = 900
-const MIN_SPEECH_MS = 350
+// Bajo a propósito: un «sí» o «no» dicho rápido dura ~200 ms y debe llegar para confirmar registros.
+const MIN_SPEECH_MS = 180
 const MAX_UTTERANCE_MS = 15_000
 
 function rms(buf: Float32Array): number {

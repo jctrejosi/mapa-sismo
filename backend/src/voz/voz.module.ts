@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Controller,
+  Get,
   HttpException,
   HttpStatus,
   Logger,
@@ -11,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { transcribir } from './stt-providers';
+import { estadoVoz, transcribir } from './stt-providers';
 
 /**
  * Voz → texto para el asistente Anay.
@@ -36,6 +37,17 @@ interface AudioUpload {
 export class VozController {
   private readonly logger = new Logger('Voz');
 
+  /**
+   * GET /api/voz/estado — qué proveedor está en uso, si Groq y Paimon responden y
+   * cuántas frases ha transcrito cada uno. Para comprobar la configuración desde el
+   * navegador. No expone claves; las comprobaciones se cachean 30 s.
+   */
+  @Get('estado')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  estado() {
+    return estadoVoz();
+  }
+
   @Post('transcribir')
   @UseInterceptors(FileInterceptor('audio', { limits: { fileSize: MAX_AUDIO_BYTES, files: 1 } }))
   async transcribir(@UploadedFile() audio?: AudioUpload) {
@@ -48,6 +60,8 @@ export class VozController {
         { buffer: audio.buffer, mimetype: audio.mimetype, filename: audio.originalname },
         (provider, error) => this.logger.warn(`Falló ${provider}: ${error} — probando el siguiente proveedor`),
       );
+      // Sin el texto: puede contener teléfonos u otros datos personales.
+      this.logger.log(`Transcrito con ${r.provider} en ${r.ms} ms (${r.text.length} caracteres)`);
       return { text: r.text, provider: r.provider };
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);

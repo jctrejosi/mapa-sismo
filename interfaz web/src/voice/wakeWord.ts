@@ -40,6 +40,26 @@ export function isNoise(text: string): boolean {
   return HALLUCINATIONS.some(h => norm.includes(h))
 }
 
+export type LocalCommand = 'cerrar' | 'repetir' | 'apagar_voz' | 'abrir_chat'
+
+/**
+ * Órdenes cortas que se resuelven en el navegador sin consultar a Anay. Solo se
+ * aceptan frases BREVES (≤ 5 palabras) para no confundir peticiones normales
+ * ("necesito cerrar la llave del gas") con órdenes.
+ */
+const LOCAL_COMMANDS: { command: LocalCommand; pattern: RegExp }[] = [
+  { command: 'apagar_voz', pattern: /\b(apaga|apagar|desactiva|desactivar|quita|quitar)\b.*\b(voz|microfono|escucha)\b/ },
+  { command: 'cerrar', pattern: /^(anay )?(cierra|cerrar|cierre)( el)?( chat)?$|^(adios|chao|hasta luego|eso es todo|gracias eso es todo)( anay)?$/ },
+  { command: 'repetir', pattern: /^(anay )?(repite|repitelo|repetir|otra vez|no te entendi|como dijiste|que dijiste)( por favor)?$/ },
+  { command: 'abrir_chat', pattern: /^(anay )?(abre|abrir|muestra|mostrar)( el)? chat$/ },
+]
+
+export function detectLocalCommand(text: string): LocalCommand | null {
+  const norm = normalizeSpeech(text)
+  if (!norm || norm.split(' ').length > 5) return null
+  return LOCAL_COMMANDS.find(c => c.pattern.test(norm))?.command ?? null
+}
+
 export function detectWakeWord(text: string): WakeWordResult {
   const norm = normalizeSpeech(text)
   if (!WAKE_WORD.test(norm)) return { detected: false, hasRequest: false }

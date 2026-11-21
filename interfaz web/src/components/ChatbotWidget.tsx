@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import botImg from '../../assets/bot.png'
-import { request } from '../api/client'
-import { detectWakeWord, isNoise } from '../voice/wakeWord'
+import { getVisitorId, request } from '../api/client'
+import { detectLocalCommand, detectWakeWord, isNoise } from '../voice/wakeWord'
 import { transcribeAudio } from '../voice/transcribe'
 import { canSpeak, speak, stopSpeaking } from '../voice/speak'
 import { useVoiceListener, type ListenerState } from '../voice/useVoiceListener'
@@ -19,11 +19,32 @@ const VOICE_STATUS: Record<ListenerState, string> = {
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
-/** Acciones rápidas = las calling functions del bot, como botones seleccionables. */
+/** Acción de interfaz que Anay pide ejecutar (abrir sección o cambiar de ciudad). */
+type BotAccion = { tipo: 'navegar'; pagina: string } | { tipo: 'ciudad'; ciudad: string }
+/** Registro listo pero NO guardado: se espera «sí» (guardar) o «no» (corregir). */
+type BotConfirmacion = { tipo: string; resumen: string[] }
+type BotResponse = {
+  reply: string
+  session_id?: string
+  payload?: { accion?: BotAccion; confirmacion?: BotConfirmacion }
+}
+
+/** Acciones rápidas: lo más usado de la plataforma, como botones (también se puede decir por voz). */
 const QUICK_ACTIONS: { label: string; message: string }[] = [
-  { label: '📝 Reportar una necesidad', message: 'Quiero reportar una necesidad' },
+  { label: '📝 Reportar necesidad', message: 'Quiero reportar una necesidad' },
   { label: '🤝 Buscar ayuda', message: 'Busco ayuda' },
+  { label: '🎁 Ofrecer ayuda', message: 'Quiero ofrecer ayuda' },
+  { label: '🐾 Mascota perdida', message: 'Quiero reportar una mascota perdida' },
+  { label: '🏚️ Daños en mi casa', message: 'Quiero reportar daños en mi vivienda' },
+  { label: '🏪 Puntos de apoyo', message: '¿Qué puntos de apoyo hay cerca?' },
 ]
+
+const WELCOME =
+  '¡Hola! Soy Anay, tu asistente solidaria 😊 Puedo reportar necesidades, buscar quién te ayude, ' +
+  'registrar mascotas, daños, viviendas o puntos de apoyo, mostrarte eventos y llevarte a cualquier sección. ¿Qué necesitas?'
+
+/** En pantallas pequeñas el chat tapa la página: al navegar se minimiza (la conversación por voz sigue). */
+const isSmallScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
 
 function getSessionId(): string {
   return `s_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
@@ -31,15 +52,19 @@ function getSessionId(): string {
 
 interface Props {
   ciudad: string
+  /** Abre una sección de la plataforma (id de página: 'mapa', 'eventos', 'mascotas'…). */
+  onNavigate?: (pagina: string) => void
+  /** Cambia la ciudad seleccionada (etiqueta: 'Manizales', 'Quibdó', 'Colombia'…). */
+  onCiudad?: (ciudad: string) => void
 }
 
 /**
- * Chatbot "Anay" de Monitor sísmico.
- * - Botón flotante con el ícono del bot sobre el mapa.
- * - En escritorio abre un panel flotante; en móvil el chat ocupa TODA la pantalla.
- * - El backend del bot tiene 2 funciones: realizar_reporte y buscar_ayuda.
+ * Chatbot "Anay" de Monitor sísmico, disponible en todas las secciones.
+ * - Botón flotante con el ícono del bot; en escritorio abre un panel, en móvil ocupa la pantalla.
+ * - Por chat o por voz (di «ayuda»), Anay registra, consulta y navega por toda la plataforma
+ *   (ver bot/app/tools). Las acciones de interfaz llegan en `payload.accion`.
  */
-export default function ChatbotWidget({ ciudad }: Props) {
+export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
@@ -49,20 +74,27 @@ export default function ChatbotWidget({ ciudad }: Props) {
   const sessionRef = useRef<string>(getSessionId())
   const historyRef = useRef<{ role: string; content: string }[]>([])
 
-  // ── Voz: escucha de "ayuda" (Paimon) + respuestas habladas ──
+  // ── Voz: escucha de "ayuda" (transcribe Groq o, de respaldo, Paimon) + respuestas habladas ──
   const [voiceOn, setVoiceOn] = useState(false)
   const [transcribing, setTranscribing] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [conversing, setConversing] = useState(false)
+  // Lo último que se oyó sin la palabra «ayuda» (para que se vea que el micrófono sí capta).
+  const [lastHeard, setLastHeard] = useState('')
+  // Anay mostró el resumen de un registro y espera «sí» o «no».
+  const [awaitingConfirm, setAwaitingConfirm] = useState(false)
   const conversingRef = useRef(false)
   const conversationTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const voiceOnRef = useRef(voiceOn)
   voiceOnRef.current = voiceOn
+  const lastReplyRef = useRef('')
+  // true cuando el chat se minimizó para mostrar una sección: no corta la conversación por voz.
+  const minimizedRef = useRef(false)
 
   // Bienvenida del bot al abrir por primera vez
   useEffect(() => {
     if (open && messages.length === 0) {
-      setMessages([{ role: 'assistant', content: '¡Hola! Soy Anay, tu asistente solidaria 😊 ¿Necesitas reportar algo o buscas quién te ayude?' }])
+      setMessages([{ role: 'assistant', content: WELCOME }])
       historyRef.current = []
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,23 +108,29 @@ export default function ChatbotWidget({ ciudad }: Props) {
     const text = raw.trim()
     if (!text || loading) return
     setInput('')
+    setAwaitingConfirm(false)
     setMessages(prev => [...prev, { role: 'user', content: text }])
+    // El historial va SIN el mensaje actual (el bot lo recibe aparte en `message`).
+    const history = historyRef.current.slice(-12)
     historyRef.current.push({ role: 'user', content: text })
     setLoading(true)
     try {
-      const data = await request<{ reply: string; session_id?: string; payload?: unknown }>('/bot/chat', {
+      const data = await request<BotResponse>('/bot/chat', {
         method: 'POST',
         body: {
           message: text,
           session_id: sessionRef.current,
-          history: historyRef.current.slice(-12),
-          contexto: { ciudad },
+          history,
+          contexto: { ciudad, visitor_id: getVisitorId() || undefined, modo_voz: voiceOnRef.current },
         },
       })
       if (data.session_id) sessionRef.current = data.session_id
       setMessages(prev => [...prev, { role: 'assistant', content: data.reply }])
       historyRef.current.push({ role: 'assistant', content: data.reply })
+      lastReplyRef.current = data.reply
       setLoading(false)
+      setAwaitingConfirm(Boolean(data.payload?.confirmacion))
+      runAccion(data.payload?.accion)
       await say(data.reply)
     } catch (e) {
       const detail = e instanceof Error ? e.message.trim() : ''
@@ -102,6 +140,16 @@ export default function ChatbotWidget({ ciudad }: Props) {
       setMessages(prev => [...prev, { role: 'assistant', content }])
       setLoading(false)
       await say(content)
+    }
+  }
+
+  /** Ejecuta la acción de interfaz pedida por Anay (abrir sección / cambiar ciudad). */
+  function runAccion(accion?: BotAccion) {
+    if (!accion) return
+    if (accion.tipo === 'ciudad' && accion.ciudad) onCiudad?.(accion.ciudad)
+    if (accion.tipo === 'navegar' && accion.pagina) {
+      onNavigate?.(accion.pagina)
+      if (isSmallScreen()) { minimizedRef.current = true; setOpen(false) }
     }
   }
 
@@ -128,12 +176,33 @@ export default function ChatbotWidget({ ciudad }: Props) {
     conversationTimer.current = setTimeout(endConversation, CONVERSATION_TIMEOUT_MS)
   }
 
-  /** Cada frase hablada: se transcribe con Paimon y se decide qué hacer con ella. */
+  /** Cierra el chat por completo y vuelve a esperar «ayuda». */
+  function closeChat() {
+    minimizedRef.current = false
+    setOpen(false)
+  }
+
+  /**
+   * Comandos de voz que se resuelven al instante en el navegador (sin pasar por Anay):
+   * "cerrar", "repite", "apaga la voz", "abre el chat". Devuelve true si se atendió.
+   */
+  async function handleLocalCommand(text: string): Promise<boolean> {
+    const command = detectLocalCommand(text)
+    if (!command) return false
+    if (command === 'cerrar') { closeChat(); return true }
+    if (command === 'apagar_voz') { toggleVoice(); return true }
+    if (command === 'abrir_chat') { minimizedRef.current = false; setOpen(true); keepConversation(); return true }
+    keepConversation()
+    await say(lastReplyRef.current || 'Aún no he dicho nada. ¿En qué te ayudo?')
+    return true
+  }
+
+  /** Cada frase hablada: se transcribe (Groq o Paimon) y se decide qué hacer con ella. */
   async function handleUtterance(wav: Blob) {
     setTranscribing(true)
     let text = ''
     try {
-      text = await transcribeAudio(wav)
+      text = (await transcribeAudio(wav)).text
     } catch (e) {
       setMessages(prev => [...prev, {
         role: 'assistant',
@@ -146,12 +215,14 @@ export default function ChatbotWidget({ ciudad }: Props) {
     if (isNoise(text)) return
 
     if (conversingRef.current) {
+      if (await handleLocalCommand(text)) return
       keepConversation()
       await send(text)
       return
     }
     const wake = detectWakeWord(text)
-    if (!wake.detected) return
+    if (!wake.detected) { setLastHeard(text.slice(0, 60)); return }
+    setLastHeard('')
     setShowHint(false)
     setOpen(true)
     keepConversation()
@@ -178,9 +249,11 @@ export default function ChatbotWidget({ ciudad }: Props) {
     setVoiceOn(v => !v)
   }
 
-  // Al cerrar el chat se termina la conversación por voz (vuelve a esperar "ayuda").
+  // Al cerrar el chat se termina la conversación por voz (vuelve a esperar "ayuda"),
+  // salvo que se haya minimizado para mostrar una sección pedida por voz.
   useEffect(() => {
-    if (!open) { endConversation(); stopSpeaking() }
+    if (open) { minimizedRef.current = false; return }
+    if (!minimizedRef.current) { endConversation(); stopSpeaking() }
   }, [open, endConversation])
 
   useEffect(() => () => {
@@ -192,9 +265,11 @@ export default function ChatbotWidget({ ciudad }: Props) {
     ? 'Procesando lo que dijiste…'
     : speaking
       ? 'Anay está hablando…'
-      : listenerState === 'escuchando' && !conversing
-        ? 'Di «ayuda» para hablar con Anay'
-        : VOICE_STATUS[listenerState]
+      : listenerState === 'escuchando' && conversing && awaitingConfirm
+        ? 'Di «sí» para guardar o «no» para corregir'
+        : listenerState === 'escuchando' && !conversing
+          ? (lastHeard ? `Oí «${lastHeard}». Di «ayuda» para hablar con Anay` : 'Di «ayuda» para hablar con Anay')
+          : VOICE_STATUS[listenerState]
 
   const openWidget = () => {
     setShowHint(false)
@@ -277,6 +352,18 @@ export default function ChatbotWidget({ ciudad }: Props) {
               ))}
               {loading && <div className="bot-msg bot-msg-assistant">Escribiendo…</div>}
             </div>
+
+            {/* Confirmación del registro: nada se sube hasta que la persona dice «sí» */}
+            {awaitingConfirm && !loading && (
+              <div className="bot-confirm" role="group" aria-label="Confirmar el registro">
+                <button type="button" className="bot-confirm-yes" onClick={() => send('Sí')}>
+                  ✅ Sí, guardar
+                </button>
+                <button type="button" className="bot-confirm-no" onClick={() => send('No')}>
+                  ✏️ No, corregir
+                </button>
+              </div>
+            )}
 
             {/* Acciones rápidas: las calling functions del bot como botones seleccionables */}
             <div className="bot-actions">

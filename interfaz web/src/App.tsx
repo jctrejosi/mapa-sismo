@@ -12,6 +12,7 @@ import PuntosApoyoPage from './pages/PuntosApoyoPage'
 import EventosPage from './pages/EventosPage'
 import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
+import ChatbotWidget from './components/ChatbotWidget'
 
 const MAP_PAGES = new Set(['mapa'])
 
@@ -142,6 +143,9 @@ export default function App() {
       {store.toasts.length > 0 && (
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
+
+      {/* Anay: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
+      <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} />
     </div>
   )
 }
