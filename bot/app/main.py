@@ -72,6 +72,8 @@ async def health():
         "api_key_configurada": bool(api_key),
         # Proveedores del modelo en orden de uso (sin claves: solo sus 4 últimos caracteres).
         "proveedores": llm.describe(),
+        # Peticiones esperando cupo del modelo (cola con prioridad: emergencias primero).
+        "en_cola": llm.cola(),
         "budget": budget.status(api_key),
     }
 

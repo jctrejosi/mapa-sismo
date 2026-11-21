@@ -40,7 +40,7 @@ export function isNoise(text: string): boolean {
   return HALLUCINATIONS.some(h => norm.includes(h))
 }
 
-export type LocalCommand = 'cerrar' | 'repetir' | 'apagar_voz' | 'abrir_chat'
+export type LocalCommand = 'cerrar' | 'repetir' | 'apagar_voz' | 'abrir_chat' | 'callar'
 
 /**
  * Órdenes cortas que se resuelven en el navegador sin consultar a Anay. Solo se
@@ -52,6 +52,8 @@ const LOCAL_COMMANDS: { command: LocalCommand; pattern: RegExp }[] = [
   { command: 'cerrar', pattern: /^(anay )?(cierra|cerrar|cierre)( el)?( chat)?$|^(adios|chao|hasta luego|eso es todo|gracias eso es todo)( anay)?$/ },
   { command: 'repetir', pattern: /^(anay )?(repite|repitelo|repetir|otra vez|no te entendi|como dijiste|que dijiste)( por favor)?$/ },
   { command: 'abrir_chat', pattern: /^(anay )?(abre|abrir|muestra|mostrar)( el)? chat$/ },
+  // Interrumpir a Anay mientras habla: la voz ya se cortó al detectar que la persona habló.
+  { command: 'callar', pattern: /^(anay )?(para|pare|detente|deten|alto|silencio|callate|calla|espera|un momento|stop)( anay)?( por favor)?$/ },
 ]
 
 export function detectLocalCommand(text: string): LocalCommand | null {
@@ -65,4 +67,17 @@ export function detectWakeWord(text: string): WakeWordResult {
   if (!WAKE_WORD.test(norm)) return { detected: false, hasRequest: false }
   const rest = norm.replace(WAKE_WORD, ' ').replace(/\b(por favor|anay|hola|oye)\b/g, ' ').trim()
   return { detected: true, hasRequest: rest.split(' ').filter(Boolean).length >= 2 }
+}
+
+/**
+ * ¿Lo transcrito es el eco de la propia voz de Anay? (sus altavoces llegando al micrófono
+ * durante una interrupción). Se considera eco si casi todas sus palabras están en lo que
+ * Anay estaba diciendo.
+ */
+export function isEchoOf(heard: string, spoken: string): boolean {
+  const words = normalizeSpeech(heard).split(' ').filter(w => w.length > 2)
+  if (words.length < 3) return false
+  const said = new Set(normalizeSpeech(spoken).split(' '))
+  const repeated = words.filter(w => said.has(w)).length
+  return repeated / words.length >= 0.8
 }

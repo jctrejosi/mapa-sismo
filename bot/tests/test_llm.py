@@ -22,6 +22,8 @@ def status_error(code: int, headers: dict | None = None) -> httpx.HTTPStatusErro
 def slots_de_prueba(monkeypatch):
     monkeypatch.setattr(llm, "SLOTS", list(SLOTS))
     monkeypatch.setattr(llm, "_COOLDOWN", {})
+    monkeypatch.setattr(llm, "_CUPOS", {})
+    monkeypatch.setattr(llm, "_ESPERANDO", [])
 
 
 def fake_post(plan: dict[str, list]):
@@ -98,3 +100,122 @@ def test_solo_openrouter_recibe_thinking(monkeypatch):
     assert [s.provider for s in slots] == ["groq", "openrouter"]
     assert "thinking" not in dict(slots[0].extra) and dict(slots[0].extra)["reasoning_effort"] == "low"
     assert "thinking" in dict(slots[1].extra)
+
+
+def test_presupuesto_usa_los_limites_de_bot_env():
+    """Regresión: `shared.llm_budget` se importaba antes que `config` (que carga bot/.env)
+    y se quedaba con los límites por defecto. Se comprueba en un proceso limpio: el valor
+    que carga `config` desde el .env debe ser el que usa el presupuesto."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    import os
+
+    # load_dotenv simulado: el límite SOLO llega por el ".env", como en el bot real.
+    codigo = (
+        "import os, dotenv\n"
+        "def falso_load_dotenv(*a, **k):\n"
+        "    os.environ['LLM_DAILY_TOKEN_LIMIT'] = '123456'\n"
+        "    return True\n"
+        "dotenv.load_dotenv = falso_load_dotenv\n"
+        "from app import budget\n"
+        "from shared import llm_budget\n"
+        "print(llm_budget.DAILY_TOKEN_LIMIT)\n"
+    )
+    # Sin variables LLM_* heredadas (pytest ya cargó bot/.env en este proceso).
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LLM_")}
+    bot_dir = Path(__file__).resolve().parents[1]
+    out = subprocess.run([sys.executable, "-c", codigo], cwd=bot_dir, env=env, capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "123456"
+
+
+# ── Planificador: cupo de tokens y cola con prioridad ────────────────
+
+def test_observa_el_cupo_de_las_cabeceras_y_evita_la_combinacion_llena(monkeypatch):
+    llm.observar(SLOTS[0], {"x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "300",
+                            "x-ratelimit-reset-tokens": "40s"})
+    post, usados = fake_post({SLOTS[1].label: [{"ok": 2}]})
+    monkeypatch.setattr(llm, "_post", post)
+    assert asyncio.run(llm.complete([{"role": "user", "content": "x" * 3000}], [])) == {"ok": 2}
+    assert usados == [SLOTS[1].label]  # no se intentó la que no tenía cupo (no hubo 429)
+
+
+def test_peticiones_simultaneas_reservan_cupo(monkeypatch):
+    monkeypatch.setattr(llm, "SLOTS", SLOTS[:2])
+    monkeypatch.setattr(llm.config, "GROQ_TPM_DEFAULT", 3000)
+    usados: list[str] = []
+
+    async def lento(slot, messages, tools):
+        usados.append(slot.label)
+        await asyncio.sleep(0.05)
+        return {"ok": slot.label}
+
+    monkeypatch.setattr(llm, "_post", lento)
+
+    async def dos_a_la_vez():
+        msg = [{"role": "user", "content": "x" * 3000}]  # ~940 tokens + max_tokens 2000
+        return await asyncio.gather(llm.complete(msg, []), llm.complete(msg, []))
+
+    asyncio.run(dos_a_la_vez())
+    assert sorted(usados) == sorted([SLOTS[0].label, SLOTS[1].label])  # una en cada combinación
+
+
+def test_sin_cupo_espera_y_atiende_primero_la_emergencia(monkeypatch):
+    monkeypatch.setattr(llm, "SLOTS", SLOTS[:1])
+    llm.observar(SLOTS[0], {"x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "0",
+                            "x-ratelimit-reset-tokens": "0.6s"})
+    orden: list[str] = []
+
+    async def post(slot, messages, tools):
+        orden.append(messages[0]["content"])
+        return {"ok": True}
+
+    monkeypatch.setattr(llm, "_post", post)
+
+    async def escenario():
+        consulta = asyncio.create_task(llm.complete([{"role": "user", "content": "consulta"}], [],
+                                                    prioridad=llm.PRIORIDAD_CONSULTA))
+        await asyncio.sleep(0.05)
+        emergencia = asyncio.create_task(llm.complete([{"role": "user", "content": "emergencia"}], [],
+                                                      prioridad=llm.PRIORIDAD_EMERGENCIA))
+        await asyncio.gather(consulta, emergencia)
+
+    asyncio.run(escenario())
+    assert orden == ["emergencia", "consulta"]
+
+
+def test_sin_cupo_a_tiempo_lanza_llmbusy(monkeypatch):
+    monkeypatch.setattr(llm, "SLOTS", SLOTS[:1])
+    llm.observar(SLOTS[0], {"x-ratelimit-remaining-tokens": "0", "x-ratelimit-reset-tokens": "5m"})
+    post, _ = fake_post({})
+    monkeypatch.setattr(llm, "_post", post)
+    with pytest.raises(llm.LLMBusy):
+        asyncio.run(llm.complete([], []))
+    assert llm.cola() == 0
+
+
+def test_peticiones_del_dia_agotadas_pausan_la_combinacion():
+    llm.observar(SLOTS[0], {"x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "2m"})
+    assert 110 <= llm.describe()[0]["en_pausa_s"] <= 120
+
+
+def test_presupuesto_usa_la_clave_del_panel_o_la_del_entorno(monkeypatch):
+    from app import budget
+
+    llamadas: list[tuple] = []
+
+    class Falso:
+        def check(self, key): llamadas.append(("check", key))
+        def record(self, key, usage): llamadas.append(("record", key, usage)); return {}
+        def status(self, key): llamadas.append(("status", key)); return {}
+        def token_limit(self): return 42
+
+    monkeypatch.setattr(budget, "_budget", Falso())
+    monkeypatch.setattr(budget.config, "BUDGET_KEY", "clave-entorno")
+    budget.check("clave-panel")
+    budget.record({"total_tokens": 5})
+    budget.status(None)
+    assert budget.token_limit() == 42
+    assert llamadas == [("check", "clave-panel"), ("record", "clave-entorno", {"total_tokens": 5}),
+                        ("status", "clave-entorno")]

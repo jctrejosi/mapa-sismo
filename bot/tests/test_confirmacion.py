@@ -141,7 +141,7 @@ def modelo_falso(monkeypatch):
     """El modelo siempre pide realizar_reporte con los datos de prueba; cuenta las llamadas."""
     llamadas = {"n": 0}
 
-    async def fake_call_chat(messages):
+    async def fake_call_chat(messages, api_key="", *_args, **_kw):
         llamadas["n"] += 1
         return {"choices": [{"message": {"content": "", "tool_calls": [{
             "id": "t1", "type": "function",
@@ -152,7 +152,8 @@ def modelo_falso(monkeypatch):
 
 
 def chat(mensaje, historia=None, session="conv"):
-    return run(deepseek.chat_with_tools(session, mensaje, historia or [], {"ciudad": "Manizales", "modo_voz": True}))
+    return run(deepseek.chat_with_tools(session, mensaje, api_key="", history=historia or [],
+                                        contexto={"ciudad": "Manizales", "modo_voz": True}))
 
 
 def test_conversacion_si_guarda(backend_falso, modelo_falso):
@@ -174,7 +175,7 @@ def test_conversacion_no_cancela(backend_falso, modelo_falso):
 
 
 def test_si_a_otra_pregunta_no_guarda(backend_falso, monkeypatch):
-    async def responde_texto(messages):
+    async def responde_texto(messages, api_key="", *_args, **_kw):
         return {"choices": [{"message": {"content": "Perfecto, abro la sección."}}]}
 
     monkeypatch.setattr(deepseek, "_call_chat", responde_texto)
@@ -202,7 +203,7 @@ def test_si_el_modelo_imita_el_resumen_se_le_insiste_y_queda_pendiente(backend_f
             "name": "realizar_reporte", "arguments": json.dumps(DATOS_REPORTE)}}]}}]},
     ])
 
-    async def fake_call_chat(messages):
+    async def fake_call_chat(messages, api_key="", *_args, **_kw):
         return next(respuestas)
 
     monkeypatch.setattr(deepseek, "_call_chat", fake_call_chat)
@@ -243,7 +244,7 @@ def test_promesa_falsa_obliga_a_registrar(backend_falso, monkeypatch):
             "name": "realizar_reporte", "arguments": json.dumps(datos)}}]}}]},
     ])
 
-    async def fake_call_chat(messages):
+    async def fake_call_chat(messages, api_key="", *_args, **_kw):
         return next(respuestas)
 
     monkeypatch.setattr(deepseek, "_call_chat", fake_call_chat)

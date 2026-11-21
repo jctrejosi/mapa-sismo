@@ -17,3 +17,6 @@ __pycache__/
 # Documentos locales de contexto y patente (no subir al repo)
 CONTEXTO-PROYECTO.hackathon-original.md
 NC2022-0005468_Descripcion.pdf
+
+# Reporte de cobertura de pytest-cov
+.coverage

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import botImg from '../../assets/bot.png'
 import { getVisitorId, request } from '../api/client'
-import { detectLocalCommand, detectWakeWord, isNoise } from '../voice/wakeWord'
+import { detectLocalCommand, detectWakeWord, isEchoOf, isNoise } from '../voice/wakeWord'
 import { transcribeAudio } from '../voice/transcribe'
 import { canSpeak, speak, stopSpeaking } from '../voice/speak'
 import { useVoiceListener, type ListenerState } from '../voice/useVoiceListener'
@@ -20,7 +20,8 @@ const VOICE_STATUS: Record<ListenerState, string> = {
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 /** Acción de interfaz que Anay pide ejecutar (abrir sección o cambiar de ciudad). */
-type BotAccion = { tipo: 'navegar'; pagina: string } | { tipo: 'ciudad'; ciudad: string }
+// `auto`: Anay abrió la sección por su cuenta tras una consulta (no la pidió la persona).
+type BotAccion = { tipo: 'navegar'; pagina: string; auto?: boolean } | { tipo: 'ciudad'; ciudad: string }
 /** Registro listo pero NO guardado: se espera «sí» (guardar) o «no» (corregir). */
 type BotConfirmacion = { tipo: string; resumen: string[] }
 type BotResponse = {
@@ -90,6 +91,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
   const lastReplyRef = useRef('')
   // true cuando el chat se minimizó para mostrar una sección: no corta la conversación por voz.
   const minimizedRef = useRef(false)
+  // La frase en curso empezó interrumpiendo a Anay (para descartar el eco de su propia voz).
+  const bargedInRef = useRef(false)
 
   // Bienvenida del bot al abrir por primera vez
   useEffect(() => {
@@ -149,7 +152,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
     if (accion.tipo === 'ciudad' && accion.ciudad) onCiudad?.(accion.ciudad)
     if (accion.tipo === 'navegar' && accion.pagina) {
       onNavigate?.(accion.pagina)
-      if (isSmallScreen()) { minimizedRef.current = true; setOpen(false) }
+      // Si la abrió Anay sola y se chatea por texto, el chat sigue visible para leer la respuesta.
+      const leerEnPantalla = accion.auto && !voiceOnRef.current
+      if (isSmallScreen() && !leerEnPantalla) { minimizedRef.current = true; setOpen(false) }
     }
   }
 
@@ -192,6 +197,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
     if (command === 'cerrar') { closeChat(); return true }
     if (command === 'apagar_voz') { toggleVoice(); return true }
     if (command === 'abrir_chat') { minimizedRef.current = false; setOpen(true); keepConversation(); return true }
+    // «para», «silencio», «espera»: la voz de Anay ya se cortó; queda escuchando.
+    if (command === 'callar') { stopSpeaking(); keepConversation(); return true }
     keepConversation()
     await say(lastReplyRef.current || 'Aún no he dicho nada. ¿En qué te ayudo?')
     return true
@@ -213,6 +220,10 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
       setTranscribing(false)
     }
     if (isNoise(text)) return
+    // Interrupción falsa: el micrófono captó la propia voz de Anay por los altavoces.
+    const barged = bargedInRef.current
+    bargedInRef.current = false
+    if (barged && isEchoOf(text, lastReplyRef.current)) { setLastHeard(''); return }
 
     if (conversingRef.current) {
       if (await handleLocalCommand(text)) return
@@ -235,9 +246,24 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
     }
   }
 
+  /** La persona empezó a hablar mientras Anay hablaba: se corta la voz de Anay (la persona tiene prioridad). */
+  function interruptSpeech() {
+    stopSpeaking()
+    setSpeaking(false)
+  }
+
+  /** La persona habló encima de Anay: se corta su voz y se graba lo que dice. */
+  function handleBargeIn() {
+    bargedInRef.current = true
+    interruptSpeech()
+  }
+
   const { state: listenerState, error: listenerError } = useVoiceListener({
     enabled: voiceOn,
     paused: speaking || transcribing || loading,
+    // Mientras Anay habla (y no se está procesando nada) la persona puede interrumpirla hablando.
+    interruptible: speaking && !transcribing && !loading,
+    onBargeIn: handleBargeIn,
     onUtterance: wav => { void handleUtterance(wav) },
   })
 
@@ -264,7 +290,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
   const voiceStatus = transcribing
     ? 'Procesando lo que dijiste…'
     : speaking
-      ? 'Anay está hablando…'
+      ? 'Anay está hablando… (habla para interrumpirla)'
       : listenerState === 'escuchando' && conversing && awaitingConfirm
         ? 'Di «sí» para guardar o «no» para corregir'
         : listenerState === 'escuchando' && !conversing
@@ -305,6 +331,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
       {voiceOn && !open && (listenerError || voiceStatus) && (
         <div className={`voice-status${listenerError ? ' voice-status-error' : ''}`} role="status" aria-live="polite">
           {listenerError ?? voiceStatus}
+          {speaking && (
+            <button type="button" className="voice-stop" onClick={interruptSpeech} aria-label="Detener la voz de Anay">⏹</button>
+          )}
         </div>
       )}
 
@@ -326,6 +355,9 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
                   <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Anay</div>
                   <div style={{ fontSize: 11, color: listenerError ? '#b42318' : 'var(--c-brand-text)' }} role="status" aria-live="polite">
                     {voiceOn ? `🎙️ ${listenerError ?? (voiceStatus || 'Modo voz')}` : '● En línea — Monitor sísmico'}
+                    {speaking && (
+                      <button type="button" className="voice-stop" onClick={interruptSpeech} aria-label="Detener la voz de Anay">⏹ Detener</button>
+                    )}
                   </div>
                 </div>
               </div>
