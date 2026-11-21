@@ -22,11 +22,12 @@
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^8.0.0",
-    "@capacitor/geolocation": "^8.0.0",
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/geolocation": "^8.0.0",
     "@capacitor/ios": "^8.6.2",
+    "@capgo/capacitor-wifi": "^8.5.12",
     "leaflet": "^1.9.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

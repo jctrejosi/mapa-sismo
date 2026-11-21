@@ -57,6 +57,10 @@ import java.util.UUID;
                 Manifest.permission.BLUETOOTH_ADVERTISE,
                 Manifest.permission.BLUETOOTH_CONNECT
             }
+        ),
+        @Permission(
+            alias = "wifi",
+            strings = { Manifest.permission.NEARBY_WIFI_DEVICES }
         )
     }
 )
@@ -119,6 +123,30 @@ public class SosBeaconPlugin extends Plugin {
     private void onPermissionsResult(PluginCall call) {
         JSObject ret = new JSObject();
         ret.put("granted", getPermissionState("ble") == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    /**
+     * Android 13+: sin NEARBY_WIFI_DEVICES el sistema no acepta la red del nodo
+     * como sugerencia, y el teléfono sólo puede unirse con un diálogo.
+     */
+    @PluginMethod
+    public void requestWifiPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && getPermissionState("wifi") != PermissionState.GRANTED) {
+            requestPermissionForAlias("wifi", call, "onWifiPermission");
+            return;
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("granted", true);
+        call.resolve(ret);
+    }
+
+    @PermissionCallback
+    private void onWifiPermission(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", getPermissionState("wifi") == PermissionState.GRANTED);
         call.resolve(ret);
     }
 

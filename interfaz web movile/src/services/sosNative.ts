@@ -13,6 +13,9 @@ export interface SosBeaconPlugin {
   startAdvertising(options: { payload: string }): Promise<{ ok: boolean }>
   stopAdvertising(): Promise<{ ok: boolean }>
   requestPermissions(): Promise<{ granted: boolean }>
+  /** Android 13+: NEARBY_WIFI_DEVICES, necesario para registrar la red del
+   *  nodo como sugerencia (unión automática sin diálogos). */
+  requestWifiPermission(): Promise<{ granted: boolean }>
   startPowerGesture(): Promise<{ ok: boolean }>
   stopPowerGesture(): Promise<{ ok: boolean }>
   addListener(

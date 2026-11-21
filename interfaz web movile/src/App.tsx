@@ -10,6 +10,8 @@ import EmergencySosButton from './components/EmergencySosButton'
 import PermissionGate from './components/PermissionGate'
 import UpdateBanner from './components/UpdateBanner'
 import { installSosEmitter } from './services/bleTransport'
+import { installNodeSos, startNodeSync } from './services/nodeSos'
+import { autoJoinSismico } from './services/wifiNetwork'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
 import EmergencyBadge from './components/EmergencyBadge'
@@ -55,6 +57,23 @@ export default function App() {
   // Emisor SOS + gesto de triple apagado de pantalla (no pide permiso de escaneo).
   useEffect(() => {
     void installSosEmitter()
+  }, [])
+
+  // Nodo de emergencia: canal WiFi para emitir/recibir SOS y cartero que sube
+  // la cola del nodo al backend cuando hay internet.
+  useEffect(() => {
+    installNodeSos()
+    startNodeSync()
+  }, [])
+
+  // Red local de emergencia: al volver a primer plano reintenta la unión al
+  // nodo "sismico" (si ya está unido, la comprobación es instantánea).
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    let remove: (() => void) | undefined
+    CapacitorApp.addListener('resume', () => { void autoJoinSismico() })
+      .then(handle => { remove = () => handle.remove() })
+    return () => remove?.()
   }, [])
 
   // Botón "atrás" de Android: cierra el menú, vuelve al mapa o minimiza la app.

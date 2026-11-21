@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ensurePermissions, openAppSettings, type PermissionsResult } from '../services/permissions'
+import { autoJoinSismico } from '../services/wifiNetwork'
 
 type State = 'checking' | 'granted' | 'denied'
 
@@ -21,6 +22,13 @@ export default function PermissionGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void check()
   }, [check])
+
+  // Con permisos concedidos, nos unimos a la red local del nodo ESP32.
+  // (WiFi necesita ubicación para poder escanear/unirse en Android.)
+  useEffect(() => {
+    if (state !== 'granted') return
+    void autoJoinSismico()
+  }, [state])
 
   if (state === 'granted') return <>{children}</>
 

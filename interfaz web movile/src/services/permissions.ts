@@ -69,6 +69,14 @@ export async function ensurePermissions(): Promise<PermissionsResult> {
       granted = false
     }
 
+    // Android 13+: permiso para registrar la red del nodo como sugerencia
+    // (unión automática). Es best-effort: si se deniega, el resto sigue igual.
+    try {
+      await SosBeacon.requestWifiPermission()
+    } catch {
+      /* noop */
+    }
+
     bluetooth = enabled && granted
   } catch {
     bluetooth = false

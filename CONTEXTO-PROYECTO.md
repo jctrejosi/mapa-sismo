@@ -16,10 +16,12 @@ Seis componentes; el pitch debe cubrirlos todos. Escala: excelente 100 %, sólid
 | --- | --- | --- | --- | --- |
 | 1 | Problema + vertical | 20 | ¿Qué necesidad concreta existe? | Tras un sismo cae la red de datos y los reportes de daño llegan tarde, dispersos o no llegan; quien coordina no puede decidir a tiempo. Dos cifras con fuente (pendiente) |
 | 2 | Prototipo | 25 | ¿Cómo funciona la propuesta? | Demo en vivo: un mismo reporte de daño entra por tres canales (app iOS sin conexión, SMS y voz) y aparece en el mapa y el panel |
-| 3 | Conocimiento | 15 | ¿Qué ciencia, patentes o TIC utiliza? | Cola offline con sincronización idempotente, reconocimiento de voz, mensajería SMS, estándares abiertos; estudio de patentabilidad (sección 4, Felipe) |
+| 3 | Conocimiento | 15 | ¿Qué ciencia, patentes o TIC utiliza? | Cola offline con sincronización idempotente, reconocimiento de voz, mensajería SMS, estándares abiertos; deduplicación con señales explicables y KPI medido (`VERIFICACION.md`); estudio de patentabilidad (sección 4, Felipe) |
 | 4 | Plan 30–90 días | 15 | ¿Cómo se convierte en piloto? | Tres fases con hito y métrica (sección 10); piloto con una UGR o un PMU |
 | 5 | Viabilidad + aliados | 15 | ¿Qué requiere y quién podría apoyar? | Costos bajos (ya hay despliegue con Docker y tope diario de gasto de IA), riesgos con mitigación, aliados por tipo |
-| 6 | Impactos | 10 | ¿Qué cambia y cómo medirlo? | Reportes que llegan sin datos móviles, tiempo desde el envío hasta verse en el mapa, reportes por voz completados sin ayuda (todo por medir, ver regla 6) |
+| 6 | Impactos | 10 | ¿Qué cambia y cómo medirlo? | Reportes que llegan sin datos móviles, tiempo desde el envío hasta verse en el mapa, reportes por voz completados sin ayuda. Varios indicadores ya se calculan en vivo en `GET /api/metricas`; las metas del piloto están por medir (regla 6) |
+
+> Desarrollo de los seis componentes, con evidencia y límites: `docs/componentes/`.
 
 ## 3. El producto
 
@@ -29,16 +31,24 @@ Seis componentes; el pitch debe cubrirlos todos. Escala: excelente 100 %, sólid
 - **Notificaciones por WhatsApp** (`backend/src/common/whatsapp.ts`, WhatsApp Business Cloud API): confirma cada reporte con su radicado/PIN. Sin credenciales se omite sin romper nada.
 - **Bot Anay** (`bot/`, FastAPI + DeepSeek): `POST /chat` con las herramientas `realizar_reporte` y `buscar_ayuda`. Tope diario de gasto por API key (`LLM_DAILY_BUDGET_USD`).
 - **Clasificador de reportes** (`ia-service/`, DeepSeek): normaliza el tipo de necesidad.
+- **Deduplicación de reportes** (`backend/src/duplicados/`): puntaje con señales explicables (teléfono, tipo, zona, trigramas de texto, números/dirección) y umbral configurable; el reporte queda marcado para que el operador confirme o descarte. KPI medido sobre conjunto sintético en `VERIFICACION.md` §4.
+- **Verificación de fotos** (`backend/src/imagenes/`): huella sha256 (foto repetida), metadatos de IA (IPTC/C2PA) y coherencia con un modelo de visión. Solo deja marcas: nunca bloquea ni borra un reporte.
+- **Privacidad (Ley 1581)** (`backend/src/common/privacidad.ts`): enmascara los teléfonos de quienes reportan en toda respuesta GET pública y en el SSE; con `x-admin-password` el panel ve el dato completo.
+- **Métricas en vivo** (`backend/src/metricas/`): `GET /api/metricas` calcula desde la base reportes, duplicados, fotos, atención y seguimiento; solo expone agregados.
+- **Voz→texto** (`backend/src/voz/`): `POST /api/voz/transcribir` con Groq y respaldo local (Paimon); el bot ya acepta voz, con respuesta hablada.
+- **Nodo ESP32** (`esp32/`): AP WiFi `sismico` con DNS cautivo, cola persistente en LittleFS, WebSocket, caché de reportes y puente HTTP/MQTT al backend. Prototipo compilado (RAM 18,8 %, flash 90,4 %).
+- **SOS por BLE** (`interfaz web movile/src/services/`): servicio GATT propio para difundir alertas entre teléfonos cercanos, con simulador y plugin nativo.
 - **Tres interfaces React 19 + Vite + Tailwind v4**: `interfaz web/` (pública), `interfaz web admin/` (panel) e `interfaz web movile/` (app Capacitor para Android e iOS; es una copia de la web con el bundle dentro de la app).
 - **Despliegue**: Docker Compose, Caddy como borde, Cloudflare delante (`deploy/`, `docker-compose.yml`), orquestador local `dev.js`.
 
-### 3.2 Qué NO existe todavía (por eso este plan)
+### 3.2 Qué falta o está a medias (por eso este plan)
 - **Sin conexión**: la app abre sin red porque lleva el bundle, pero los datos y los envíos requieren la API. No hay service worker, ni cola local, ni identificador de cliente para evitar duplicados al reintentar.
 - **SMS**: no hay envío ni recepción.
-- **Voz**: el bot es solo texto.
+- **Voz en el flujo de reporte**: la transcripción y el bot por voz ya existen (`backend/src/voz/`, `bot/`); falta integrar el dictado y la respuesta hablada al formulario de reporte dentro de la app.
 - **iOS**: el proyecto `ios/` se generó en Linux y nunca se compiló en Mac (lo dice el README móvil). Falta el primer build, la firma y probar en dispositivo.
+- **Puntaje de confiabilidad**: hay deduplicación heurística, pero no un puntaje de confiabilidad de la fuente ni fusión automática.
 - **Patentes**: no hay estudio ni documentación.
-- **Pruebas automáticas**: no hay ninguna.
+- **Pruebas automáticas**: hay 31 pruebas en lo crítico (duplicados, fotos, privacidad, respuestas SÍ/NO), pero no hay cobertura amplia ni pruebas de extremo a extremo.
 
 ### 3.3 Qué agregamos
 Un mismo flujo, "reportar un daño aunque no haya internet", por cuatro vías que terminan en la misma tabla y el mismo mapa:
@@ -50,8 +60,10 @@ Un mismo flujo, "reportar un daño aunque no haya internet", por cuatro vías qu
 
 Demo de 3 minutos (propuesta): sin datos móviles se crea un reporte desde la app (queda en cola) → llega otro por SMS → se dicta un tercero por voz → se activan los datos → los tres aparecen en el mapa y el panel, con confirmación al reportante.
 
+> Nota de estado: la deduplicación, la verificación de fotos, la privacidad, las métricas en vivo y la transcripción de voz **ya están integradas**. No forman parte del trabajo del fin de semana; sí forman parte de la demo y del pitch.
+
 ### 3.4 Fuera de alcance este fin de semana
-Triaje automático (deduplicación, puntaje de confiabilidad), PostGIS, celdas H3, alertas CAP y USGS. Quedan como fase posterior en el plan de 30–90 días; no se prometen en el pitch como hechos.
+Puntaje de confiabilidad de la fuente, PostGIS, celdas H3, alertas CAP y correlación con USGS. La **deduplicación heurística ya está implementada** (ver §3.1); lo que falta es el puntaje de confiabilidad y la fusión automática. Todo lo demás queda como fase posterior en el plan de 30–90 días; no se promete en el pitch como hecho.
 
 ## 4. Equipo y frentes
 | Persona | Frente | Dónde trabaja | Rama (propuesta) |
@@ -86,7 +98,7 @@ El único momento en que todos dependen de todos es C2 (integración). Un cambio
 
 **SMS (Alvaro).** Entrada: un webhook `POST /api/sms/entrante` que normaliza el proveedor a `{ de, texto, recibido_en, id_mensaje }`. Formato de mensaje corto y simple, a definir con ejemplos (*propuesta*: una palabra clave, ubicación o dirección, nivel de daño). Salida: `sms.ts` con la misma forma que `whatsapp.ts` (`configurado()`, normalizar número, `enviar()`, `notificar...()`), que nunca bloquea el flujo. Variables de entorno nuevas, nunca versionadas: `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_SENDER`. El `id_mensaje` sirve de `client_id` porque los proveedores reintentan los webhooks.
 
-**Voz (Miguel).** `POST /chat` del bot no cambia. La voz se agrega en el cliente: reconocimiento de voz que entrega texto a `/chat` y lectura en voz alta de la respuesta, en español de Colombia. Hay que probarlo dentro del WebView de iOS; si no funciona, usar un plugin nativo de Capacitor.
+**Voz (Miguel).** `POST /chat` del bot no cambia. El navegador graba cada frase y la sube a `POST /api/voz/transcribir` (multipart, campo `audio`); el backend transcribe con Groq y, si falla, con Paimon local, sin exponer claves al cliente. El texto se envía a `/chat` y la respuesta se lee en voz alta en español de Colombia. Falta integrar dictado y lectura al formulario de reporte, y probarlo dentro del WebView de iOS; si no funciona, usar un plugin nativo de Capacitor.
 
 **iOS (Alejandro).** Bundle ID `xyz.jcti.monitorsismico`, iOS 15 o superior, orígenes del WebView `capacitor://localhost` (iOS) y `https://localhost` (Android), ambos en `FRONTEND_ORIGIN`. `Info.plist` ya trae ubicación, cámara y fotos; faltan micrófono y reconocimiento de voz.
 
@@ -145,11 +157,14 @@ El único momento en que todos dependen de todos es C2 (integración). Un cambio
 Mensaje de arranque para pegar en una sesión, después de cargar este archivo: "Soy [nombre], frente [frente]. Mi carpeta es [carpeta]. Lee el contexto y los contratos de la sección 6. Tarea: [la del punto de control actual]. No toques otras carpetas; si un contrato debe cambiar, dímelo antes."
 
 ## 10. Plan 30–90 días (componente 4)
+
+> Punto de partida real: ya existen deduplicación con KPI medido, verificación de fotos, privacidad, métricas en vivo y transcripción de voz. La fase 1 se concentra en **offline, SMS, voz en el flujo, iOS y pruebas**, no en lo que ya está. Detalle en `docs/componentes/04-plan-30-90-dias.md`.
+
 | Fase | Plazo | Hito | Métrica de validación (por medir) |
 | --- | --- | --- | --- |
-| 1. Endurecer | días 1–30 | Offline, SMS y voz con pruebas automáticas; app iOS en TestFlight | Reportes sincronizados sin duplicados en un guion de pruebas fijo |
+| 1. Endurecer | días 1–30 | Offline, SMS y voz en el flujo de reporte con pruebas; app iOS en TestFlight | Reportes sincronizados sin duplicados en un guion de pruebas fijo |
 | 2. Piloto controlado | días 31–60 | Prueba con una UGR o un PMU en un simulacro | Tiempo desde el envío hasta verse en el mapa; reportes completados sin repreguntar |
-| 3. Ampliar | días 61–90 | Triaje (deduplicación, puntaje), PostGIS y alertas CAP | Falsos y duplicados detectados sobre un conjunto sintético etiquetado |
+| 3. Ampliar | días 61–90 | Puntaje de confiabilidad sobre la deduplicación existente, PostGIS y alertas CAP | Falsos y duplicados detectados sobre un conjunto sintético etiquetado |
 
 ## 11. Riesgos y decisiones abiertas
 - **SMS**: el proveedor, su costo y el soporte de webhooks aún no están elegidos; es la mayor incertidumbre de C1.
