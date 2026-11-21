@@ -3,7 +3,7 @@ import botImg from '../../assets/bot-sismico.webp'
 import { getVisitorId, request } from '../api/client'
 import { esSinRed, SIN_RED_BOT } from '../offline'
 import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
-import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
+import { contextoBot, guardarReporte, ubicacionGps, ubicacionParaBot } from '../botOfflineStore'
 import type { Store } from '../store'
 import { detectLocalCommand, detectWakeWord, isEchoOf, isNoise, type LocalCommand } from '../voice/wakeWord'
 import { transcribeAudio, type Transcription } from '../voice/transcribe'
@@ -162,13 +162,14 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store, sho
     // Un reporte empezado sin red se termina en modo básico aunque vuelva la señal.
     if (sinRedRef.current.paso !== 'libre' || navigator.onLine === false) return responderOffline(text)
     try {
+      const gps = await ubicacionParaBot(text)
       const data = await request<BotResponse>('/bot/chat', {
         method: 'POST',
         body: {
           message: text,
           session_id: sessionRef.current,
           history,
-          contexto: { ciudad, visitor_id: getVisitorId() || undefined, modo_voz: voiceOnRef.current },
+          contexto: { ciudad, visitor_id: getVisitorId() || undefined, modo_voz: voiceOnRef.current, ...(gps ?? {}) },
         },
       })
       if (data.session_id) sessionRef.current = data.session_id

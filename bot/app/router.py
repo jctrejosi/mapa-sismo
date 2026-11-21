@@ -48,6 +48,10 @@ _INTENCIONES: tuple[tuple[str, re.Pattern[str], tuple[str, ...]], ...] = tuple(
          r"\b(vivienda\w*|alojamiento\w*|arriendo|alquiler|alquilar|hospedaje|habitacion\w*|cuarto|"
          r"donde (dormir|quedarme|quedarnos)|casa para)\b",
          ("ofrecer_vivienda", "ver_viviendas")),
+        ("cercania",
+         r"\b(cerca de mi|cerquita|mas cerca\w*|cercan[oa]s?|a cuanto (queda|esta)|que tan lejos|como llego|"
+         r"como (puedo )?llegar|distancia|cuanto (me )?(demoro|tardo)|ruta (a|hacia))\b",
+         ("lugar_mas_cercano", "ver_puntos_apoyo")),
         ("punto",
          r"\b(puntos? de apoyo|albergue\w*|acopio|farmacia\w*|hospital\w*|veterinari\w*|fundacion\w*|"
          r"refugio\w*)\b",
