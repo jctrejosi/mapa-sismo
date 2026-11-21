@@ -309,6 +309,8 @@ p, li { font-size: 23px; line-height: 1.45; color: var(--muted); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
 .two ul { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
 .two li { font-size: 20px; color: #d6cdf0; padding-left: 26px; position: relative; }
+.two.three { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.two.three li { font-size: 18.5px; }
 .two li::before { content: ''; position: absolute; left: 0; top: 11px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); transform: rotate(45deg); }
 .risk { display: grid; grid-template-columns: 380px 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid var(--line); font-size: 21px; }
 .risk b { color: var(--text); }
@@ -451,7 +453,7 @@ aside.n { display: none; }
   </div>
   <div class="grow"></div>
   <div class="chips pop">
-    <span class="chip">Necesidades</span><span class="chip">Ofrecimientos</span><span class="chip">Puntos de apoyo</span><span class="chip">Eventos y brigadas</span><span class="chip">Daños con radicado</span><span class="chip">Mascotas</span><span class="chip">Centros oficiales</span><span class="chip">Buscador global</span><span class="chip">Datos abiertos</span><span class="chip gold">7 territorios + vista Colombia</span>
+    <span class="chip">Necesidades</span><span class="chip">Ofrecimientos</span><span class="chip">Puntos de apoyo</span><span class="chip">Eventos y brigadas</span><span class="chip">Daños con radicado</span><span class="chip">Mascotas</span><span class="chip">Centros oficiales</span><span class="chip">Buscador global</span><span class="chip">Datos abiertos</span><span class="chip gold">7 territorios + vista Colombia</span><span class="chip gold">Web · Android · iOS</span>
   </div>
   <aside class="n"><b>1:05–1:15.</b> «Una plataforma pública, sin cuentas, para tres personas: quien necesita, quien ayuda y quien coordina.» No leer las etiquetas: están para que el jurado vea el alcance.</aside>
 </section>
@@ -692,22 +694,28 @@ aside.n { display: none; }
 <section class="slide anexo" data-anexo>
   <div class="kicker in">Anexo 2 · Para preguntas</div>
   <h2 class="in">Qué hace cada app y por qué canal.</h2>
-  <div class="two">
-    <div class="card in" style="--c:#7c55ee"><h3>Web instalable (PWA)</h3><ul>
+  <div class="two three pop">
+    <div class="card" style="--c:#7c55ee"><h3>Web instalable (PWA)</h3><ul>
       <li>«Ayuda» manos libres, interrumpir a Sísmico y «detente»</li>
       <li>Voz sin red con Vosk (se descarga una vez)</li>
       <li>Cola offline, modo ahorro, modo oscuro</li>
       <li>Tablero de impacto y buscador global</li>
     </ul></div>
-    <div class="card in" style="--c:#f26a1b"><h3>APK Android 1.2.4</h3><ul>
+    <div class="card" style="--c:#f26a1b"><h3>APK Android 1.2.4</h3><ul>
       <li>Micrófono: reconocedor del teléfono → Vosk dentro de la app</li>
       <li>Bluetooth celular a celular, con confirmación (ACK)</li>
       <li>Nodo ESP32 por WiFi + celulares «cartero»</li>
       <li>3 apagados = SOS; búsqueda de SOS en segundo plano</li>
       <li>Se actualiza sola y verifica la descarga (SHA-256)</li>
     </ul></div>
+    <div class="card" style="--c:#4f8bff"><h3>App iOS nativa</h3><ul>
+      <li>El mismo código de la app móvil (Capacitor 8)</li>
+      <li>Micrófono: reconocedor de Apple → Vosk dentro de la app</li>
+      <li>Cola offline, modo ahorro y modo oscuro</li>
+      <li>GPS, micrófono y Bluetooth con los permisos de iOS</li>
+    </ul></div>
   </div>
-  <aside class="n">El ESP32 no tiene Bluetooth en este diseño: es punto de acceso WiFi (192.168.4.1, sismico.local) con cola en LittleFS, WebSocket y OTA.</aside>
+  <aside class="n">El ESP32 no tiene Bluetooth en este diseño: es punto de acceso WiFi (192.168.4.1, sismico.local) con cola en LittleFS, WebSocket y OTA. En iOS no aplican el gesto de 3 apagados, la búsqueda de SOS en segundo plano ni la autoactualización: son nativos de Android (y Apple no deja instalar fuera de la App Store).
 </section>
 
 <!-- Anexo 3 · Riesgos -->
