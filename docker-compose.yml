@@ -72,6 +72,13 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      # Vassago (WhatsApp Web). En el VPS vive en la red shared_edge; la URL
+      # interna no necesita auth. Para la URL pública se define VASSAGO_PASSWORD.
+      VASSAGO_URL: ${VASSAGO_URL:-http://vassago_whatsapp:10000}
+      VASSAGO_USER: ${VASSAGO_USER:-vassago}
+      VASSAGO_PASSWORD: ${VASSAGO_PASSWORD:-}
+      # Clave que Vassago manda en x-webhook-secret; igual a BOT_WEBHOOK_SECRET.
+      WHATSAPP_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET:-}
       # ── Groq: modelo del bot Sísmico, voz → texto y revisión de fotos ──
       # Sin estas variables el bot solo usa DeepSeek y la voz responde error.
       LLM_PROVIDERS: ${LLM_PROVIDERS:-groq,openrouter}
@@ -87,13 +94,6 @@ services:
       DUPLICADOS_VENTANA_HORAS: ${DUPLICADOS_VENTANA_HORAS:-72}
       DUPLICADOS_UMBRAL: ${DUPLICADOS_UMBRAL:-0.6}
       SEGUIMIENTO_ACTIVO: ${SEGUIMIENTO_ACTIVO:-false}
-      # Vassago (WhatsApp Web). En el VPS vive en la red shared_edge; la URL
-      # interna no necesita auth. Para la URL pública se define VASSAGO_PASSWORD.
-      VASSAGO_URL: ${VASSAGO_URL:-http://vassago_whatsapp:10000}
-      VASSAGO_USER: ${VASSAGO_USER:-vassago}
-      VASSAGO_PASSWORD: ${VASSAGO_PASSWORD:-}
-      # Clave que Vassago manda en x-webhook-secret; igual a BOT_WEBHOOK_SECRET.
-      WHATSAPP_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET:-}
     volumes:
       - monitor_uploads:/app/uploads
       # Estado del presupuesto de DeepSeek (por API key); persiste entre despliegues.
@@ -160,47 +160,6 @@ services:
       start_period: 15s
     logging: *default-logging
 
-  # WhatsApp por Vassago (WhatsApp Web). El repo se clona AL LADO de este:
-  #   /home/deploy/Vassago  (git clone -b Alvaro https://github.com/jctrejosi/Vassago.git)
-  # Solo en la red interna: /api/send no tiene clave, así que NO se publica a internet.
-  # El panel (/wa, para escanear el QR) queda solo en 127.0.0.1 del servidor:
-  #   ssh -L 10000:127.0.0.1:10000 deploy@<servidor>  →  http://localhost:10000/wa
-  vassago:
-    # Solo arranca con COMPOSE_PROFILES=whatsapp en .env (así el autodeploy no falla
-    # en un servidor sin el repo de Vassago clonado).
-    profiles: ["whatsapp"]
-    build:
-      context: ../Vassago/whatsapp_history
-    image: monitor-vassago:local
-    container_name: monitor_vassago
-    restart: unless-stopped
-    environment:
-      PORT: "10000"
-      # Base propia en el mismo Postgres (créala una vez: ver deploy/README.md).
-      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@db:5432/whatsapp_history
-      DATABASE_SSL: "0"
-      SESSION_ID: default
-      SESSION_SECRET: ${VASSAGO_SESSION_SECRET:-}
-      HEADLESS: "0"
-      BROWSER_VIEW: "1"
-      WWEBJS_AUTH_PATH: /data/.wwebjs_auth
-      WWEBJS_CACHE_PATH: /data/.wwebjs_cache
-      # Respuestas SÍ/NO del seguimiento → backend (misma clave en los dos lados).
-      BOT_WEBHOOK_URL: http://backend:3000/api/whatsapp/webhook
-      BOT_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET:-}
-      BOT_WEBHOOK_ALL: "1"
-    ports:
-      - "127.0.0.1:10000:10000"
-    volumes:
-      - monitor_wa_data:/data
-    shm_size: "1gb"
-    depends_on:
-      db:
-        condition: service_healthy
-    networks:
-      - internal
-    logging: *default-logging
-
 volumes:
   monitor_db_data:
     name: monitor_db_data
@@ -208,8 +167,6 @@ volumes:
     name: monitor_uploads
   monitor_bot_state:
     name: monitor_bot_state
-  monitor_wa_data:
-    name: monitor_wa_data
 
 networks:
   internal:
