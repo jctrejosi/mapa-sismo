@@ -35,7 +35,7 @@ export async function detectarNecesidad(
   const [sector] = await db.select().from(sectores).where(eq(sectores.id, n.sectorId)).limit(1);
   if (!sector) return null;
   const filas = await db
-    .select({ n: necesidades, lat: sectores.lat, lng: sectores.lng })
+    .select({ n: necesidades, lat: sectores.lat, lng: sectores.lng, lugar: sectores.nombre })
     .from(necesidades)
     .innerJoin(sectores, eq(sectores.id, necesidades.sectorId))
     .where(
@@ -48,18 +48,26 @@ export async function detectarNecesidad(
     .orderBy(desc(necesidades.createdAt))
     .limit(500);
 
-  const comparable = (x: typeof necesidades.$inferSelect, lat: string | null, lng: string | null): ReporteComparable => ({
+  // El formulario "Necesito ayuda" guarda la dirección como nombre del sector que crea
+  // ("Reporte de ayuda" si no la dieron): se suma al texto porque distingue casos vecinos.
+  const lugar = (nombre: string) => (nombre === 'Reporte de ayuda' ? '' : nombre);
+  const comparable = (
+    x: typeof necesidades.$inferSelect,
+    lat: string | null,
+    lng: string | null,
+    nombreSector: string,
+  ): ReporteComparable => ({
     id: x.id,
     tipo: x.tipo,
-    texto: x.descripcion ?? '',
+    texto: `${lugar(nombreSector)} ${x.descripcion ?? ''}`.trim(),
     telefono: x.telefonoReporta,
     sectorId: x.sectorId,
     lat: num(lat),
     lng: num(lng),
   });
   const dup = mejorDuplicado(
-    comparable(n, sector.lat, sector.lng),
-    filas.map((f) => comparable(f.n, f.lat, f.lng)),
+    comparable(n, sector.lat, sector.lng, sector.nombre),
+    filas.map((f) => comparable(f.n, f.lat, f.lng, f.lugar)),
     umbral(),
   );
   if (!dup) return null;

@@ -94,6 +94,9 @@ export const necesidades = pgTable(
     posibleDuplicadoDe: integer('posible_duplicado_de'),
     similitudDuplicado: numeric('similitud_duplicado', { precision: 3, scale: 2 }),
     senalesDuplicado: jsonb('senales_duplicado'),
+    // Verificación de la foto: huella sha256 (fotos repetidas) y análisis de Groq.
+    imagenHash: varchar('imagen_hash', { length: 64 }),
+    verificacionImagen: jsonb('verificacion_imagen'),
   },
   (t) => [index('idx_necesidades_sector').on(t.sectorId)],
 );
@@ -242,6 +245,9 @@ export const reportesDanos = pgTable(
     posibleDuplicadoDe: integer('posible_duplicado_de'),
     similitudDuplicado: numeric('similitud_duplicado', { precision: 3, scale: 2 }),
     senalesDuplicado: jsonb('senales_duplicado'),
+    // Verificación de la foto: huella sha256 (fotos repetidas) y análisis de Groq.
+    imagenHash: varchar('imagen_hash', { length: 64 }),
+    verificacionImagen: jsonb('verificacion_imagen'),
   },
   (t) => [
     uniqueIndex('uq_reportes_danos_radicado').on(t.radicado),

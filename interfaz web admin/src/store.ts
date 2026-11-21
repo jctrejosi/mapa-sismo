@@ -269,6 +269,9 @@ export function useStore() {
       return api.updateNecesidad(id, b as Record<string, unknown>)
     }, ciudad)
 
+  const descartarDuplicado = (tabla: 'necesidades' | 'reportes_danos', id: number): Promise<unknown> =>
+    mutate(() => api.descartarDuplicado(tabla, id), ciudad)
+
   const deleteNecesidad = (id: number): Promise<unknown> =>
     mutate(() => api.deleteNecesidad(id), ciudad)
 
@@ -395,7 +398,7 @@ export function useStore() {
     ...data,
     setSectores,
     addSector, updateSector, deleteSector,
-    addNecesidad, updateNecesidad, deleteNecesidad,
+    addNecesidad, updateNecesidad, deleteNecesidad, descartarDuplicado,
     addOfrecimiento, updateOfrecimiento, deleteOfrecimiento,
     addMascota, updateMascota, deleteMascota,
     addCentro, updateCentro, deleteCentro,

@@ -1,6 +1,7 @@
 import { Controller, Module, MessageEvent, Sse } from '@nestjs/common';
 import { EventEmitter } from 'events';
 import { Observable } from 'rxjs';
+import { ocultarDatos } from '../common/privacidad';
 
 /**
  * Bus de eventos de la aplicación. Cada creación relevante (sector,
@@ -18,7 +19,9 @@ export interface AppEventPayload {
 export const appEvents = new EventEmitter();
 
 export function emitAppEvent(e: AppEventPayload) {
-  appEvents.emit('event', e);
+  // El stream es público: sin los teléfonos privados (Ley 1581; ver common/privacidad.ts).
+  // Los eventos 'ayuda' llevan el voluntario, cuya clave es `telefono`.
+  appEvents.emit('event', { ...e, item: ocultarDatos(e.item, e.type === 'ayuda') });
 }
 
 @Controller()

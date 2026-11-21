@@ -27,6 +27,7 @@ import { notifyReporteWhatsapp, sendWhatsappText, toWhatsappNumber, whatsappConf
 import { registrarAuditoria } from '../common/audit';
 import { clasificarTipo } from '../common/clasificar';
 import { camposDuplicado, detectarNecesidad } from '../duplicados/duplicados.module';
+import { verificarImagen } from '../imagenes/imagenes.module';
 
 type NecesidadBody = {
   pin?: string;
@@ -96,6 +97,7 @@ class NecesidadesService {
       posible_duplicado_de: n.posibleDuplicadoDe ?? null,
       similitud_duplicado: n.similitudDuplicado == null ? null : Number(n.similitudDuplicado),
       senales_duplicado: (n.senalesDuplicado as unknown[] | null) ?? [],
+      verificacion_imagen: n.verificacionImagen ?? null,
       // El PIN nunca viaja en los listados públicos: se entrega solo al crear
       // (y el admin lo consulta por el endpoint protegido /admin/pins).
     };
@@ -155,6 +157,8 @@ class NecesidadesService {
       return null;
     });
     const n = { ...creada, ...camposDuplicado(dup) };
+    // Verificación de la foto en segundo plano (foto repetida + Groq); no retrasa la respuesta.
+    if (n.imagen) void verificarImagen(this.db, 'necesidades', n.id);
 
     const sectorRow = await this.db
       .select({ ciudad: sectores.ciudad })

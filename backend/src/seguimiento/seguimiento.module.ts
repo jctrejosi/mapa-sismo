@@ -40,6 +40,8 @@ import { sendWhatsappText, toWhatsappNumber, whatsappConfigured } from '../commo
  */
 
 const HORA_MS = 60 * 60 * 1000;
+/** Marca en auditoria.codigo de los cambios hechos por una respuesta de seguimiento. */
+export const CODIGO_AUDITORIA = 'wa-seguimiento';
 const DIA_MS = 24 * HORA_MS;
 
 /** Interpreta una respuesta de WhatsApp: SÍ/NO y, si viene, el código del reporte. */
@@ -178,6 +180,7 @@ class SeguimientoService implements OnModuleInit, OnModuleDestroy {
       datosPrevios: { estado: n.estado, prioridad: n.prioridad },
       datosNuevos: cambios,
       autor: 'usuario', // respondió quien reportó, por WhatsApp
+      codigo: CODIGO_AUDITORIA, // para contarlo en /api/metricas
     });
     emitAppEvent({
       type: 'necesidad',

@@ -5,9 +5,10 @@ import Modal from '../components/Modal'
 import ImageInput from '../components/ImageInput'
 import logoUn from '../../assets/logo-un.svg'
 import { restablecerPin, verPin, cityId, CITIES, listVisitas, visitasResumen, listAuditoria, clicsResumen, verifyAdmin, getIaConfig, saveIaKey, clearIaKey } from '../api'
-import type { IaConfig } from '../api'
+import type { IaConfig, Metricas } from '../api'
+import { getMetricas } from '../api'
 import { getAdminRol, getAdminPass, API_URL } from '../api/client'
-import type { Necesidad, ReporteDano } from '../api/types'
+import type { MarcasVerificacion, Necesidad, ReporteDano } from '../api/types'
 
 interface Props { store: Store }
 
@@ -71,6 +72,42 @@ const TAG: Record<string, string> = {
 
 const StatusTag = ({ v }: { v: string }) => <span className={`tag ${TAG[v] ?? 'tag-gray'}`}>{v.replace(/_/g, ' ')}</span>
 
+/** Marcas automáticas para el operador: posible duplicado y verificación de la foto. Decide el operador. */
+const ALERTA = { background: '#fdecea', color: '#b42318' }
+function Marcas({ r, onDescartar }: { r: MarcasVerificacion; onDescartar: () => void }) {
+  const v = r.verificacion_imagen
+  if (!r.posible_duplicado_de && !v) return null
+  return (
+    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+      {r.posible_duplicado_de && (
+        <span className="tag" style={ALERTA} title={(r.senales_duplicado ?? []).map(s => `• ${s.detalle}`).join('\n')}>
+          🔁 Posible duplicado de #{r.posible_duplicado_de} ({Math.round((r.similitud_duplicado ?? 0) * 100)} %)
+          <button className="btn btn-xs btn-outline" style={{ marginLeft: 6, padding: '0 6px' }} onClick={onDescartar}>No es duplicado</button>
+        </span>
+      )}
+      {v && (
+        <span
+          className={`tag ${v.estado === 'verificada' ? 'tag-green' : 'tag-gray'}`}
+          style={v.estado === 'sospechosa' ? ALERTA : undefined}
+          title={v.motivos.map(m => `• ${m}`).join('\n')}
+        >
+          {v.estado === 'verificada'
+            ? '🖼️ Foto verificada'
+            : v.estado === 'sin_verificar'
+              ? '🖼️ Foto sin verificar'
+              : v.tipo_imagen === 'generada_por_ia'
+                ? '🤖 Imagen generada con IA'
+                : v.repetida_de
+                  ? '⚠️ Foto repetida'
+                  : '⚠️ Foto sospechosa'}
+          {/* El puntaje es la confianza en que la foto es real y del lugar, no el nivel de sospecha. */}
+          {v.puntaje != null && ` · confianza ${Math.round(v.puntaje * 100)} %`}
+        </span>
+      )}
+    </div>
+  )
+}
+
 const TIPOS_PUNTO_APOYO = [
   'Farmacia / Dispensario', 'Banco de sangre', 'Veterinaria', 'Ancianato', 'Albergue',
   'Fundación', 'Centro de acopio', 'Líder de barrio', 'Hospital', 'ONG', 'Otro',
@@ -111,6 +148,50 @@ const fromLocalInput = (s: string) => {
   if (!s) return null
   const d = new Date(s)
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}
+
+/** Mediana en horas → valor y unidad legibles (minutos si es menos de 1 h). */
+function duracion(m: { valor: number | null; muestras: number }): { valor: number; sub: string } {
+  if (m.valor == null) return { valor: 0, sub: 'sin datos todavía' }
+  const enMin = m.valor < 1
+  return {
+    valor: enMin ? Math.round(m.valor * 60) : Math.round(m.valor * 10) / 10,
+    sub: `${enMin ? 'minutos' : 'horas'} · mediana de ${m.muestras} ${m.muestras === 1 ? 'caso' : 'casos'}`,
+  }
+}
+
+/** Impacto medido en vivo (GET /api/metricas). Cifras reales de la base, no estimadas. */
+function ImpactoMedido() {
+  const [m, setM] = useState<Metricas | null>(null)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    let vivo = true
+    const cargar = () => getMetricas().then(x => { if (vivo) { setM(x); setError(false) } }).catch(() => vivo && setError(true))
+    cargar()
+    const t = setInterval(cargar, 60_000)
+    return () => { vivo = false; clearInterval(t) }
+  }, [])
+  if (error && !m) return null
+  if (!m) return <p style={{ color: '#6b7280', fontSize: 13, margin: '8px 4px' }}>Calculando impacto…</p>
+  const atencion = duracion(m.atencion.mediana_horas_hasta_atencion)
+  const voluntario = duracion(m.atencion.mediana_horas_hasta_voluntario)
+  return (
+    <div className="card admin-section">
+      <div className="section-head">
+        <h2><span className="section-icon">📈</span>Impacto medido (en vivo)</h2>
+        <span style={{ fontSize: 12, color: '#6b7280' }}>Calculado desde la base de datos · {new Date(m.generado_en).toLocaleTimeString()}</span>
+      </div>
+      <div className="kpi-grid" style={{ padding: '4px 8px 12px' }}>
+        <KpiCard icon="📥" label="Reportes recibidos" value={m.reportes.necesidades + m.reportes.danos} tone="blue" sub={`${m.reportes.ultimas_24h} en las últimas 24 h`} />
+        <KpiCard icon="🔁" label="Posibles duplicados marcados" value={m.duplicados.marcados} tone="orange" sub={`${m.duplicados.porcentaje_marcados} % de los reportes · ${m.duplicados.descartados_por_operador} descartados por el operador`} />
+        <KpiCard icon="⚠️" label="Fotos sospechosas" value={m.fotos.sospechosas} tone="red" sub={`de ${m.fotos.analizadas} analizadas · ${m.fotos.repetidas} repetidas · ${m.fotos.generadas_ia} con marcas de IA`} />
+        <KpiCard icon="✅" label="Necesidades atendidas" value={m.atencion.necesidades_atendidas} tone="green" sub={`${m.atencion.porcentaje_atendidas} % del total`} />
+        <KpiCard icon="⏱️" label="Tiempo hasta la atención" value={atencion.valor} tone="yellow" sub={atencion.sub} />
+        <KpiCard icon="🙋" label="Tiempo hasta el primer voluntario" value={voluntario.valor} tone="yellow" sub={voluntario.sub} />
+        <KpiCard icon="💬" label="Seguimientos por WhatsApp" value={m.seguimiento.preguntas_enviadas} tone="blue" sub={`${m.seguimiento.respuestas_si} resueltas · ${m.seguimiento.respuestas_no} siguen sin resolver`} />
+      </div>
+    </div>
+  )
 }
 
 function KpiCard({ icon, label, value, tone = 'blue', sub, onClick }: { icon: string; label: string; value: number; tone?: string; sub?: string; onClick?: () => void }) {
@@ -248,7 +329,7 @@ export default function AdminPage({ store }: Props) {
     addPuntoApoyo, updatePuntoApoyo, deletePuntoApoyo,
     addEvento, updateEvento, deleteEvento,
     addNoticia, updateNoticia, deleteNoticia,
-    deleteVivienda, updateDano, deleteDano, loginAdmin, logoutAdmin
+    deleteVivienda, updateDano, deleteDano, loginAdmin, logoutAdmin, descartarDuplicado
   } = store
 
   const [section, setSection] = useState('resumen')
@@ -763,6 +844,7 @@ export default function AdminPage({ store }: Props) {
                     <TipoSelect value={n.tipo} groups={TIPOS_NECESIDAD_GRUPOS} onPick={v => updateNecesidad(n.id, { tipo: v })} />
                     {n.cantidad && <><br /><span style={{ color: '#6b7280', fontSize: 12 }}>{n.cantidad}</span></>}
                     <br /><span style={{ fontSize: 12, color: '#6b7280' }}>{n.descripcion?.slice(0, 90)}</span>
+                    <Marcas r={n} onDescartar={() => descartarDuplicado('necesidades', n.id)} />
                   </Td>
                   <Td>{n.responsable ? <StatusTag v="en_proceso" /> : n.estado === 'atendida' ? <StatusTag v="atendida" /> : <StatusTag v="urgente" />}</Td>
                   <Td><span className={`tag ${n.prioridad === 'alta' ? 'tag-red' : n.prioridad === 'media' ? 'tag-orange' : 'tag-gray'}`}>{n.prioridad}</span></Td>
@@ -930,7 +1012,10 @@ export default function AdminPage({ store }: Props) {
                   <Td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmtFecha(d.fecha)}</Td>
                   <Td><StatusTag v={d.estado} /></Td>
                   <Td><code style={{ fontSize: 12, background: '#f1f3f5', padding: '2px 6px', borderRadius: 6 }}>{d.radicado}</code></Td>
-                  <Td><span style={{ fontWeight: 600 }}>{d.tipo_inmueble}</span><br /><span style={{ fontSize: 12, color: '#6b7280' }}>{d.direccion.slice(0, 40)}</span></Td>
+                  <Td>
+                    <span style={{ fontWeight: 600 }}>{d.tipo_inmueble}</span><br /><span style={{ fontSize: 12, color: '#6b7280' }}>{d.direccion.slice(0, 40)}</span>
+                    <Marcas r={d} onDescartar={() => descartarDuplicado('reportes_danos', d.id)} />
+                  </Td>
                   <Td><span className={`tag ${d.nivel_percibido === 'colapso' || d.nivel_percibido === 'severo' ? 'tag-red' : d.nivel_percibido === 'moderado' ? 'tag-orange' : 'tag-gray'}`}>{d.nivel_percibido}</span></Td>
                   <Td>{d.nombre_reportante}<br /><span style={{ fontSize: 12, color: '#6b7280' }}>{d.telefono_reportante}</span>{d.cedula && <span style={{ fontSize: 11, color: '#9AA0AC', display: 'block' }}>CC: {d.cedula}</span>}</Td>
                   <Td>
@@ -1383,6 +1468,8 @@ export default function AdminPage({ store }: Props) {
             <KpiCard icon="👥" label="Visitas al sitio" value={visitasKpi.total} tone="yellow" sub={`hoy ${visitasKpi.hoy} · ${visitasKpi.unicos} visitantes únicos`} onClick={() => { setSearch(''); setSection('visitas') }} />
           )}
         </div>
+
+        <ImpactoMedido />
 
         <div className="card admin-section">
           <div className="section-head">

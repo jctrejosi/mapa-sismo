@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { PrivacidadInterceptor } from './common/privacidad';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppThrottlerGuard } from './common/throttler.guard';
 import { DatabaseModule } from './db/database';
@@ -26,6 +27,8 @@ import { VoluntariosModule } from './voluntarios/voluntarios.module';
 import { BuscarModule } from './buscar/buscar.module';
 import { ClicsModule } from './clics/clics.module';
 import { PublicoModule } from './publico/publico.module';
+import { ImagenesModule } from './imagenes/imagenes.module';
+import { MetricasModule } from './metricas/metricas.module';
 import { AjustesModule } from './ajustes/ajustes.module';
 import { Co2Module } from './co2/co2.module';
 import { SeguimientoModule } from './seguimiento/seguimiento.module';
@@ -61,6 +64,8 @@ import { DuplicadosModule } from './duplicados/duplicados.module';
     BuscarModule,
     ClicsModule,
     PublicoModule,
+    ImagenesModule,
+    MetricasModule,
     AjustesModule,
     Co2Module,
     SeguimientoModule,
@@ -71,6 +76,8 @@ import { DuplicadosModule } from './duplicados/duplicados.module';
       provide: APP_GUARD,
       useClass: AppThrottlerGuard,
     },
+    // Ley 1581: oculta los teléfonos privados en las respuestas públicas (ver common/privacidad.ts)
+    { provide: APP_INTERCEPTOR, useClass: PrivacidadInterceptor },
   ],
 })
 export class AppModule {}
