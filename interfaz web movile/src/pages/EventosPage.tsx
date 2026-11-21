@@ -7,6 +7,7 @@ import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import { ICONO_PUNTO_APOYO } from '../data/mock'
 import { uploadImage } from '../api'
+import SaverImg from '../components/SaverImg'
 
 // Marcador UN (verde institucional) en lugar del pin azul por defecto de Leaflet.
 const UN_MARKER = L.divIcon({
@@ -62,7 +63,7 @@ function MiniMap({ lat, lng, onChange }: { lat: number; lng: number; onChange: (
     }
   }, [lat, lng])
 
-  return <div ref={mapRef} style={{ height: 220, width: '100%', borderRadius: 10, border: '1px solid #e1e4e9', marginTop: 8, zIndex: 1 }} />
+  return <div ref={mapRef} style={{ height: 220, width: '100%', borderRadius: 10, border: '1px solid var(--c-border)', marginTop: 8, zIndex: 1 }} />
 }
 
 /** Mapa con los marcadores de todos los eventos (color del punto de apoyo; los vigentes titilan). */
@@ -85,7 +86,7 @@ function MapaEventos({ eventos, fmtPeriodo }: { eventos: any[]; fmtPeriodo: (e: 
       const lat = Number(e.lat)
       const lng = Number(e.lng)
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return
-      const color = e.punto?.color ?? '#5f7a1a'
+      const color = e.punto?.color ?? 'var(--c-brand-text)'
       const img = e.punto?.imagen ?? ''
       const vigente = e.activo && now >= (e.fecha_inicio ? new Date(e.fecha_inicio).getTime() : 0) && now <= (e.fecha_fin ? new Date(e.fecha_fin).getTime() : Infinity)
       const icon = L.divIcon({
@@ -100,10 +101,10 @@ function MapaEventos({ eventos, fmtPeriodo }: { eventos: any[]; fmtPeriodo: (e: 
         <div style="min-width:200px;max-width:260px">
           <span style="background:${vigente ? '#f0f5e4' : '#f1f3f5'};color:${vigente ? '#647e1e' : '#6b7280'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${vigente ? '🟢 VIGENTE' : '⚪ INACTIVO'}</span>
           <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">📅 ${e.titulo}</h4>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">🏪 ${e.punto?.nombre ?? 'Punto de apoyo'}</p>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">🕒 ${fmtPeriodo(e)}</p>
-          ${e.direccion ? `<p style="font-size:12px;color:#6b7280;margin:0 0 6px">📍 ${e.direccion}</p>` : ''}
-          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:#f3f6e9;color:#5f7a1a;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🏪 ${e.punto?.nombre ?? 'Punto de apoyo'}</p>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🕒 ${fmtPeriodo(e)}</p>
+          ${e.direccion ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 6px">📍 ${e.direccion}</p>` : ''}
+          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -116,7 +117,7 @@ function MapaEventos({ eventos, fmtPeriodo }: { eventos: any[]; fmtPeriodo: (e: 
   }, [])
 
   return (
-    <div style={{ border: '1.5px solid #e1e4e9', borderRadius: 10, overflow: 'hidden' }}>
+    <div style={{ border: '1.5px solid var(--c-border)', borderRadius: 10, overflow: 'hidden' }}>
       <div ref={mapRef} style={{ height: 420, width: '100%' }} />
     </div>
   )
@@ -149,8 +150,8 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
           <h4 style="margin:0 0 4px;font-size:14px;font-weight:700">${emoji} ${punto.nombre}</h4>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">${punto.tipo}</p>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">📍 ${punto.direccion || ''}</p>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${punto.tipo}</p>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${punto.direccion || ''}</p>
           ${punto.telefono ? `<p style="font-size:12px;margin:0">📞 ${punto.telefono}</p>` : ''}
         </div>
       `, { maxWidth: 280 })
@@ -162,7 +163,7 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
       const elat = Number(e.lat)
       const elng = Number(e.lng)
       if (!Number.isFinite(elat) || !Number.isFinite(elng)) return
-      const color = e.punto?.color ?? punto?.color ?? '#5f7a1a'
+      const color = e.punto?.color ?? punto?.color ?? 'var(--c-brand-text)'
       const img = e.punto?.imagen ?? ''
       const vigente = e.activo && now >= (e.fecha_inicio ? new Date(e.fecha_inicio).getTime() : 0) && now <= (e.fecha_fin ? new Date(e.fecha_fin).getTime() : Infinity)
       const icon = L.divIcon({
@@ -177,8 +178,8 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
         <div style="min-width:190px;max-width:250px">
           <span style="background:${vigente ? '#f0f5e4' : '#f1f3f5'};color:${vigente ? '#647e1e' : '#6b7280'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${vigente ? '🟢 VIGENTE' : '⚪ INACTIVO'}</span>
           <h4 style="margin:6px 0 4px;font-size:13.5px;font-weight:700">📅 ${e.titulo}</h4>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">🕒 ${fmtPeriodo(e)}</p>
-          <a href="https://maps.google.com/?q=${elat},${elng}" target="_blank" rel="noreferrer" style="display:inline-block;background:#f3f6e9;color:#5f7a1a;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🕒 ${fmtPeriodo(e)}</p>
+          <a href="https://maps.google.com/?q=${elat},${elng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
         </div>
       `, { maxWidth: 270 })
       bounds.push([elat, elng])
@@ -191,7 +192,7 @@ function MapaPunto({ punto, eventos, fmtPeriodo }: { punto: any; eventos: any[];
   }, [])
 
   return (
-    <div style={{ border: '1.5px solid #e1e4e9', borderRadius: 10, overflow: 'hidden' }}>
+    <div style={{ border: '1.5px solid var(--c-border)', borderRadius: 10, overflow: 'hidden' }}>
       <div ref={mapRef} style={{ height: 420, width: '100%' }} />
     </div>
   )
@@ -433,12 +434,12 @@ export default function EventosPage({ store }: Props) {
   }
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>📅 Eventos</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>📅 Eventos</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>
               Actividades temporales de la red de Monitor sísmico en {ciudad}. Para crearlos necesitas el PIN del punto de apoyo que los organiza.
             </p>
           </div>
@@ -483,7 +484,7 @@ export default function EventosPage({ store }: Props) {
         </div>
 
         {items.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 48, color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
             <p style={{ fontSize: 36 }}>📅</p>
             <p>No hay eventos registrados en {ciudad} todavía.</p>
           </div>
@@ -529,12 +530,12 @@ export default function EventosPage({ store }: Props) {
                       style={{
                         display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
                         cursor: 'pointer', userSelect: 'none', padding: '10px 14px', borderRadius: 10,
-                        background: abierto ? '#eef1ea' : '#fff', border: '1px solid #e1e4e9',
+                        background: abierto ? 'var(--c-tint-1)' : 'var(--c-surface)', border: '1px solid var(--c-border)',
                         boxShadow: '0 1px 3px rgba(0,0,0,0.04)', transition: 'background .15s',
                       }}
                     >
-                      <span style={{ width: 14, height: 14, borderRadius: '50%', background: punto?.color ?? '#5f7a1a', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px #e1e4e9' }} />
-                      <h2 style={{ fontSize: 15, fontWeight: 800, color: '#1f2430', margin: 0, flex: 1 }}>
+                      <span style={{ width: 14, height: 14, borderRadius: '50%', background: punto?.color ?? '#5f7a1a', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)' }} />
+                      <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--c-text)', margin: 0, flex: 1 }}>
                         {punto ? `${ICONO_PUNTO_APOYO[punto.tipo] ?? '🏪'} ${punto.nombre}` : '🏪 Puntos de apoyo'}
                       </h2>
                       {punto && (
@@ -550,10 +551,10 @@ export default function EventosPage({ store }: Props) {
                       {punto?.tipo && (
                         <span className="tag tag-blue" style={{ fontSize: 10.5 }}>{ICONO_PUNTO_APOYO[punto.tipo] ?? '🏪'} {punto.tipo}</span>
                       )}
-                      <span style={{ fontSize: 11.5, color: '#9AA0AC' }}>
+                      <span style={{ fontSize: 11.5, color: 'var(--c-subtle)' }}>
                         {eventos.length} evento{eventos.length === 1 ? '' : 's'}
                       </span>
-                      <span style={{ fontSize: 13, color: '#5f7a1a', transition: 'transform .15s', transform: abierto ? 'rotate(90deg)' : 'rotate(0deg)' }}>▶</span>
+                      <span style={{ fontSize: 13, color: 'var(--c-brand-text)', transition: 'transform .15s', transform: abierto ? 'rotate(90deg)' : 'rotate(0deg)' }}>▶</span>
                     </div>
                     {abierto && (
                       <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', marginTop: 12 }}>
@@ -563,23 +564,23 @@ export default function EventosPage({ store }: Props) {
                             <div key={e.id} className="card card-hover">
                               <div style={{ padding: 16 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                                  <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: '#1f2430' }}>{e.titulo}</h3>
+                                  <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: 'var(--c-text)' }}>{e.titulo}</h3>
                                   <span className={`tag ${vigente ? 'tag-green' : 'tag-gray'}`} style={{ fontSize: 10.5 }}>
                                     {vigente ? '🟢 Vigente' : '⚪ Inactivo'}
                                   </span>
                                 </div>
-                                <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 8px' }}>
+                                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 8px' }}>
                                   🕒 {fmtPeriodo(e)}
                                 </p>
-                                {e.descripcion && <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 4px' }}>{e.descripcion}</p>}
-                                {e.direccion && <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 10px' }}>📍 {e.direccion}</p>}
+                                {e.descripcion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>{e.descripcion}</p>}
+                                {e.direccion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 10px' }}>📍 {e.direccion}</p>}
                                 {e.imagenes && e.imagenes.length > 0 && (
                                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 10px' }}>
                                     {e.imagenes.map((img, i) => {
                                       const desc = e.evidencias?.[i]?.descripcion ?? `Evidencia ${i + 1}`
                                       return (
                                         <a key={i} href={img} target="_blank" rel="noreferrer" title={desc} style={{ position: 'relative', display: 'inline-block', textDecoration: 'none' }}>
-                                          <img src={img} alt={desc} style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 6, border: '1px solid #e1e4e9' }} />
+                                          <SaverImg src={img} alt={desc} style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--c-border)' }} />
                                           <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.55)', color: '#fff', fontSize: 9, padding: '1px 4px', borderRadius: '0 0 6px 6px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{desc}</span>
                                         </a>
                                       )
@@ -641,9 +642,9 @@ export default function EventosPage({ store }: Props) {
             {eForm.evidencias.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
                 {eForm.evidencias.map((ev, i) => (
-                  <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid #e1e4e9', borderRadius: 10, padding: 8, background: '#fafbfc' }}>
+                  <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid var(--c-border)', borderRadius: 10, padding: 8, background: 'var(--c-gray-bg-2)' }}>
                     <div style={{ position: 'relative', flexShrink: 0 }}>
-                      <img src={ev.url} alt={`Evidencia ${i + 1}`} style={{ width: 84, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid #e1e4e9' }} />
+                      <SaverImg src={ev.url} alt={`Evidencia ${i + 1}`} style={{ width: 84, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--c-border)' }} />
                       <button
                         type="button"
                         onClick={() => quitarEvidencia(i)}
@@ -659,7 +660,7 @@ export default function EventosPage({ store }: Props) {
                         placeholder={`Describe esta evidencia (obligatorio)…`}
                         style={{ fontSize: 13 }}
                       />
-                      <span style={{ fontSize: 11, color: ev.descripcion.trim() ? '#647e1e' : '#5f7a1a' }}>
+                      <span style={{ fontSize: 11, color: ev.descripcion.trim() ? 'var(--c-brand-text)' : 'var(--c-brand-text)' }}>
                         {ev.descripcion.trim() ? '✓ Descripción lista' : '⚠️ La descripción es obligatoria'}
                       </span>
                     </div>
@@ -674,7 +675,7 @@ export default function EventosPage({ store }: Props) {
             >
               📎 Adjuntar evidencia
             </button>
-            <span style={{ fontSize: 11.5, color: '#9AA0AC', display: 'block', marginTop: 6 }}>
+            <span style={{ fontSize: 11.5, color: 'var(--c-subtle)', display: 'block', marginTop: 6 }}>
               JPG, PNG, WEBP — adjunta una foto de la actividad y escribe qué muestra (la descripción es obligatoria).
             </span>
             <input ref={evidenciaRef} type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={handleEvidencia} />
@@ -687,7 +688,7 @@ export default function EventosPage({ store }: Props) {
           )}
           {showForm.id && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-              <span style={{ width: 12, height: 12, borderRadius: '50%', background: showForm.punto?.color ?? '#5f7a1a', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px #e1e4e9' }} />
+              <span style={{ width: 12, height: 12, borderRadius: '50%', background: showForm.punto?.color ?? '#5f7a1a', flexShrink: 0, border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)' }} />
               <span style={{ fontSize: 13.5, fontWeight: 600 }}>
                 {ICONO_PUNTO_APOYO[showForm.punto?.tipo ?? ''] ?? '🏪'} {showForm.punto?.nombre} · {showForm.punto?.tipo}
               </span>
@@ -699,7 +700,7 @@ export default function EventosPage({ store }: Props) {
           </div>
           <div className="form-group">
             <label className="form-label">Ubicación en el mapa <span className="req">*</span></label>
-            <span style={{ fontSize: 11.5, color: '#6b7280', display: 'block', marginBottom: 4 }}>
+            <span style={{ fontSize: 11.5, color: 'var(--c-muted)', display: 'block', marginBottom: 4 }}>
               Arrastra el marcador o haz clic en el mapa donde ocurre el evento.
             </span>
             <MiniMap lat={eForm.lat} lng={eForm.lng} onChange={onMapPick} />
@@ -714,7 +715,7 @@ export default function EventosPage({ store }: Props) {
               <input className="form-input" type="datetime-local" value={eForm.fechaFin} onChange={e => setEForm(p => ({ ...p, fechaFin: e.target.value }))} />
             </div>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0 4px', cursor: 'pointer', fontSize: 14, fontWeight: 600, color: '#1f2430' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0 4px', cursor: 'pointer', fontSize: 14, fontWeight: 600, color: 'var(--c-text)' }}>
             <input type="checkbox" checked={eForm.activo} onChange={e => setEForm(p => ({ ...p, activo: e.target.checked }))} style={{ width: 18, height: 18 }} />
             Evento activo (visible en el mapa mientras esté dentro del período)
           </label>
@@ -730,7 +731,7 @@ export default function EventosPage({ store }: Props) {
       {/* Eliminar con PIN */}
       {deleteTarget && (
         <Modal title={`🗑 Eliminar evento: ${deleteTarget.titulo}`} onClose={() => setDeleteTarget(null)} onConfirm={submitDelete} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Ingresa el código de 4 dígitos que se te dio al publicar para eliminar este evento.
           </p>
           <div className="form-group">
@@ -748,11 +749,11 @@ export default function EventosPage({ store }: Props) {
           {(() => {
             const activos = items.filter(isVigente)
             return activos.length === 0 ? (
-              <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>No hay eventos activos para mostrar con el filtro actual.</p>
+              <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay eventos activos para mostrar con el filtro actual.</p>
             ) : (
               <>
                 <MapaEventos eventos={activos} fmtPeriodo={fmtPeriodo} />
-                <p style={{ fontSize: 11.5, color: '#9AA0AC', margin: '8px 0 0' }}>
+                <p style={{ fontSize: 11.5, color: 'var(--c-subtle)', margin: '8px 0 0' }}>
                   Solo se muestran los eventos activos ({activos.length}).
                 </p>
               </>
@@ -769,7 +770,7 @@ export default function EventosPage({ store }: Props) {
             eventos={eventos.filter(e => matchesCiudad(e.ciudad) && String(e.punto?.id) === String(mapaPunto.id))}
             fmtPeriodo={fmtPeriodo}
           />
-          <p style={{ fontSize: 11.5, color: '#9AA0AC', margin: '8px 0 0' }}>
+          <p style={{ fontSize: 11.5, color: 'var(--c-subtle)', margin: '8px 0 0' }}>
             📍 {mapaPunto.direccion || 'Sin dirección'} · 📞 {mapaPunto.telefono || '—'} · {eventos.filter(e => matchesCiudad(e.ciudad) && String(e.punto?.id) === String(mapaPunto.id)).length} evento(s)
           </p>
         </Modal>

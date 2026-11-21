@@ -6,7 +6,22 @@
          CSS usa env(safe-area-inset-*) para no quedar bajo la barra de estado. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Tema: se aplica antes de pintar para evitar el destello claro. La lógica
+         completa (y el botón) están en src/theme.ts; mantén ambos en sincronía. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cr_theme');
+          if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+          var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#1c2119' : '#ffffff');
+          var sv = localStorage.getItem('cr_saver'), cn = navigator.connection;
+          if (sv === 'on' || (sv !== 'off' && cn && (cn.saveData || cn.effectiveType === 'slow-2g' || cn.effectiveType === '2g'))) document.documentElement.setAttribute('data-saver', 'on');
+        } catch (e) { /* sin almacenamiento: se sigue al sistema */ }
+      })();
+    </script>
     <meta name="format-detection" content="telephone=no" />
     <title>Monitor sísmico</title>
   </head>

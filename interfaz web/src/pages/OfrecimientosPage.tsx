@@ -7,6 +7,7 @@ import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { reverseGeocode } from '../api/geo'
+import SaverImg from '../components/SaverImg'
 
 interface Props { store: Store }
 
@@ -119,12 +120,12 @@ export default function OfrecimientosPage({ store }: Props) {
   }
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>🤝 Ofrecimientos de ayuda</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🤝 Ofrecimientos de ayuda</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>
               Ayuda que la comunidad ofrece en {ciudad}
             </p>
           </div>
@@ -163,7 +164,7 @@ export default function OfrecimientosPage({ store }: Props) {
         </div>
 
         {items.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 40, color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: 40, color: 'var(--c-muted)' }}>
             <p style={{ fontSize: 32 }}>🤝</p>
             <p>No hay ofrecimientos con este filtro en {ciudad}.</p>
           </div>
@@ -177,7 +178,7 @@ export default function OfrecimientosPage({ store }: Props) {
               <div key={o.id} className="card card-hover" style={{ opacity: isEntregado ? 0.6 : 1 }}>
                 {o.imagen && (
                   <a href={o.imagen} target="_blank" rel="noreferrer">
-                    <img src={o.imagen} alt="Foto" style={{ width: '100%', height: 160, objectFit: 'cover' }} />
+                    <SaverImg src={o.imagen} alt="Foto" style={{ width: '100%', height: 160, objectFit: 'cover' }} />
                   </a>
                 )}
                 <div style={{ padding: 16 }}>
@@ -185,8 +186,8 @@ export default function OfrecimientosPage({ store }: Props) {
                     <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>{o.tipo} — {o.cantidad}</h3>
                     {getTag(o)}
                   </div>
-                  {o.descripcion && <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 8px' }}>{o.descripcion}</p>}
-                  <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 10px' }}>
+                  {o.descripcion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 8px' }}>{o.descripcion}</p>}
+                  <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}>
                     📞 Ofrece: <strong>{o.nombre_ofrece}</strong> · {o.telefono_ofrece} · {fmtFecha(o.fecha)}
                   </p>
                   {isReservado && o.reservado_por && (
@@ -228,7 +229,7 @@ export default function OfrecimientosPage({ store }: Props) {
                 }}
               />
               {pForm.lat && pForm.lng && (
-                <p style={{ fontSize: 11.5, color: '#6b7280', marginTop: 6 }}>
+                <p style={{ fontSize: 11.5, color: 'var(--c-muted)', marginTop: 6 }}>
                   📍 {ubicacionTxt || `${pForm.lat.toFixed(5)}, ${pForm.lng.toFixed(5)}`}
                 </p>
               )}

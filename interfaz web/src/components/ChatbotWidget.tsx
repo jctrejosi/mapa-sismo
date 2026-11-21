@@ -248,8 +248,8 @@ export default function ChatbotWidget({ ciudad }: Props) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <img src={botImg} alt="Anay" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 15, color: '#5f7a1a' }}>Anay</div>
-                  <div style={{ fontSize: 11, color: listenerError ? '#b42318' : '#647e1e' }} role="status" aria-live="polite">
+                  <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Anay</div>
+                  <div style={{ fontSize: 11, color: listenerError ? '#b42318' : 'var(--c-brand-text)' }} role="status" aria-live="polite">
                     {voiceOn ? `🎙️ ${listenerError ?? (voiceStatus || 'Modo voz')}` : '● En línea — Monitor sísmico'}
                   </div>
                 </div>
@@ -264,7 +264,7 @@ export default function ChatbotWidget({ ciudad }: Props) {
               >
                 🎙️
               </button>
-              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: '#9AA0AC', padding: '0 2px', lineHeight: 1 }} aria-label="Cerrar chat">
+              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--c-subtle)', padding: '0 2px', lineHeight: 1 }} aria-label="Cerrar chat">
                 ✕
               </button>
             </div>

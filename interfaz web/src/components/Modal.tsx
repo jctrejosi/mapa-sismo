@@ -18,8 +18,8 @@ export default function Modal({ title, onClose, onConfirm, confirmLabel = 'Guard
     <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal-box" style={{ maxWidth: wide ? 600 : 460 }}>
         <div className="modal-header">
-          <h3 style={{ fontSize: 17, fontWeight: 700, color: '#1f2430', margin: 0 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: '#9AA0AC', padding: 0, lineHeight: 1 }}>✕</button>
+          <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--c-text)', margin: 0 }}>{title}</h3>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--c-subtle)', padding: 0, lineHeight: 1 }}>✕</button>
         </div>
         <div className="modal-body">{children}</div>
         {onConfirm && (

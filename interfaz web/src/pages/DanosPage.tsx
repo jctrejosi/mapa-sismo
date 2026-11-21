@@ -5,6 +5,7 @@ import * as api from '../api'
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
+import SaverImg from '../components/SaverImg'
 
 interface Props { store: Store }
 
@@ -120,9 +121,9 @@ export default function DanosPage({ store }: Props) {
 
   if (!showDanos) {
     return (
-      <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+      <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
         <div className="page-container" style={{ maxWidth: 600 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', marginBottom: 16 }}>🏚️ Reporte de daños (Manizales)</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', marginBottom: 16 }}>🏚️ Reporte de daños (Manizales)</h1>
           <div className="alert-yellow">
             <strong>⚠️ Esta función solo está disponible en Manizales</strong>
             <p style={{ margin: '8px 0 0', fontSize: 13 }}>
@@ -138,7 +139,7 @@ export default function DanosPage({ store }: Props) {
   const nivelColor: Record<string, string> = { leve: 'tag-orange', moderado: 'tag-red', severo: 'tag-red', colapso: 'tag-red' }
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="alert-red" style={{ borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderTop: 'none' }}>
         <strong>⚠️ Esto NO es un canal de emergencia.</strong> Si hay riesgo de colapso o personas atrapadas, llama al <strong>📞 123</strong>.
       </div>
@@ -146,8 +147,8 @@ export default function DanosPage({ store }: Props) {
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>🏚️ Daños estructurales</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>{ciudad} · Los marcadores aparecen en la capa Daños del Mapa principal</p>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🏚️ Daños estructurales</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>{ciudad} · Los marcadores aparecen en la capa Daños del Mapa principal</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn-outline btn-sm" onClick={() => setShowConsultar(true)}>🔎 Consultar radicado</button>
@@ -162,7 +163,7 @@ export default function DanosPage({ store }: Props) {
         </div>
 
         {filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 48, color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
             <p style={{ fontSize: 36 }}>🏚️</p>
             <p>No hay reportes con este filtro en {ciudad}.</p>
           </div>
@@ -173,7 +174,7 @@ export default function DanosPage({ store }: Props) {
             <div key={d.id} className="card">
               {d.imagen && (
                 <a href={d.imagen} target="_blank" rel="noreferrer">
-                  <img src={d.imagen} alt="Foto daño" style={{ width: '100%', height: 150, objectFit: 'cover' }} />
+                  <SaverImg src={d.imagen} alt="Foto daño" style={{ width: '100%', height: 150, objectFit: 'cover' }} />
                 </a>
               )}
               <div style={{ padding: 16 }}>
@@ -185,14 +186,14 @@ export default function DanosPage({ store }: Props) {
                     {d.nivel_percibido.toUpperCase()}
                   </span>
                 </div>
-                <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 4px', color: '#1f2430' }}>{d.tipo_inmueble}</h3>
-                <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 4px' }}>📍 {d.direccion}</p>
-                <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 4px' }}>
+                <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 4px', color: 'var(--c-text)' }}>{d.tipo_inmueble}</h3>
+                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 4px' }}>📍 {d.direccion}</p>
+                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 4px' }}>
                   {d.habitado === 'si' ? '🏠 Habitado' : d.habitado === 'evacuado' ? '⚠️ Evacuado' : '🔒 Desocupado'} · {fmtFecha(d.fecha)}
                 </p>
-                {d.descripcion && <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 8px' }}>{d.descripcion}</p>}
+                {d.descripcion && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 8px' }}>{d.descripcion}</p>}
                 {d.resultado_visita && (
-                  <p style={{ fontSize: 12, color: '#647e1e', margin: '4px 0 0' }}>✅ {d.resultado_visita}</p>
+                  <p style={{ fontSize: 12, color: 'var(--c-brand-text)', margin: '4px 0 0' }}>✅ {d.resultado_visita}</p>
                 )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                   {d.telefono_reportante && (
@@ -276,19 +277,19 @@ export default function DanosPage({ store }: Props) {
           </div>
           <button className="btn btn-primary" style={{ width: '100%', marginBottom: 16 }} onClick={handleConsultar}>Consultar</button>
           {consultaResult && (
-            <div style={{ background: '#f4f5f7', borderRadius: 8, padding: 14 }}>
+            <div style={{ background: 'var(--c-bg)', borderRadius: 8, padding: 14 }}>
               <span className={`tag ${consultaResult.estado === 'pendiente' ? 'tag-red' : consultaResult.estado === 'visita_programada' ? 'tag-orange' : 'tag-green'}`} style={{ marginBottom: 8, display: 'inline-block' }}>
                 {consultaResult.estado === 'pendiente' ? '⚪ Pendiente' : consultaResult.estado === 'visita_programada' ? '🟢 Visita programada' : '✅ Visitado'}
               </span>
               <p style={{ fontSize: 14, margin: '8px 0 4px' }}><strong>{consultaResult.tipo_inmueble}</strong> — {consultaResult.direccion}</p>
-              <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 4px' }}>Nivel: {consultaResult.nivel_percibido} · {fmtFecha(consultaResult.fecha)}</p>
+              <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>Nivel: {consultaResult.nivel_percibido} · {fmtFecha(consultaResult.fecha)}</p>
               {consultaResult.fecha_visita && (
-                <p style={{ fontSize: 13, color: '#647e1e', margin: '0 0 4px' }}>📅 Visita: {consultaResult.fecha_visita}</p>
+                <p style={{ fontSize: 13, color: 'var(--c-brand-text)', margin: '0 0 4px' }}>📅 Visita: {consultaResult.fecha_visita}</p>
               )}
               {consultaResult.resultado_visita ? (
-                <p style={{ fontSize: 13, color: '#647e1e', margin: 0 }}>✅ {consultaResult.resultado_visita}</p>
+                <p style={{ fontSize: 13, color: 'var(--c-brand-text)', margin: 0 }}>✅ {consultaResult.resultado_visita}</p>
               ) : (
-                <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>Aún sin resultado de visita.</p>
+                <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>Aún sin resultado de visita.</p>
               )}
             </div>
           )}
@@ -305,7 +306,7 @@ export default function DanosPage({ store }: Props) {
         >
           {editStep === 'radicado' ? (
             <>
-              <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+              <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
                 Ingresa el número de radicado que se te dio al publicar para poder editar.
               </p>
               <div className="form-group">
