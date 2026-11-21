@@ -187,7 +187,7 @@ def test_modelo_saturado_da_respuesta_util_y_no_pierde_el_pendiente(monkeypatch)
 
     monkeypatch.setattr(deepseek, "_call_chat", saturado)
     r = chat("Hay personas atrapadas en un derrumbe en Palermo")
-    assert "123" in r["reply"] and r["payload"]["accion"]["pagina"] == "reportes"
+    assert "123" in r["reply"] and r["payload"]["accion"]["pagina"] == "necesito_ayuda"
 
     pendiente = confirmacion.Pendiente("realizar_reporte", {}, {}, "¿Está bien?", ("Descripción: x.",), 1e18)
     confirmacion._PENDIENTES["s-efi"] = pendiente

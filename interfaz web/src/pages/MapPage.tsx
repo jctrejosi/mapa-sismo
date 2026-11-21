@@ -101,7 +101,7 @@ const ESTADOS_OPCIONES: Record<string, { value: string; label: string }[]> = {
   ],
 }
 
-interface Props { store: Store; setPage: (p: string) => void; openReportes?: number }
+interface Props { store: Store; setPage: (p: string) => void; openReportes?: number; openAyuda?: number }
 
 /**
  * Geocodificación inversa: lat/lng → dirección legible (calle/carrera/número,
@@ -257,7 +257,7 @@ function DetailImageCarousel({ images }: { images: string[] }) {
 }
 
 
-export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
+export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 0 }: Props) {
   const { ciudad, sectores, necesidades, puntosApoyo, eventos, mascotas, danos, noticias, ofrecimientos, viviendas, zonasCo2,
     notificaciones, markAllRead,
     addSector, addNecesidad, addMascota, addDano, updateNecesidad, registrarVoluntario, getSectorEstado,
@@ -312,6 +312,10 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
   useEffect(() => {
     if (openReportes > 0) setReportesModalOpen(true)
   }, [openReportes])
+  useEffect(() => {
+    if (openAyuda > 0) handleNecesitoAyuda()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openAyuda])
   // Voluntarios registrados para el reporte del detalle abierto
   const [detailHelpers, setDetailHelpers] = useState<any[]>([])
   // 🔍 Buscador de reportes por PIN, teléfono o descripción
