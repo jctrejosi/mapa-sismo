@@ -277,9 +277,9 @@ export default function DashboardPage({ store }: Props) {
                 </div>
                 <div style={{ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {[
-                    { label: 'Atendidas', value: atendidas, color: 'var(--c-ok)' },
-                    { label: 'En proceso', value: enProceso, color: 'var(--c-warn)' },
-                    { label: 'Sin asignar', value: sinAsignar, color: 'var(--c-danger)' },
+                    { label: 'Atendidas', value: atendidas, color: 'var(--c-ok)', text: 'var(--c-ok-text)' },
+                    { label: 'En proceso', value: enProceso, color: 'var(--c-warn)', text: 'var(--c-warn-text)' },
+                    { label: 'Sin asignar', value: sinAsignar, color: 'var(--c-danger)', text: 'var(--c-danger-text)' },
                   ].map(item => (
                     <button
                       key={item.label}
@@ -297,7 +297,7 @@ export default function DashboardPage({ store }: Props) {
                     >
                       <div style={{ width: 12, height: 12, borderRadius: 3, background: item.color, flexShrink: 0 }} />
                       <span style={{ fontSize: 14, color: 'var(--c-text)', flex: 1, fontWeight: 700 }}>{item.label}</span>
-                      <span style={{ fontSize: 16, fontWeight: 800, color: item.color }}>{item.value}</span>
+                      <span style={{ fontSize: 16, fontWeight: 800, color: item.text }}>{item.value}</span>
                       <span style={{ fontSize: 12, color: 'var(--c-subtle)', fontWeight: 600 }}>({total > 0 ? Math.round((item.value / total) * 100) : 0}%)</span>
                     </button>
                   ))}

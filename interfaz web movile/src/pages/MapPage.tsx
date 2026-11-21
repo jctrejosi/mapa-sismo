@@ -194,7 +194,7 @@ function co2Meta(z: ZonaCo2) {
       color: '#b45309',
       fillColor: '#f59e0b',
       fillOpacity: 0.11,
-      badgeBg: '#d97706',
+      badgeBg: '#b45309',
       badgeText: '#ffffff',
       shortBadge: `${ane.toFixed(1)}% CO₂`,
       estadoLabel: 'ZONA SIN DEFINIR (2 % – 10 %)',
