@@ -8,6 +8,7 @@ import { TIPOS_NECESIDAD, TIPOS_NECESIDAD_GRUPOS, ICONO_PUNTO_APOYO, TIPOS_AYUDA
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ChatbotWidget from '../components/ChatbotWidget'
+import AceptaTerminos, { useAceptacionTerminos } from '../components/AceptaTerminos'
 import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { geocode as geocodificar } from '../api/geo'
@@ -259,6 +260,8 @@ function DetailImageCarousel({ images }: { images: string[] }) {
 
 
 export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 0 }: Props) {
+  // Habeas Data: el reporte pide teléfono, así que no se envía sin la autorización de tratamiento de datos.
+  const { aceptado: aceptoTerminos } = useAceptacionTerminos()
   const { ciudad, sectores, necesidades, puntosApoyo, eventos, mascotas, danos, noticias, ofrecimientos, viviendas, zonasCo2,
     notificaciones, markAllRead,
     addSector, addNecesidad, addMascota, addDano, updateNecesidad, registrarVoluntario, getSectorEstado,
@@ -2463,7 +2466,7 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
 
       {/* Realizar reporte: modal simplificado (descripción + teléfono + foto) */}
       {showReportModal && (
-        <Modal title="Realizar reporte" onClose={() => setShowReportModal(false)} onConfirm={submitReport} confirmLabel="Publicar" hideCancel>
+        <Modal title="Realizar reporte" onClose={() => setShowReportModal(false)} onConfirm={submitReport} confirmLabel="Publicar" confirmDisabled={!aceptoTerminos} hideCancel>
           {pickedLatLng ? (
             <p style={{ fontSize: 12.5, color: 'var(--c-brand-text)', fontWeight: 700, margin: '0 0 8px' }}>
               <MapPinIcon className="ico" size="1em" aria-hidden /> Ubicación capturada correctamente
@@ -2519,6 +2522,7 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
           <p style={{ fontSize: 11.5, color: 'var(--c-muted)', margin: '4px 0 0', lineHeight: 1.45 }}>
             <strong>Privacidad (Ley 1581 de 2012):</strong> tu teléfono no se publica en el mapa; se usa únicamente para enviarte tu PIN y conectarte con ayuda. Puedes borrar tu reporte con ese PIN.
           </p>
+          <AceptaTerminos />
         </Modal>
       )}
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from './store'
 import Header from './components/Header'
 import NotificationToasts from './components/NotificationToasts'
@@ -14,7 +14,10 @@ import EventosPage from './pages/EventosPage'
 import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
 import ChatbotWidget from './components/ChatbotWidget'
-import { BarChart3Icon, CalendarIcon, CircleHelpIcon, ClipboardListIcon, HandHeartIcon, HouseIcon, MapIcon, MenuIcon, StoreIcon, XIcon } from 'lucide-react'
+import TerminosPage from './pages/TerminosPage'
+import TerminosBanner from './components/TerminosBanner'
+import { EVENTO_IR } from './navegar'
+import { BarChart3Icon, CalendarIcon, CircleHelpIcon, ClipboardListIcon, FileTextIcon, HandHeartIcon, HouseIcon, MapIcon, MenuIcon, StoreIcon, XIcon } from 'lucide-react'
 import logo from '../assets/logo-sismico.webp'
 
 const MAP_PAGES = new Set(['mapa'])
@@ -36,6 +39,7 @@ const ALL_NAV = [
   { id: 'danos',         icon: HouseIcon,         label: 'Daños (Manizales)' },
   { id: 'dashboard',     icon: BarChart3Icon,     label: 'Impacto' },
   { id: 'ayuda',         icon: CircleHelpIcon,    label: 'Cómo usar' },
+  { id: 'terminos',      icon: FileTextIcon,      label: 'Términos y datos' },
 ]
 
 export default function App() {
@@ -69,10 +73,22 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
+  // Otros componentes (avisos de privacidad, casillas de los formularios) piden cambiar de pantalla
+  // con `irA()` sin recibir `setPage` por props. Se guarda la última `navigate` para no re-suscribir.
+  const navigateRef = useRef(navigate)
+  navigateRef.current = navigate
+  useEffect(() => {
+    const alIr = (e: Event) => navigateRef.current(String((e as CustomEvent).detail))
+    window.addEventListener(EVENTO_IR, alIr)
+    return () => window.removeEventListener(EVENTO_IR, alIr)
+  }, [])
+
   return (
     <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: 'var(--c-bg)' }}>
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
       <OfflineBanner sinConexion={store.sinConexion} pendientes={store.pendientes} />
+      {/* Aviso de términos: franja en el flujo (no flota), para no tapar los botones de ayuda del mapa. */}
+      <TerminosBanner ocultar={page === 'terminos'} />
 
       <main style={{
         flex: 1,
@@ -89,6 +105,7 @@ export default function App() {
         {page === 'danos'         && <DanosPage store={store} />}
         {page === 'dashboard'     && <DashboardPage store={store} />}
         {page === 'ayuda'         && <AyudaPage setPage={navigate} />}
+        {page === 'terminos'      && <TerminosPage />}
       </main>
 
       {/* ── Mobile bottom tab bar ── */}

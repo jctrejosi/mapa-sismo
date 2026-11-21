@@ -790,6 +790,15 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   50% { box-shadow: 0 0 0 10px rgba(139, 108, 240, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .voice-fab-rec { animation: none; } }
+
+/* Aviso de aceptación de términos (Habeas Data): franja bajo el encabezado, la primera vez. No flota
+   sobre el mapa para no tapar los botones «Puedo ayudar» y «Necesito ayuda». */
+.terminos-banner {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  background: var(--c-tint-3);
+  border-bottom: 1px solid var(--c-tint-line);
+}
 .bot-hint {
   position: fixed;
   bottom: 172px; right: 342px;

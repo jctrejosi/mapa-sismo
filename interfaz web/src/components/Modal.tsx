@@ -7,6 +7,8 @@ interface Props {
   onConfirm?: () => void
   confirmLabel?: string
   confirmClass?: string
+  /** Deshabilita el botón de confirmar (p. ej. hasta que se acepten los términos). */
+  confirmDisabled?: boolean
   children: ReactNode
   wide?: boolean
   hideCancel?: boolean
@@ -14,7 +16,7 @@ interface Props {
   footerExtra?: ReactNode
 }
 
-export default function Modal({ title, onClose, onConfirm, confirmLabel = 'Guardar', confirmClass = 'btn btn-primary', children, wide, hideCancel, footerExtra }: Props) {
+export default function Modal({ title, onClose, onConfirm, confirmLabel = 'Guardar', confirmClass = 'btn btn-primary', confirmDisabled, children, wide, hideCancel, footerExtra }: Props) {
   return (
     <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal-box" style={{ maxWidth: wide ? 600 : 460 }}>
@@ -27,7 +29,7 @@ export default function Modal({ title, onClose, onConfirm, confirmLabel = 'Guard
           <div className="modal-footer">
             {!hideCancel && <button onClick={onClose} className="btn btn-outline">Cancelar</button>}
             {footerExtra}
-            <button onClick={onConfirm} className={confirmClass}>{confirmLabel}</button>
+            <button onClick={onConfirm} className={confirmClass} disabled={confirmDisabled}>{confirmLabel}</button>
           </div>
         )}
       </div>

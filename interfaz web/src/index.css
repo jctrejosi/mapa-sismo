@@ -972,6 +972,15 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 }
 .voice-toggle-on { background: #5b34c9; border-color: #5b34c9; }
 
+/* Aviso de aceptación de términos (Habeas Data): franja bajo el encabezado, la primera vez. No flota
+   sobre el mapa para no tapar los botones «Puedo ayudar» y «Necesito ayuda». */
+.terminos-banner {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  background: var(--c-tint-3);
+  border-bottom: 1px solid var(--c-tint-line);
+}
+
 /* Móvil: el chat ocupa toda la pantalla */
 @media (max-width: 720px) {
   .bot-fab { bottom: 122px; right: 12px; }

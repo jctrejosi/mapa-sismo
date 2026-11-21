@@ -4,6 +4,7 @@ import { fmtFecha } from '../store'
 import * as api from '../api'
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
+import AceptaTerminos, { useAceptacionTerminos } from '../components/AceptaTerminos'
 import ImageInput from '../components/ImageInput'
 import SaverImg from '../components/SaverImg'
 import { CalendarIcon, CircleCheckBigIcon, HouseIcon, LockIcon, MapPinIcon, PencilIcon, PhoneIcon, SearchIcon, TriangleAlertIcon } from 'lucide-react'
@@ -14,6 +15,8 @@ const MANIZALES_CENTER: [number, number] = [5.0703, -75.5138]
 
 export default function DanosPage({ store }: Props) {
   const { ciudad, danos, addDano, editarDano } = store
+  // Habeas Data: este reporte pide nombre, teléfono y cédula; no se envía sin la autorización.
+  const { aceptado: aceptoTerminos } = useAceptacionTerminos()
   const [filter, setFilter] = useState('todos')
   const [showReportar, setShowReportar] = useState(false)
   const [showConsultar, setShowConsultar] = useState(false)
@@ -215,7 +218,7 @@ export default function DanosPage({ store }: Props) {
       </div>
 
       {showReportar && (
-        <Modal title="Reportar daño estructural" onClose={() => setShowReportar(false)} onConfirm={submitReportar} confirmLabel="Enviar reporte">
+        <Modal title="Reportar daño estructural" onClose={() => setShowReportar(false)} onConfirm={submitReportar} confirmLabel="Enviar reporte" confirmDisabled={!aceptoTerminos}>
           <div className="alert-red" style={{ marginBottom: 12, fontSize: 12 }}>
             <LockIcon className="ico" size="1em" aria-hidden /> Tus datos de contacto solo los ve el equipo de visitas técnicas.
           </div>
@@ -270,6 +273,7 @@ export default function DanosPage({ store }: Props) {
           <p style={{ fontSize: 11.5, color: 'var(--c-muted)', margin: '4px 0 0', lineHeight: 1.45 }}>
             <LockIcon className="ico" size="1em" aria-hidden /> <strong>Aviso de privacidad (Ley 1581 de 2012):</strong> tu nombre, teléfono y cédula se usan solo para coordinar visitas técnicas y nunca se publican en el mapa abierto.
           </p>
+          <AceptaTerminos />
         </Modal>
       )}
 
