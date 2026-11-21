@@ -23,6 +23,7 @@ Internet ── :80/:443 ──> edge_caddy (shared_edge) ──> monitor_web:80
 | `monitor_api` | Backend NestJS + bot Sísmico + ia-service (`deploy/Dockerfile`) | interna | — |
 | `monitor_web` | SPA pública servida por nginx | interna + `shared_edge` | — |
 | `monitor_admin` | SPA de administración (nginx) | interna + `shared_edge` | — |
+| `monitor_vassago` | WhatsApp Web (Vassago), opcional: perfil `whatsapp` | interna | 127.0.0.1:10000 (solo el servidor) |
 | `edge_caddy` | TLS y 80/443 de todos los proyectos | `shared_edge` | 80/443 |
 
 Ningún puerto de la aplicación se publica al host: todo entra por el edge.
@@ -150,6 +151,54 @@ Para cambiarlo:
 nano .env      # LLM_DAILY_BUDGET_USD=0.20
 docker compose up -d backend
 ```
+
+## WhatsApp con Vassago
+
+Los mensajes de WhatsApp (código del reporte y seguimiento SÍ/NO) salen por
+Vassago, que abre WhatsApp Web en un Chromium dentro del contenedor
+`monitor_vassago`. Solo vive en la red interna: `/api/send` no tiene clave, así
+que nunca se publica a internet.
+
+**Una sola vez, en el servidor:**
+
+```bash
+# 1. Clonar Vassago al lado de este repo (el compose lo construye desde ahí)
+cd /home/deploy
+git clone -b Alvaro https://github.com/jctrejosi/Vassago.git
+
+# 2. Variables en /home/deploy/monitor-sismico/.env
+#    COMPOSE_PROFILES=whatsapp
+#    VASSAGO_URL=http://vassago:10000
+#    VASSAGO_SESSION_SECRET=<texto aleatorio largo>   # cifra la sesión guardada
+#    WHATSAPP_WEBHOOK_SECRET=<clave>                  # la usan backend y Vassago
+
+# 3. Base de datos propia de Vassago (mismo Postgres, base aparte)
+cd /home/deploy/monitor-sismico
+docker compose exec db createdb -U postgres whatsapp_history
+
+# 4. Construir y levantar (también reinicia el backend con VASSAGO_URL)
+docker compose up -d --build vassago backend
+```
+
+**Vincular el número (escanear el QR), desde tu PC:**
+
+```bash
+ssh -L 10000:127.0.0.1:10000 deploy@<servidor>
+# y abre http://localhost:10000/wa → WhatsApp → Dispositivos vinculados → Vincular
+```
+
+La sesión queda en el volumen `monitor_wa_data` y en la base `whatsapp_history`:
+sobrevive a reinicios y despliegues. Para comprobarlo:
+`docker compose exec backend node -e "fetch('http://vassago:10000/api/status').then(r=>r.text()).then(console.log)"`
+(debe decir `"status":"conectado"`).
+
+- **Un número = una sesión.** Apaga cualquier otro Vassago (por ejemplo el de un
+  PC) vinculado al mismo número, o se quitan la sesión entre ellos.
+- Chromium usa unos 500 MB–1 GB de RAM.
+- Para actualizar Vassago: `cd /home/deploy/Vassago && git pull` y
+  `docker compose up -d --build vassago` desde este repo.
+- `SEGUIMIENTO_ACTIVO=true` en `.env` activa la pregunta SÍ/NO a los días del
+  reporte; actívalo solo con Vassago conectado.
 
 ## Operación
 
