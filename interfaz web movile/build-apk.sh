@@ -113,16 +113,20 @@ if [ "$PUBLISH" = "1" ]; then
   rm -f "$WEB_APK_DIR"/monitor-sismico-*.apk
   cp "$APK" "$WEB_APK_DIR/monitor-sismico-$VERSION_NAME.apk"
   cp "$APK" "$WEB_APK_DIR/monitor-sismico.apk"
-  cat > "$WEB_APK_DIR/version.json" <<JSON
-{
-  "versionCode": $VERSION_CODE,
-  "versionName": "$VERSION_NAME",
-  "url": "$PUBLIC_ORIGIN/apk/monitor-sismico-$VERSION_NAME.apk",
-  "sha256": "$SHA256",
-  "size": $SIZE,
-  "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-}
-JSON
+  # Notas de la versión para el diálogo de actualización (opcional):
+  #   NOTES="Voz sin conexión…" ./build-apk.sh
+  NOTES="${NOTES:-}"
+  {
+    printf '{\n'
+    printf '  "versionCode": %s,\n' "$VERSION_CODE"
+    printf '  "versionName": "%s",\n' "$VERSION_NAME"
+    printf '  "url": "%s/apk/monitor-sismico-%s.apk",\n' "$PUBLIC_ORIGIN" "$VERSION_NAME"
+    printf '  "sha256": "%s",\n' "$SHA256"
+    printf '  "size": %s,\n' "$SIZE"
+    if [ -n "$NOTES" ]; then printf '  "notes": "%s",\n' "$NOTES"; fi
+    printf '  "publishedAt": "%s"\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf '}\n'
+  } > "$WEB_APK_DIR/version.json"
   echo "Web:    $WEB_APK_DIR/monitor-sismico-$VERSION_NAME.apk (inmutable)"
   echo "        $WEB_APK_DIR/monitor-sismico.apk (nombre estable)"
   echo "        $WEB_APK_DIR/version.json (versionCode $VERSION_CODE, $VERSION_NAME)"
