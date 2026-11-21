@@ -7,6 +7,7 @@ import {
   type SosTransport,
 } from './sosBeacon'
 import { isOnSismico, nodeUrl } from './wifiNetwork'
+import { posicionActual } from './ubicacion'
 
 /**
  * Puente APK ↔ nodo ESP32 ("sismico").
@@ -117,11 +118,24 @@ export const nodeEmitter: SosEmitter = {
   async emit(message: SosMessage) {
     if (!(await isOnSismico())) throw new Error('sin red sismico')
 
+    // El nodo guarda el mensaje de forma permanente (hasta que un cartero lo
+    // suba), así que vale la pena esperar unos segundos al GPS si el SOS salió
+    // sin ubicación: el buscador recibirá el punto exacto y no sólo el RSSI.
+    let lat = message.lat
+    let lng = message.lng
+    if (typeof lat !== 'number' || typeof lng !== 'number') {
+      const propia = await posicionActual(12_000)
+      if (propia) {
+        lat = propia.lat
+        lng = propia.lng
+      }
+    }
+
     const doc: Record<string, unknown> = {
       id: message.id,
       kind: 'sos',
-      lat: message.lat,
-      lng: message.lng,
+      lat,
+      lng,
       ts: Date.parse(message.receivedAt) || Date.now(),
       tipo: message.tipo,
       descripcion: message.descripcion,

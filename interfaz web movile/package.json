@@ -18,7 +18,8 @@
     "ios": "npm run sync:ios && cap open ios",
     "apk": "npm run sync:android && cd android && ./gradlew assembleDebug",
     "apk:release": "npm run sync:android && cd android && ./gradlew assembleRelease",
-    "icons": "capacitor-assets generate --android --ios --assetPath resources"
+    "icons": "capacitor-assets generate --android --ios --assetPath resources",
+    "map:tiles": "node scripts/fetch-map-tiles.mjs"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^8.0.0",

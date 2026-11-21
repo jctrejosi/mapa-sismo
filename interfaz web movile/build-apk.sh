@@ -110,8 +110,13 @@ if [ "$PUBLISH" = "1" ]; then
   # Cloudflare cachea /apk/ varias horas: el manifiesto apunta a un nombre
   # versionado (clave de caché distinta en cada release) para que el SHA-256
   # descargado siempre coincida. Se conserva el nombre estable para enlaces viejos.
+  # Nombre único por contenido: si alguien pide la URL antes de que el deploy
+  # termine, Cloudflare guarda un 404 durante horas y ese nombre quedaría
+  # inservible. Con el hash corto cada build usa una URL nueva.
+  SHA_CORTO="$(printf '%s' "$SHA256" | cut -c1-8)"
+  NOMBRE_APK="monitor-sismico-$VERSION_NAME-$SHA_CORTO.apk"
   rm -f "$WEB_APK_DIR"/monitor-sismico-*.apk
-  cp "$APK" "$WEB_APK_DIR/monitor-sismico-$VERSION_NAME.apk"
+  cp "$APK" "$WEB_APK_DIR/$NOMBRE_APK"
   cp "$APK" "$WEB_APK_DIR/monitor-sismico.apk"
   # Notas de la versión para el diálogo de actualización (opcional):
   #   NOTES="Voz sin conexión…" ./build-apk.sh
@@ -120,14 +125,14 @@ if [ "$PUBLISH" = "1" ]; then
     printf '{\n'
     printf '  "versionCode": %s,\n' "$VERSION_CODE"
     printf '  "versionName": "%s",\n' "$VERSION_NAME"
-    printf '  "url": "%s/apk/monitor-sismico-%s.apk",\n' "$PUBLIC_ORIGIN" "$VERSION_NAME"
+    printf '  "url": "%s/apk/%s",\n' "$PUBLIC_ORIGIN" "$NOMBRE_APK"
     printf '  "sha256": "%s",\n' "$SHA256"
     printf '  "size": %s,\n' "$SIZE"
     if [ -n "$NOTES" ]; then printf '  "notes": "%s",\n' "$NOTES"; fi
     printf '  "publishedAt": "%s"\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     printf '}\n'
   } > "$WEB_APK_DIR/version.json"
-  echo "Web:    $WEB_APK_DIR/monitor-sismico-$VERSION_NAME.apk (inmutable)"
+  echo "Web:    $WEB_APK_DIR/$NOMBRE_APK (inmutable)"
   echo "        $WEB_APK_DIR/monitor-sismico.apk (nombre estable)"
   echo "        $WEB_APK_DIR/version.json (versionCode $VERSION_CODE, $VERSION_NAME)"
 fi

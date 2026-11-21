@@ -39,7 +39,7 @@ export default function PermissionGate({ children }: { children: ReactNode }) {
     <div
       style={{
         position: 'fixed', inset: 0, zIndex: 4000,
-        background: '#f4f5f7', display: 'flex', alignItems: 'center',
+        background: 'var(--c-bg)', display: 'flex', alignItems: 'center',
         justifyContent: 'center', padding: 20,
       }}
     >

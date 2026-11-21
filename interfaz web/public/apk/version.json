@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "1.2.4",
-  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.4.apk",
-  "sha256": "e969f536fe80b6bee2961f3668bc2cef9dc9de6d4feb06f9a18afc80518f687d",
-  "size": 46955402,
-  "notes": "Voz sin conexion: di «ayuda» sin internet (modelo Vosk dentro de la app). Emergencias abren «Necesito ayuda».",
-  "publishedAt": "2026-11-21T13:25:19Z"
+  "versionCode": 11,
+  "versionName": "1.2.8",
+  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.8-83314ffa.apk",
+  "sha256": "83314ffa8c797b71f6e72b6bd7764f924f554ccd1fa81514864e175cc31e0fa5",
+  "size": 62340156,
+  "notes": "La red del nodo se guarda como sugerencia del sistema: los telefonos con la app se unen solos a «sismico» al detectarla, sin escribir la contrasena. Ademas recupera la ubicacion si el GPS llega tarde.",
+  "publishedAt": "2026-11-21T15:42:23Z"
 }

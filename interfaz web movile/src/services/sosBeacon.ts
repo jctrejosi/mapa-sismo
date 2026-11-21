@@ -200,8 +200,23 @@ export function addSosEmitter(e: SosEmitter) {
 /** Inserta una señal captada (deduplicando por id) y dispara la alerta. */
 export function pushSosMessage(input: Partial<SosMessage>): SosMessage {
   const msg = normalize(input)
+  const previo = captured.find((m) => m.id === msg.id)
 
-  if (captured.some((m) => m.id === msg.id)) return msg
+  if (previo) {
+    // La misma señal llega varias veces (el emisor la repite). Se descarta,
+    // salvo que ahora traiga algo que antes no: el caso típico es el GPS, que
+    // a veces resuelve la posición unos segundos después de que el SOS salió.
+    const ganaUbicacion = typeof msg.lat === 'number' && typeof previo.lat !== 'number'
+    const ganaTexto = !!msg.descripcion && !previo.descripcion
+    if (!ganaUbicacion && !ganaTexto) return previo
+
+    const actualizado: SosMessage = { ...previo, ...msg, receivedAt: previo.receivedAt }
+    captured = captured.map((m) => (m.id === msg.id ? actualizado : m))
+    persist()
+    notifyChanged()
+    captureListeners.forEach((l) => l(actualizado))
+    return actualizado
+  }
 
   captured = [msg, ...captured].slice(0, MAX_ITEMS)
   persist()
@@ -281,16 +296,21 @@ export async function emitSos(input: Partial<SosMessage>): Promise<{ ok: boolean
   // Un mismo id para todos los canales: la deduplicación es por id.
   const msg = normalize(input)
   const errors: string[] = []
-  let delivered = 0
 
-  for (const emitter of registeredEmitters) {
-    try {
-      await emitter.emit(msg)
-      delivered++
-    } catch (e) {
-      errors.push(`${emitter.name}: ${String(e)}`)
-    }
-  }
+  // En paralelo: un transporte lento (p. ej. el nodo esperando GPS) no debe
+  // retrasar a los demás.
+  const resultados = await Promise.all(
+    registeredEmitters.map(async (emitter) => {
+      try {
+        await emitter.emit(msg)
+        return null
+      } catch (e) {
+        return `${emitter.name}: ${String(e)}`
+      }
+    }),
+  )
+  const delivered = resultados.filter((r) => r === null).length
+  resultados.forEach((r) => { if (r) errors.push(r) })
 
   return delivered > 0 ? { ok: true } : { ok: false, error: errors.join(' · ') }
 }

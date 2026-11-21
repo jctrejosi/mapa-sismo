@@ -51,8 +51,11 @@ export function alertarReporteOffline(
         : await posicionActual(2500)
 
     const mensaje = {
-      // Id estable: el mismo mensaje por BLE y por el nodo se ve una sola vez.
-      id: tempId ? `offline-${tempId}` : undefined,
+      // Id estable: el mismo mensaje por BLE y por el nodo se ve una sola vez, y
+      // permite reemitirlo con la ubicación cuando el GPS la resuelve tarde.
+      id: tempId
+        ? `offline-${tempId}`
+        : `offline-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       tipo: ETIQUETA[tipo],
       descripcion,
       lat: propias?.lat,
@@ -65,5 +68,17 @@ export function alertarReporteOffline(
     // se emiten igual, para que cada uno llegue a los dispositivos cercanos.
     if (getEmergency().state === 'active') void emitSos(mensaje)
     else void startEmergency(mensaje)
+
+    // El GPS a veces tarda más que el timeout corto de arriba (o se pierde la
+    // señal justo entonces). Si salió sin ubicación, se sigue intentando en
+    // segundo plano y, cuando hay posición, se reemite la MISMA señal (mismo
+    // id): el buscador fusiona la nueva coordenada en la alerta que ya tiene.
+    if (!propias) {
+      void posicionActual(20_000).then((tarde) => {
+        if (!tarde) return
+        if (getEmergency().state !== 'active') return
+        void emitSos({ ...mensaje, lat: tarde.lat, lng: tarde.lng })
+      })
+    }
   })()
 }

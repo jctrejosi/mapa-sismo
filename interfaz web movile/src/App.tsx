@@ -13,7 +13,7 @@ import OfflineBanner from './components/OfflineBanner'
 import { installSosEmitter } from './services/bleTransport'
 import { installNodeSos, startNodeSync } from './services/nodeSos'
 import { checkUpdateStatus, installedVersion } from './services/appUpdate'
-import { autoJoinSismico } from './services/wifiNetwork'
+import { autoJoinSismico, startSismicoWatch } from './services/wifiNetwork'
 import { SosBeacon } from './services/sosNative'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
@@ -61,6 +61,8 @@ export default function App() {
   const [reportesTick, setReportesTick] = useState(0)
   // Igual para «Necesito ayuda» (lo pide Sísmico ante una emergencia).
   const [ayudaTick, setAyudaTick] = useState(0)
+  // Punto al que debe volar el mapa cuando se pulsa «Ver en el mapa» en la alerta de cercanía.
+  const [focoSos, setFocoSos] = useState<{ lat: number; lng: number; tick: number } | null>(null)
   const store = useStore()
   const isMapPage = MAP_PAGES.has(page)
 
@@ -122,6 +124,10 @@ export default function App() {
       // La app está visible: el servicio nativo no debe duplicar la notificación.
       void SosBeacon.setSeekForeground({ foreground: true }).catch(() => {})
     }).then(handle => { cleanups.push(() => handle.remove()) })
+
+    // Vigilancia del nodo mientras la app esté abierta: si aparece la red
+    // «sismico» y no estamos en ella, se intenta la unión automáticamente.
+    startSismicoWatch()
 
     CapacitorApp.addListener('pause', () => {
       void SosBeacon.setSeekForeground({ foreground: false }).catch(() => {})
@@ -196,7 +202,7 @@ export default function App() {
         minHeight: 0,
         overflow: isMapPage ? 'hidden' : 'auto',
       }}>
-        {page === 'mapa'          && <MapPage store={store} setPage={navigate} openReportes={reportesTick} openAyuda={ayudaTick} />}
+        {page === 'mapa'          && <MapPage store={store} setPage={navigate} openReportes={reportesTick} openAyuda={ayudaTick} focusSos={focoSos} />}
         {page === 'puntos'        && <PuntosApoyoPage store={store} />}
         {page === 'eventos'       && <EventosPage store={store} />}
         {page === 'ofrecimientos' && <OfrecimientosPage store={store} />}
@@ -280,7 +286,13 @@ export default function App() {
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
       {/* Alerta global del modo buscador */}
-      <SosAlert />
+      <SosAlert
+        onVerMapa={(lat, lng) => {
+          setFocoSos({ lat, lng, tick: Date.now() })
+          setPage('mapa')
+          setDrawerOpen(false)
+        }}
+      />
       {/* El botón SOS es un flotante más: se oculta cuando el menú "Más" está abierto */}
       {!drawerOpen && <EmergencySosButton />}
     </div>

@@ -15,7 +15,6 @@
   --text: #f4f1fb;
   --muted: #a99fc4;
   --brand: #7c55ee;
-  --brand-deep: #5b34c9;
   --accent: #f26a1b;
   --gold: #f5b700;
   --danger: #ff4d64;
@@ -28,10 +27,11 @@
 html, body { height: 100%; background: #07050e; color: var(--text); font-family: 'Nunito', system-ui, sans-serif; overflow: hidden; }
 
 /* Escenario 16:9 que se escala al tamaño de la ventana */
-.stage { position: fixed; inset: 0; display: grid; place-items: center; }
-.deck { width: 1600px; height: 900px; position: relative; transform-origin: center; }
+.stage { position: fixed; inset: 0; overflow: hidden; }
+/* Centrado con translate: un hijo más grande que la pantalla no se centra con grid */
+.deck { width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; transform-origin: center; }
 .slide {
-  position: absolute; inset: 0; padding: 84px 104px 92px; overflow: hidden;
+  position: absolute; inset: 0; padding: 78px 104px 84px; overflow: hidden;
   background:
     radial-gradient(1100px 600px at 105% -10%, rgba(124, 85, 238, 0.22), transparent 60%),
     radial-gradient(900px 520px at -10% 110%, rgba(242, 106, 27, 0.13), transparent 60%),
@@ -48,77 +48,106 @@ html, body { height: 100%; background: #07050e; color: var(--text); font-family:
   mask-image: linear-gradient(180deg, transparent, #000 40%, #000 70%, transparent);
 }
 .slide > * { position: relative; z-index: 1; }
+.slide.anexo::before { background: linear-gradient(90deg, #3a3354, #6f6690); }
 
-/* Entrada escalonada de los elementos */
+/* Entrada escalonada */
 .slide .in { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2,.7,.2,1); }
 .slide.on .in { opacity: 1; transform: none; }
 .slide.on .in:nth-child(1) { transition-delay: 0.08s; } .slide.on .in:nth-child(2) { transition-delay: 0.16s; }
-.slide.on .in:nth-child(3) { transition-delay: 0.24s; } .slide.on .in:nth-child(4) { transition-delay: 0.32s; }
-.slide.on .in:nth-child(5) { transition-delay: 0.40s; } .slide.on .in:nth-child(6) { transition-delay: 0.48s; }
+.slide.on .in:nth-child(3) { transition-delay: 0.26s; } .slide.on .in:nth-child(4) { transition-delay: 0.36s; }
+.slide.on .in:nth-child(5) { transition-delay: 0.46s; } .slide.on .in:nth-child(6) { transition-delay: 0.56s; }
+.slide.on .in:nth-child(7) { transition-delay: 0.66s; }
+/* Tarjetas que aparecen una tras otra dentro de una grilla */
+.pop > * { opacity: 0; transform: translateY(16px) scale(0.98); transition: opacity 0.45s ease, transform 0.55s cubic-bezier(.2,.7,.2,1); }
+.slide.on .pop > * { opacity: 1; transform: none; }
+.slide.on .pop > *:nth-child(1) { transition-delay: 0.30s; } .slide.on .pop > *:nth-child(2) { transition-delay: 0.42s; }
+.slide.on .pop > *:nth-child(3) { transition-delay: 0.54s; } .slide.on .pop > *:nth-child(4) { transition-delay: 0.66s; }
+.slide.on .pop > *:nth-child(5) { transition-delay: 0.78s; } .slide.on .pop > *:nth-child(6) { transition-delay: 0.90s; }
+.slide.on .pop > *:nth-child(7) { transition-delay: 1.02s; } .slide.on .pop > *:nth-child(8) { transition-delay: 1.14s; }
+.slide.on .pop > *:nth-child(9) { transition-delay: 1.26s; } .slide.on .pop > *:nth-child(10) { transition-delay: 1.38s; }
 
 /* Tipografía */
-.kicker { font: 800 20px/1 'Nunito'; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.kicker { font: 800 20px/1 'Nunito'; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .kicker::before { content: ''; width: 38px; height: 3px; border-radius: 3px; background: var(--grad); }
+.anexo .kicker { color: #a99fc4; }
 h1 { font-size: 92px; line-height: 1.02; font-weight: 900; letter-spacing: -0.035em; }
-h2 { font-size: 64px; line-height: 1.06; font-weight: 900; letter-spacing: -0.03em; max-width: 1250px; }
-h3 { font-size: 27px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 10px; }
-p, li { font-size: 24px; line-height: 1.45; color: var(--muted); }
+h2 { font-size: 60px; line-height: 1.06; font-weight: 900; letter-spacing: -0.03em; max-width: 1300px; }
+h3 { font-size: 25px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 8px; }
+p, li { font-size: 23px; line-height: 1.45; color: var(--muted); }
 .lead { font-size: 31px; line-height: 1.4; color: #d9d2ee; max-width: 1150px; margin-top: 24px; }
 .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hl { color: var(--text); font-weight: 800; }
-.foot { position: absolute; left: 104px; bottom: 34px; font-size: 15px; color: #6f6690; letter-spacing: 0.03em; }
 .grow { flex: 1; }
 
 /* Tarjetas */
-.grid { display: grid; gap: 22px; margin-top: 44px; }
+.grid { display: grid; gap: 20px; margin-top: 40px; }
 .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 30px 30px 28px; backdrop-filter: blur(6px); }
-.card p { font-size: 21px; }
-.ico { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 18px; background: rgba(124, 85, 238, 0.16); color: #b9a2ff; }
-.ico svg { width: 28px; height: 28px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px 28px 26px; backdrop-filter: blur(6px); }
+.card p { font-size: 20px; }
+.ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 16px; background: rgba(124, 85, 238, 0.16); color: #b9a2ff; flex-shrink: 0; }
+.ico svg { width: 27px; height: 27px; }
 .ico.o { background: rgba(242, 106, 27, 0.15); color: #ff9a5c; }
 .ico.g { background: rgba(245, 183, 0, 0.14); color: var(--gold); }
 .ico.r { background: rgba(255, 77, 100, 0.14); color: var(--danger); }
 .ico.v { background: rgba(47, 210, 122, 0.13); color: var(--ok); }
 .ico.b { background: rgba(79, 139, 255, 0.14); color: #86adff; }
 
-/* Cifras grandes */
-.stat { font: 700 92px/1 var(--num); letter-spacing: -0.04em; }
+/* Cifras */
+.stat { font: 700 88px/1 var(--num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .stat small { font-size: 0.42em; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
-.stat-label { font-size: 21px; color: var(--muted); margin-top: 10px; line-height: 1.35; }
-.source { font-size: 15px; color: #6f6690; margin-top: 26px; }
+.stat-label { font-size: 20px; color: var(--muted); margin-top: 10px; line-height: 1.35; }
+.source { font-size: 15px; color: #6f6690; margin-top: 22px; }
 
 /* Etiquetas */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .chip { font: 700 16px/1 'Nunito'; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); color: #d6cdf0; background: rgba(255,255,255,0.03); }
 .chip.hot { border-color: rgba(242,106,27,0.5); color: #ffb084; background: rgba(242,106,27,0.08); }
+.chip.okc { border-color: rgba(47,210,122,0.45); color: #8ff0bb; background: rgba(47,210,122,0.07); }
+.chip.gold { border-color: rgba(245,183,0,0.45); color: var(--gold); background: rgba(245,183,0,0.08); }
 
-/* Portada */
+/* 1 · Portada */
 .cover { justify-content: center; }
-.cover .logo { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(124,85,238,0.45)); margin-bottom: 34px; }
+.cover .logo { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(124,85,238,0.45)); margin-bottom: 34px; animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px) rotate(-2deg); } }
 .cover h1 { font-size: 132px; }
 .cover .lead { font-size: 36px; }
-.cover .meta { margin-top: 54px; display: flex; gap: 14px; align-items: center; }
+.cover .meta { margin-top: 50px; display: flex; gap: 14px; align-items: center; }
 .quake { position: absolute; left: 0; right: 0; bottom: 18px; height: 130px; opacity: 0.55; z-index: 0; }
 .quake path { fill: none; stroke: url(#qg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4200; stroke-dashoffset: 4200; }
 .slide.on .quake path { animation: draw 3.2s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .un { position: absolute; right: 104px; top: 72px; height: 96px; opacity: 0.95; }
+/* El título tiembla una vez, como un sismo */
+.slide.on .shake { animation: shake 0.9s cubic-bezier(.36,.07,.19,.97) 0.6s both; }
+@keyframes shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 1px, 0); }
+  30%, 50%, 70% { transform: translate3d(-7px, -1px, 0); } 40%, 60% { transform: translate3d(7px, 1px, 0); }
+}
 
-/* Fragmentación */
-.frag { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 30px; margin-top: 48px; }
+/* 3 · Fragmentación */
+.frag { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 30px; margin-top: 40px; }
 .portales { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.portal { padding: 22px 24px; border-radius: 18px; border: 1px dashed rgba(255,255,255,0.18); font-weight: 800; font-size: 23px; color: #d6cdf0; background: rgba(255,255,255,0.025); }
+.portal { padding: 22px 24px; border-radius: 18px; border: 1px dashed rgba(255,255,255,0.18); font-weight: 800; font-size: 23px; color: #d6cdf0; background: rgba(255,255,255,0.025); transition: transform 0.9s cubic-bezier(.2,.7,.2,1), opacity 0.6s; }
 .portal span { display: block; font-weight: 600; font-size: 16px; color: #7d749c; margin-top: 6px; }
-.portal:nth-child(1) { transform: rotate(-2deg); } .portal:nth-child(2) { transform: rotate(1.5deg) translateY(8px); }
-.portal:nth-child(3) { transform: rotate(1deg) translateY(-4px); } .portal:nth-child(4) { transform: rotate(-1.5deg) translateY(6px); }
+.slide .portal:nth-child(1) { transform: rotate(-9deg) translate(-40px, -30px); opacity: 0; }
+.slide .portal:nth-child(2) { transform: rotate(8deg) translate(30px, -40px); opacity: 0; }
+.slide .portal:nth-child(3) { transform: rotate(7deg) translate(-30px, 40px); opacity: 0; }
+.slide .portal:nth-child(4) { transform: rotate(-8deg) translate(40px, 30px); opacity: 0; }
+.slide.on .portal:nth-child(1) { transform: rotate(-2deg); opacity: 1; transition-delay: 0.2s; }
+.slide.on .portal:nth-child(2) { transform: rotate(1.5deg) translateY(8px); opacity: 1; transition-delay: 0.3s; }
+.slide.on .portal:nth-child(3) { transform: rotate(1deg) translateY(-4px); opacity: 1; transition-delay: 0.4s; }
+.slide.on .portal:nth-child(4) { transform: rotate(-1.5deg) translateY(6px); opacity: 1; transition-delay: 0.5s; }
 .arrow { display: grid; place-items: center; color: var(--accent); }
 .arrow svg { width: 90px; height: 90px; }
-.uno { padding: 42px 40px; border-radius: 26px; background: linear-gradient(140deg, rgba(124,85,238,0.28), rgba(242,106,27,0.14)); border: 1px solid rgba(124,85,238,0.45); box-shadow: 0 30px 80px -30px rgba(124,85,238,0.6); }
-.problems { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.slide.on .arrow svg { animation: nudge 1.4s ease-in-out 1s infinite; }
+@keyframes nudge { 50% { transform: translateX(10px); } }
+.uno { padding: 38px 38px; border-radius: 26px; background: linear-gradient(140deg, rgba(124,85,238,0.28), rgba(242,106,27,0.14)); border: 1px solid rgba(124,85,238,0.45); box-shadow: 0 30px 80px -30px rgba(124,85,238,0.6); }
+.problems { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.done { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 20px; color: #e6e0f6; display: flex; gap: 12px; align-items: flex-start; }
+.done svg { width: 26px; height: 26px; color: var(--ok); flex-shrink: 0; margin-top: 2px; }
 
-/* Persona */
-.persona { display: grid; grid-template-columns: 520px 1fr; gap: 64px; align-items: center; margin-top: 30px; flex: 1; }
+/* 4 · Persona */
+.persona { display: grid; grid-template-columns: 520px 1fr; gap: 64px; align-items: center; margin-top: 24px; flex: 1; }
 .phone { width: 340px; height: 640px; margin: 0 auto; border-radius: 52px; border: 10px solid #26203a; background: linear-gradient(180deg, #1b1530, #120e20); position: relative; box-shadow: 0 40px 90px -30px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.06); padding: 54px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
 .phone::before { content: ''; position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 110px; height: 26px; border-radius: 20px; background: #26203a; }
 .sbar { position: absolute; top: 18px; left: 30px; right: 30px; display: flex; justify-content: space-between; font: 700 14px var(--num); color: #cfc6ea; }
@@ -127,114 +156,185 @@ p, li { font-size: 24px; line-height: 1.45; color: var(--muted); }
 .bat i::after { content: ''; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 4px; background: currentColor; border-radius: 1px; animation: blink 1.4s infinite; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .bubble { padding: 14px 16px; border-radius: 18px 18px 18px 6px; background: rgba(255,255,255,0.07); font-size: 17px; color: #e6e0f6; line-height: 1.35; }
-.bubble.me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: linear-gradient(135deg, var(--danger), var(--accent)); color: #fff; font-weight: 700; }
-.bubble.fail { color: #ff9aa7; font-size: 14px; background: transparent; padding: 0 6px; text-align: right; }
+.bubble.me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: linear-gradient(135deg, var(--danger), var(--accent)); color: #fff; font-weight: 700; min-height: 50px; }
+.bubble.me::after { content: '▍'; animation: blink 0.8s infinite; margin-left: 2px; }
+.bubble.me.typed::after { content: ''; }
+.bubble.fail { color: #ff9aa7; font-size: 14px; background: transparent; padding: 0 6px; text-align: right; opacity: 0; transition: opacity 0.4s; }
+.bubble.fail.shown { opacity: 1; }
 .pains { display: grid; gap: 16px; }
 .pain { display: flex; gap: 18px; align-items: flex-start; }
 .pain b { color: var(--text); }
-.pain .ico { margin: 0; flex-shrink: 0; width: 50px; height: 50px; }
+.pain .ico { margin: 0; width: 50px; height: 50px; }
 .pain p { font-size: 23px; }
 
-/* Flujo de voz */
-.flow { display: flex; align-items: stretch; gap: 0; margin-top: 46px; }
-.step { flex: 1; padding: 28px 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); position: relative; }
+/* 6 · Red sin señal */
+.split { display: grid; grid-template-columns: 560px 1fr; gap: 40px; margin-top: 30px; flex: 1; min-height: 0; }
+.feat { display: grid; gap: 14px; align-content: start; }
+.feat .card { display: flex; gap: 18px; align-items: flex-start; padding: 20px 22px; }
+.feat .card .ico { margin: 0; width: 48px; height: 48px; }
+.feat .card p { font-size: 18.5px; }
+.feat h3 { font-size: 21px; margin-bottom: 4px; }
+.net { position: relative; border-radius: 26px; border: 1px solid var(--line); background: radial-gradient(circle at 40% 55%, #1d1636, #0f0b1c 75%); overflow: hidden; }
+.net svg { width: 100%; height: 100%; display: block; }
+.net text { font-family: 'Nunito', sans-serif; }
+.node-l { font-weight: 800; font-size: 17px; fill: #f4f1fb; }
+.node-s { font-weight: 600; font-size: 13.5px; fill: #a99fc4; }
+.link { fill: none; stroke-width: 2.5; stroke-dasharray: 7 8; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -30; } }
+.ring { fill: none; stroke: var(--danger); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 2.2s ease-out infinite; }
+.ring.d2 { animation-delay: 0.7s; } .ring.d3 { animation-delay: 1.4s; }
+@keyframes ring { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+.legend { position: absolute; left: 22px; bottom: 18px; display: flex; gap: 18px; font: 700 14px 'Nunito'; color: #a99fc4; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px dashed; vertical-align: middle; margin-right: 6px; }
+
+/* 7 · Voz y bot */
+.flow { display: flex; align-items: stretch; gap: 0; margin-top: 32px; }
+.step { flex: 1; padding: 22px 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); position: relative; }
 .step + .step { margin-left: 40px; }
 .step + .step::before { content: ''; position: absolute; left: -32px; top: 50%; width: 24px; height: 2px; background: var(--grad); }
 .step + .step::after { content: ''; position: absolute; left: -14px; top: calc(50% - 5px); border: 6px solid transparent; border-left-color: var(--gold); }
-.say { font: 800 34px/1.1 'Nunito'; color: var(--text); margin-bottom: 8px; }
+.step p { font-size: 19px; }
+.say { font: 800 30px/1.1 'Nunito'; color: var(--text); margin-bottom: 8px; }
 .say q { quotes: '«' '»'; color: var(--gold); }
-.wave { display: flex; gap: 5px; align-items: center; height: 40px; margin-bottom: 14px; }
+.wave { display: flex; gap: 5px; align-items: center; height: 34px; margin-bottom: 10px; }
 .wave i { width: 6px; border-radius: 6px; background: var(--grad); animation: wave 1.1s ease-in-out infinite; }
 .wave i:nth-child(odd) { animation-delay: -0.4s; } .wave i:nth-child(3n) { animation-delay: -0.7s; }
-@keyframes wave { 0%, 100% { height: 8px; } 50% { height: 38px; } }
-.engines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 30px; }
-.engine { padding: 22px 26px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
-.engine strong { display: block; font-size: 22px; color: var(--text); }
-.engine span { font-size: 18px; color: var(--muted); }
-.engine em { font: 700 14px var(--num); font-style: normal; padding: 4px 9px; border-radius: 999px; margin-bottom: 10px; display: inline-block; }
+@keyframes wave { 0%, 100% { height: 8px; } 50% { height: 32px; } }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+.engines { display: grid; gap: 12px; }
+.engine { padding: 16px 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); display: flex; gap: 14px; align-items: center; }
+.engine strong { display: block; font-size: 19px; color: var(--text); }
+.engine span { font-size: 16px; color: var(--muted); }
+.engine em { font: 700 13px var(--num); font-style: normal; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
 .on-net em { background: rgba(79,139,255,0.15); color: #86adff; }
 .off-net em { background: rgba(47,210,122,0.14); color: var(--ok); }
+.brain h3 { font-size: 22px; }
+.tools { display: flex; height: 34px; border-radius: 10px; overflow: hidden; margin: 12px 0 6px; font: 700 15px var(--num); }
+.tools span { display: grid; place-items: center; color: #fff; width: 0; transition: width 0.9s cubic-bezier(.2,.7,.2,1); white-space: nowrap; overflow: hidden; }
+.slide.on .tools span:nth-child(1) { width: calc(8 / 21 * 100%); transition-delay: 0.6s; }
+.slide.on .tools span:nth-child(2) { width: calc(11 / 21 * 100%); transition-delay: 0.8s; }
+.slide.on .tools span:nth-child(3) { width: calc(2 / 21 * 100%); transition-delay: 1.0s; }
+.tools-l { display: flex; justify-content: space-between; font-size: 14.5px; color: var(--muted); }
+.tok { margin-top: 14px; }
+.tok-bar { height: 12px; border-radius: 8px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+.tok-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--danger), var(--accent)); border-radius: 8px; transition: width 1.4s cubic-bezier(.2,.7,.2,1) 1.2s, background 0.6s 1.2s; }
+.slide.on .tok-bar i { width: 29%; background: linear-gradient(90deg, var(--ok), #9be36d); }
+.tok p { font-size: 17px; }
 
-/* KPI duplicados */
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px; }
-.kpi { padding: 34px 34px 30px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); position: relative; overflow: hidden; }
-.kpi::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--w, 100%); background: var(--grad); }
-.layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 22px; }
-.layer { display: flex; gap: 16px; align-items: center; padding: 20px 24px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
-.layer .ico { margin: 0; width: 46px; height: 46px; flex-shrink: 0; }
-.layer p { font-size: 18px; } .layer b { color: var(--text); display: block; font-size: 20px; }
-.human { margin-top: 26px; display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 999px; background: rgba(245,183,0,0.1); border: 1px solid rgba(245,183,0,0.35); color: var(--gold); font-weight: 800; font-size: 21px; align-self: flex-start; }
+/* 9 · PMU */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 34px; }
+.kpi { padding: 28px 30px 26px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.kpi .stat { font-size: 80px; }
+.kpi::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--grad); transition: width 1.3s cubic-bezier(.2,.7,.2,1) 0.5s; }
+.slide.on .kpi::after { width: var(--w, 100%); }
+.layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px; }
+.layer { display: flex; gap: 16px; align-items: center; padding: 18px 22px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
+.layer .ico { margin: 0; width: 46px; height: 46px; }
+.layer p { font-size: 17px; } .layer b { color: var(--text); display: block; font-size: 19px; }
+.panel-row { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+.human { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 999px; background: rgba(245,183,0,0.1); border: 1px solid rgba(245,183,0,0.35); color: var(--gold); font-weight: 800; font-size: 19px; }
 
-/* Patente */
-.patent { display: grid; grid-template-columns: 1fr 560px; gap: 60px; margin-top: 36px; align-items: center; }
-.formula { font: 500 30px/1.5 var(--num); color: var(--text); padding: 26px 30px; border-radius: 20px; background: rgba(0,0,0,0.3); border: 1px solid var(--line); margin-top: 22px; }
+/* 10 · Patente */
+.patent { display: grid; grid-template-columns: 1fr 560px; gap: 56px; margin-top: 30px; align-items: center; }
+.formula { font: 500 28px/1.55 var(--num); color: var(--text); padding: 22px 28px; border-radius: 20px; background: rgba(0,0,0,0.3); border: 1px solid var(--line); margin-top: 20px; }
 .formula span { color: var(--gold); }
 .zones { position: relative; height: 470px; border-radius: 26px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 50%, #1d1636, #110d1f); overflow: hidden; }
+.sweep { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(124,85,238,0.0) 0deg, rgba(124,85,238,0.0) 300deg, rgba(124,85,238,0.35) 360deg); animation: spin 4.5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.grid-lines { position: absolute; inset: 0; background-image: radial-gradient(circle, transparent 59px, rgba(255,255,255,0.06) 60px, transparent 61px), radial-gradient(circle, transparent 139px, rgba(255,255,255,0.06) 140px, transparent 141px), radial-gradient(circle, transparent 219px, rgba(255,255,255,0.06) 220px, transparent 221px); }
 .zone { position: absolute; border-radius: 50%; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 19px; }
 .zone small { display: block; font: 500 15px 'Nunito'; color: var(--muted); }
-.z1 { width: 250px; height: 250px; left: 40px; top: 60px; background: radial-gradient(circle, rgba(255,77,100,0.35), rgba(255,77,100,0.06) 70%); border: 2px solid rgba(255,77,100,0.6); color: #ff9aa7; animation: pulse 2.4s ease-in-out infinite; }
-.z2 { width: 190px; height: 190px; right: 50px; bottom: 60px; background: radial-gradient(circle, rgba(47,210,122,0.28), rgba(47,210,122,0.05) 70%); border: 2px solid rgba(47,210,122,0.5); color: var(--ok); }
-@keyframes pulse { 50% { box-shadow: 0 0 0 26px rgba(255,77,100,0); transform: scale(1.03); } 0% { box-shadow: 0 0 0 0 rgba(255,77,100,0.35); } }
+.z1 { width: 240px; height: 240px; left: 40px; top: 70px; background: radial-gradient(circle, rgba(255,77,100,0.35), rgba(255,77,100,0.06) 70%); border: 2px solid rgba(255,77,100,0.6); color: #ff9aa7; animation: pulse 2.4s ease-in-out infinite; }
+.z2 { width: 180px; height: 180px; right: 50px; bottom: 50px; background: radial-gradient(circle, rgba(47,210,122,0.28), rgba(47,210,122,0.05) 70%); border: 2px solid rgba(47,210,122,0.5); color: var(--ok); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,77,100,0.35); } 50% { box-shadow: 0 0 0 26px rgba(255,77,100,0); transform: scale(1.03); } }
 .delta { position: absolute; right: 36px; top: 30px; font: 700 46px var(--num); color: var(--gold); text-shadow: 0 6px 30px rgba(0,0,0,0.6); }
 .delta small { display: block; font: 700 15px 'Nunito'; color: var(--muted); text-align: right; letter-spacing: 0.1em; }
+.mini-stats { display: flex; gap: 34px; margin-top: 24px; }
+.mini-stats .stat { font-size: 56px; }
+.mini-stats .stat-label { font-size: 17px; margin-top: 4px; }
 
-/* Arquitectura */
-.arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
-.tier { border-radius: 22px; padding: 26px; border: 1px solid var(--line); background: var(--card); }
-.tier h3 { font-size: 22px; display: flex; gap: 10px; align-items: center; }
-.tier h3::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--brand)); box-shadow: 0 0 14px var(--c, var(--brand)); }
-.tier ul { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
-.tier li { font-size: 19px; color: #cfc6ea; padding-left: 16px; position: relative; }
-.tier li::before { content: ''; position: absolute; left: 0; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); }
-.money { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
-.money .card { padding: 24px 28px; display: flex; gap: 20px; align-items: center; }
-.money .stat { font-size: 52px; }
-.money .stat-label { margin: 0; font-size: 18px; }
+/* 11 · Viabilidad */
+.via { display: grid; grid-template-columns: 1fr 560px; gap: 28px; margin-top: 30px; }
+.money { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.money .card { padding: 22px 24px; }
+.money .stat { font-size: 54px; }
+.money .stat-label { font-size: 17px; margin-top: 6px; }
+.allies { padding: 24px 26px; }
+.allies h3 { font-size: 22px; margin-bottom: 14px; }
+.ally { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 17.5px; }
+.ally:first-of-type { border-top: none; }
+.ally b { color: var(--gold); font-weight: 800; }
+.ally span { color: #d6cdf0; }
+.stack { margin-top: 18px; font: 600 17px 'Nunito'; color: #8a80aa; }
+.stack b { color: #cfc6ea; font-weight: 700; }
 
-/* Plan */
-.timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 56px; position: relative; }
-.timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 30px; height: 3px; background: var(--grad); opacity: 0.6; border-radius: 3px; }
+/* 12 · Impacto */
+.live { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ok); font-size: 18px; }
+.live i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(47,210,122,0.6); animation: live 1.6s infinite; }
+@keyframes live { 70% { box-shadow: 0 0 0 12px rgba(47,210,122,0); } 100% { box-shadow: 0 0 0 0 rgba(47,210,122,0); } }
+.goals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+.goal { padding: 28px 24px; border-radius: 18px; border: 1px dashed rgba(245,183,0,0.35); background: rgba(245,183,0,0.04); }
+.goal .v { font: 700 46px var(--num); color: var(--gold); }
+.goal p { font-size: 19px; margin-top: 6px; }
+.sub { font: 800 16px 'Nunito'; letter-spacing: 0.16em; text-transform: uppercase; color: #8a80aa; margin-top: 32px; }
+
+/* 13 · Plan */
+.timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 50px; position: relative; }
+.timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 30px; height: 3px; background: var(--grad); opacity: 0.6; border-radius: 3px; transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(.2,.7,.2,1) 0.3s; }
+.slide.on .timeline::before { transform: scaleX(1); }
 .phase .dot { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font: 700 20px var(--num); background: var(--bg-2); border: 3px solid var(--c); color: var(--c); position: relative; z-index: 1; margin-bottom: 26px; box-shadow: 0 0 0 8px var(--bg); }
-.phase .card { padding: 28px; }
+.phase .card { padding: 26px; }
 .phase .when { font: 700 17px var(--num); color: var(--c); letter-spacing: 0.06em; text-transform: uppercase; }
 .phase h3 { margin-top: 8px; font-size: 29px; }
 .phase .metric { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 18px; color: #cfc6ea; }
 .phase .metric b { color: var(--c); }
 
-/* Impacto */
-.impact { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; }
-.impact .card { padding: 26px; }
-.impact .card h3 { font-size: 25px; }
-.impact .card p { font-size: 21px; }
-.impact .card { padding: 32px 28px; }
-.impact .meta-tag { display: inline-block; margin-top: 14px; font: 700 16px var(--num); padding: 6px 12px; border-radius: 999px; background: rgba(245,183,0,0.12); color: var(--gold); }
-.live { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ok); font-size: 19px; margin-top: 28px; }
-.live i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(47,210,122,0.6); animation: live 1.6s infinite; }
-@keyframes live { 70% { box-shadow: 0 0 0 12px rgba(47,210,122,0); } 100% { box-shadow: 0 0 0 0 rgba(47,210,122,0); } }
-
-/* Cierre */
+/* 14 · Cierre */
 .close { justify-content: center; align-items: center; text-align: center; }
-.close h2 { font-size: 78px; max-width: 1300px; }
-.close .logo { width: 110px; margin-bottom: 30px; }
-.close .lead { margin: 30px auto 0; }
-.url { margin-top: 44px; font: 700 26px var(--num); padding: 16px 30px; border-radius: 999px; border: 1px solid rgba(124,85,238,0.5); background: rgba(124,85,238,0.14); color: #d9ccff; }
+.close h2 { font-size: 74px; max-width: 1300px; }
+.close .logo { width: 110px; margin-bottom: 26px; animation: float 5s ease-in-out infinite; }
+.close .lead { margin: 26px auto 0; }
+.url { margin-top: 34px; font: 700 26px var(--num); padding: 16px 30px; border-radius: 999px; border: 1px solid rgba(124,85,238,0.5); background: rgba(124,85,238,0.14); color: #d9ccff; }
+.team { margin-top: 34px; font-size: 18px; color: #8a80aa; letter-spacing: 0.02em; }
+
+/* Anexos */
+.bars { display: grid; gap: 22px; margin-top: 40px; }
+.bar-row { display: grid; grid-template-columns: 280px 1fr 1fr; gap: 24px; align-items: center; }
+.bar-row > b { font-size: 21px; color: var(--text); }
+.bar { height: 46px; border-radius: 12px; background: rgba(255,255,255,0.05); overflow: hidden; position: relative; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 12px; transition: width 1.2s cubic-bezier(.2,.7,.2,1) 0.4s; }
+.slide.on .bar i { width: var(--w); }
+.bar span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font: 700 19px var(--num); color: #fff; z-index: 1; }
+.cols-head { display: grid; grid-template-columns: 280px 1fr 1fr; gap: 24px; font: 800 15px 'Nunito'; letter-spacing: 0.14em; text-transform: uppercase; color: #8a80aa; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+.two ul { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
+.two li { font-size: 20px; color: #d6cdf0; padding-left: 26px; position: relative; }
+.two.three { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.two.three li { font-size: 18.5px; }
+.two li::before { content: ''; position: absolute; left: 0; top: 11px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); transform: rotate(45deg); }
+.risk { display: grid; grid-template-columns: 380px 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid var(--line); font-size: 21px; }
+.risk b { color: var(--text); }
+.risk span { color: var(--muted); }
 
 /* Controles */
 .hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.06); z-index: 10; }
 .hud i { display: block; height: 100%; width: 0; background: var(--grad); transition: width 0.4s ease; }
 .counter, .clock { position: fixed; bottom: 16px; z-index: 10; font: 700 14px var(--num); color: #8a80aa; background: rgba(13,10,26,0.7); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); }
-.counter { right: 16px; } .clock { right: 96px; display: none; }
+.counter { right: 16px; } .clock { right: 110px; display: none; }
 .clock.run { display: block; } .clock.late { color: var(--danger); border-color: rgba(255,77,100,0.5); }
 .hint { position: fixed; left: 16px; bottom: 16px; z-index: 10; font: 600 13px 'Nunito'; color: #6f6690; transition: opacity 0.6s; }
 .notes { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; width: min(1100px, calc(100vw - 32px)); max-height: 34vh; overflow: auto; z-index: 20; display: none; background: rgba(13,10,26,0.94); border: 1px solid rgba(124,85,238,0.45); border-radius: 18px; padding: 18px 22px; font-size: 17px; line-height: 1.5; color: #e6e0f6; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
 .notes.show { display: block; }
 .notes b { color: var(--gold); }
 aside.n { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 @media print {
   html, body { overflow: visible; background: var(--bg); }
-  .stage { position: static; display: block; } .deck { transform: none !important; width: 1600px; height: auto; }
+  .stage { position: static; display: block; } .deck { position: static; transform: none !important; width: 1600px; height: auto; }
   .slide { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; height: 900px; }
-  .slide .in { opacity: 1; transform: none; }
+  .slide .in, .pop > *, .portal { opacity: 1 !important; transform: none !important; }
   .hud, .counter, .clock, .hint, .notes { display: none !important; }
   @page { size: 1600px 900px; margin: 0; }
 }
@@ -250,58 +350,56 @@ aside.n { display: none; }
     <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
     <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
-    <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9M7.8 4.7a6.14 6.14 0 0 0-.8 7.5M16.2 4.8c2 2 2.26 5.11.8 7.47M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><circle cx="12" cy="9" r="2"/><path d="M8.5 22 12 11l3.5 11M9.5 18h5"/></symbol>
     <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-    <symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
     <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
-    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 13H8M16 17H8"/></symbol>
   </defs>
 </svg>
 
 <div class="stage"><div class="deck" id="deck">
 
 <!-- 1 · Portada -->
-<section class="slide cover" data-t="0:00">
+<section class="slide cover">
   <img class="un" src="logo-un.svg" alt="Universidad Nacional de Colombia">
   <img class="logo in" src="logo-sismico.webp" alt="Logo de Monitor Sísmico">
   <div class="kicker in">Hackathon UNAL Manizales 2026 · Reto 5</div>
-  <h1 class="in">Monitor <span class="grad">Sísmico</span></h1>
+  <h1 class="in shake">Monitor <span class="grad">Sísmico</span></h1>
   <p class="lead in">De reportes dispersos a decisiones confiables, incluso <span class="hl">sin internet</span>.</p>
-  <div class="meta in"><span class="chip">Datos, alerta y coordinación</span><span class="chip">Eje Cafetero</span><span class="chip hot">En producción</span></div>
+  <div class="meta in"><span class="chip">Datos, alerta y coordinación</span><span class="chip">Eje Cafetero y Pacífico</span><span class="chip hot">En producción</span></div>
   <svg class="quake" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 H420 l10 -6 l10 10 l10 -14 l10 22 l10 -40 l12 70 l12 -96 l14 120 l14 -130 l14 116 l12 -90 l12 64 l10 -40 l10 24 l10 -12 l10 8 H1000 l8 -4 l8 6 l8 -3 H1600"/></svg>
-  <aside class="n">Silencio de 2 segundos con el sismograma. Luego arranca el slide 2.</aside>
+  <aside class="n">Silencio de 2 segundos con el sismograma. Luego, diapositiva 2.</aside>
 </section>
 
 <!-- 2 · El sismo -->
-<section class="slide" data-t="0:00">
+<section class="slide">
   <div class="kicker in">10 de agosto de 2026 · 7:34 a. m.</div>
   <h2 class="in">Un sismo de <span class="grad">magnitud 7,4</span> sacudió el occidente colombiano.</h2>
   <div class="grid g4 in" style="margin-top:56px">
-    <div><div class="stat">~330</div><div class="stat-label">fallecidos</div></div>
-    <div><div class="stat">4.500</div><div class="stat-label">heridos</div></div>
-    <div><div class="stat">324<small>mil</small></div><div class="stat-label">personas afectadas</div></div>
-    <div><div class="stat">134<small>mil</small></div><div class="stat-label">viviendas dañadas</div></div>
+    <div><div class="stat">~<span data-count="330">330</span></div><div class="stat-label">fallecidos</div></div>
+    <div><div class="stat" data-count="4500">4.500</div><div class="stat-label">heridos</div></div>
+    <div><div class="stat"><span data-count="324">324</span><small>mil</small></div><div class="stat-label">personas afectadas</div></div>
+    <div><div class="stat"><span data-count="134">134</span><small>mil</small></div><div class="stat-label">viviendas dañadas</div></div>
   </div>
   <div class="grow"></div>
   <div class="card in" style="display:flex;gap:28px;align-items:center;padding:26px 32px">
     <div class="stat" style="font-size:64px;color:var(--gold)">1999</div>
     <p style="font-size:24px">Ya lo vivimos en el Eje Cafetero: <span class="hl">ciudades sin energía ni comunicaciones durante días</span>. 27 años después, el mismo vacío.</p>
   </div>
-  <div class="source in">Fuente: UNGRD (cifras oficiales). Eje Cafetero, Valle y Chocó: Manizales, Pereira y Cali.</div>
-  <aside class="n"><b>0:00–0:30.</b> «Hace tres meses, el 10 de agosto, un sismo de 7,4 dejó cerca de 330 fallecidos, 4.500 heridos y 134.000 viviendas dañadas en el Eje Cafetero, Valle y Chocó. Ya lo habíamos vivido en 1999. Y 27 años después repetimos el mismo vacío: no faltó solidaridad, faltó coordinación confiable.»</aside>
+  <div class="source in">Fuente: UNGRD (cifras oficiales). Eje Cafetero, Valle y Chocó.</div>
+  <aside class="n"><b>0:00–0:20.</b> «Hace tres meses, un sismo de 7,4 dejó cerca de 330 fallecidos y 134.000 viviendas dañadas. Ya lo habíamos vivido en 1999. Y repetimos el mismo vacío: no faltó solidaridad, faltó coordinación.» <b>Tengan a mano la fuente exacta de cada cifra.</b></aside>
 </section>
 
-<!-- 3 · Fragmentación -->
-<section class="slide" data-t="0:30">
+<!-- 3 · Fragmentación → unificación -->
+<section class="slide">
   <div class="kicker in">El problema</div>
   <h2 class="in">No faltó solidaridad. <span class="grad">Faltó coordinación confiable.</span></h2>
   <div class="frag in">
@@ -313,200 +411,324 @@ aside.n { display: none; }
     </div>
     <div class="arrow"><svg><use href="#i-arrow"/></svg></div>
     <div class="uno">
-      <div class="stat">1.397</div>
+      <div class="stat" data-count="1397">1.397</div>
       <div class="stat-label" style="color:#e6e0f6">reportes dispersos, más cientos de cadenas de WhatsApp</div>
       <div class="problems"><span class="chip hot">sin coordenadas</span><span class="chip hot">repetidos</span><span class="chip hot">fotos recicladas</span><span class="chip hot">¿llegó la ayuda?</span></div>
+      <div class="done"><svg><use href="#i-check"/></svg><span><span class="hl">Ya los unificamos</span> en una sola base, sin duplicar, y reconstruimos 137 direcciones y 119 barrios.</span></div>
     </div>
   </div>
-  <div class="grow"></div>
-  <p class="lead in" style="font-size:28px">Cuando el Puesto de Mando Unificado recibe caos, <span class="hl">decide tarde</span>. Y en un sismo, decidir tarde cuesta vidas.</p>
-  <aside class="n"><b>0:30–0:45.</b> «En horas surgieron cuatro plataformas aisladas y cientos de cadenas de WhatsApp. Las auditamos: 1.397 reportes dispersos, sin coordenadas, repetidos, con fotos recicladas, y sin saber si la ayuda llegó. Cuando el PMU recibe caos, decide tarde.»</aside>
+  <aside class="n"><b>0:20–0:40.</b> «En horas surgieron cuatro plataformas aisladas. Auditamos 1.397 reportes: sin coordenadas, repetidos, sin saber si la ayuda llegó. Y no nos quedamos en el diagnóstico: ya los importamos todos a una sola base.»</aside>
 </section>
 
 <!-- 4 · Doña Marta -->
-<section class="slide" data-t="0:45">
+<section class="slide">
   <div class="kicker in">7:45 a. m. · un barrio de Manizales</div>
   <h2 class="in">Pónganse en los zapatos de <span class="grad">Doña Marta</span>.</h2>
   <div class="persona">
     <div class="phone in">
       <div class="sbar"><span>7:45</span><span class="bat">14 % <i></i></span></div>
       <div class="bubble">Grupo «Ayudas Manizales» · 214 mensajes sin leer</div>
-      <div class="bubble me">Mi casa tiene grietas y huele a humo. Necesito ayuda</div>
+      <div class="bubble me" data-type="Mi casa tiene grietas y huele a humo. Necesito ayuda"></div>
       <div class="bubble fail">No enviado · sin conexión</div>
       <div class="bubble">Formulario: nombre, cédula, dirección, barrio, teléfono público…</div>
     </div>
-    <div class="pains">
-      <div class="pain in"><div class="ico r"><svg><use href="#i-bat"/></svg></div><p><b>14 % de batería</b> y los datos móviles colapsados.</p></div>
-      <div class="pain in"><div class="ico o"><svg><use href="#i-hand"/></svg></div><p><b>Le tiemblan las manos</b>: no puede llenar un formulario largo.</p></div>
-      <div class="pain in"><div class="ico g"><svg><use href="#i-lock"/></svg></div><p><b>No quiere publicar su teléfono</b> por miedo a estafas.</p></div>
-      <div class="pain in"><div class="ico"><svg><use href="#i-msg"/></svg></div><p>Su mensaje <b>se hunde entre doscientos</b>. Tres días después, nadie sabe si sigue esperando agua.</p></div>
+    <div class="pains pop">
+      <div class="pain"><div class="ico r"><svg><use href="#i-bat"/></svg></div><p><b>14 % de batería</b> y los datos móviles colapsados.</p></div>
+      <div class="pain"><div class="ico o"><svg><use href="#i-hand"/></svg></div><p><b>Le tiemblan las manos</b>: no puede llenar un formulario largo.</p></div>
+      <div class="pain"><div class="ico g"><svg><use href="#i-lock"/></svg></div><p><b>No quiere publicar su teléfono</b> por miedo a estafas.</p></div>
+      <div class="pain"><div class="ico"><svg><use href="#i-msg"/></svg></div><p>Su mensaje <b>se hunde entre doscientos</b>. Tres días después, nadie sabe si sigue esperando agua.</p></div>
     </div>
   </div>
-  <aside class="n"><b>0:45–1:15.</b> Leer los cuatro dolores mirando al jurado, no a la pantalla. Cerrar con: «Para que a Doña Marta no la vuelva a tragar el silencio, creamos Monitor Sísmico.»</aside>
+  <aside class="n"><b>0:40–1:05.</b> Leer los dolores mirando al jurado. Cerrar con: «Para que a Doña Marta no la vuelva a tragar el silencio, creamos Monitor Sísmico.»</aside>
 </section>
 
 <!-- 5 · La solución -->
-<section class="slide" data-t="1:15">
+<section class="slide">
   <div class="kicker in">La solución</div>
   <h2 class="in">Una plataforma pública, <span class="grad">sin cuentas ni contraseñas</span>, que funciona cuando todo lo demás falla.</h2>
-  <div class="grid g3 in" style="margin-top:56px">
+  <div class="grid g3 pop" style="margin-top:44px">
     <div class="card"><div class="ico r"><svg><use href="#i-hand"/></svg></div><h3>Quien necesita ayuda</h3><p>Pide ayuda en segundos: escribiendo, hablando o sin señal.</p></div>
     <div class="card"><div class="ico v"><svg><use href="#i-users"/></svg></div><h3>Quien ayuda</h3><p>Voluntarios y puntos de apoyo ven el mapa y dicen «Yo te ayudo».</p></div>
     <div class="card"><div class="ico b"><svg><use href="#i-shield"/></svg></div><h3>Quien coordina (PMU)</h3><p>Un panel limpio de duplicados y fraude, con métricas en vivo.</p></div>
   </div>
-  <div class="chips in" style="margin-top:34px"><span class="chip">Web instalable (PWA)</span><span class="chip">APK Android 1.2.3</span><span class="chip">Panel PMU</span><span class="chip">WhatsApp</span><span class="chip">Asistente por voz</span></div>
-  <aside class="n"><b>1:15–1:25.</b> «Monitor Sísmico: una plataforma pública, sin cuentas, para tres personas: quien necesita, quien ayuda y quien coordina. Veamos cómo acompaña a Doña Marta.»</aside>
-</section>
-
-<!-- 6 · Sin red -->
-<section class="slide" data-t="1:25">
-  <div class="kicker in">1 · Sobrevive</div>
-  <h2 class="in">Sin batería sobrante. <span class="grad">Sin internet.</span></h2>
-  <div class="grid g3 in">
-    <div class="card"><div class="ico g"><svg><use href="#i-bat"/></svg></div><h3>Modo ahorro automático</h3><p>Si la batería baja del 20 % o la red cae a 2G, quita animaciones, difiere fotos y carga menos mapa.</p></div>
-    <div class="card"><div class="ico"><svg><use href="#i-inbox"/></svg></div><h3>Cola offline</h3><p>Sin datos, el reporte se guarda en el teléfono y se envía solo al volver la señal, <span class="hl">sin duplicarse</span>.</p></div>
-    <div class="card"><div class="ico o"><svg><use href="#i-radio"/></svg></div><h3>Red local de emergencia</h3><p>En la APK, el SOS viaja por <span class="hl">Bluetooth y un nodo ESP32</span>: los celulares cercanos vibran y avisan qué se necesita.</p></div>
-  </div>
   <div class="grow"></div>
-  <div class="flow in" style="margin-top:0">
-    <div class="step"><h3 style="color:var(--danger)">Sin señal</h3><p>Doña Marta envía su reporte en modo avión.</p></div>
-    <div class="step"><h3 style="color:var(--gold)">Guardado</h3><p>Queda en su teléfono y viaja por Bluetooth al nodo cercano.</p></div>
-    <div class="step"><h3 style="color:var(--ok)">Entregado una vez</h3><p>Vuelve la señal: llega al mapa del PMU sin duplicarse.</p></div>
+  <div class="chips pop">
+    <span class="chip">Necesidades</span><span class="chip">Ofrecimientos</span><span class="chip">Puntos de apoyo</span><span class="chip">Eventos y brigadas</span><span class="chip">Daños con radicado</span><span class="chip">Mascotas</span><span class="chip">Centros oficiales</span><span class="chip">Buscador global</span><span class="chip">Datos abiertos</span><span class="chip gold">7 territorios + vista Colombia</span><span class="chip gold">Web · Android · iOS</span>
   </div>
-  <aside class="n"><b>1:25–1:55.</b> Si hay demo: poner el celular en modo avión, enviar un reporte, quitar el modo avión y mostrar que llega una sola vez. Ojo: el modo ahorro NO activa el modo oscuro; no decirlo.</aside>
+  <aside class="n"><b>1:05–1:15.</b> «Una plataforma pública, sin cuentas, para tres personas: quien necesita, quien ayuda y quien coordina.» No leer las etiquetas: están para que el jurado vea el alcance.</aside>
 </section>
 
-<!-- 7 · Voz -->
-<section class="slide" data-t="1:55">
+<!-- 6 · Sobrevive sin red -->
+<section class="slide">
+  <div class="kicker in">1 · Sobrevive</div>
+  <h2 class="in">Sin batería. Sin datos. <span class="grad">Igual llega el SOS.</span></h2>
+  <div class="split">
+    <div class="feat pop">
+      <div class="card"><div class="ico r"><svg><use href="#i-power"/></svg></div><div><h3>3 veces el botón de apagado</h3><p>Atrapada o a oscuras, sin mirar la pantalla: en 2,5 s se dispara el SOS.</p></div></div>
+      <div class="card"><div class="ico"><svg><use href="#i-inbox"/></svg></div><div><h3>Cola offline</h3><p>El reporte se guarda en el teléfono y se envía solo al volver la señal, <span class="hl">una sola vez</span>.</p></div></div>
+      <div class="card"><div class="ico g"><svg><use href="#i-bat"/></svg></div><div><h3>Modo ahorro automático</h3><p>Batería bajo el 20 %, red 2G o ahorro de datos: menos animaciones, fotos a pedido.</p></div></div>
+      <div class="card"><div class="ico o"><svg><use href="#i-bell"/></svg></div><div><h3>Vecinos alertados</h3><p>Los celulares cercanos vibran y suena una alarma, aun con la app cerrada.</p></div></div>
+    </div>
+    <div class="net in">
+      <svg viewBox="0 0 640 560" aria-label="Red de emergencia sin internet">
+        <!-- enlaces -->
+        <path id="p-ble" class="link" stroke="#86adff" d="M150 300 C 200 190, 260 150, 330 130"/>
+        <path id="p-ack" d="M330 130 C 260 150, 200 190, 150 300" fill="none" stroke="none"/>
+        <path id="p-wifi" class="link" stroke="#ff9a5c" d="M150 300 C 220 380, 270 420, 330 430"/>
+        <path id="p-mule" class="link" stroke="#ff9a5c" d="M330 430 C 400 430, 450 400, 500 350"/>
+        <path id="p-cloud" class="link" stroke="#2fd27a" d="M500 350 C 540 280, 545 200, 530 130"/>
+        <!-- paquetes que viajan -->
+        <circle r="7" fill="#ff4d64"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.45;1" calcMode="linear"><mpath href="#p-ble"/></animateMotion></circle>
+        <circle r="6" fill="#2fd27a"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#p-ack"/></animateMotion></circle>
+        <circle r="7" fill="#ff4d64"><animateMotion dur="4.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.3;1" calcMode="linear"><mpath href="#p-wifi"/></animateMotion></circle>
+        <circle r="7" fill="#f5b700"><animateMotion dur="4.4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.38;0.62;1" calcMode="linear"><mpath href="#p-mule"/></animateMotion></circle>
+        <circle r="7" fill="#2fd27a"><animateMotion dur="4.4s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.68;1" calcMode="linear"><mpath href="#p-cloud"/></animateMotion></circle>
+        <!-- víctima -->
+        <circle class="ring" cx="120" cy="300" r="34"/><circle class="ring d2" cx="120" cy="300" r="34"/><circle class="ring d3" cx="120" cy="300" r="34"/>
+        <rect x="96" y="262" width="48" height="78" rx="10" fill="#26203a" stroke="#ff4d64" stroke-width="2.5"/>
+        <text x="120" y="307" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="15" fill="#ff4d64">SOS</text>
+        <text class="node-l" x="120" y="370" text-anchor="middle">Doña Marta</text>
+        <text class="node-s" x="120" y="390" text-anchor="middle">sin señal</text>
+        <!-- vecino -->
+        <rect x="312" y="96" width="40" height="66" rx="9" fill="#26203a" stroke="#86adff" stroke-width="2.5"/>
+        <text class="node-l" x="332" y="62" text-anchor="middle">Celular vecino</text>
+        <text class="node-s" x="332" y="82" text-anchor="middle">recibe por Bluetooth y confirma</text>
+        <text class="node-s" x="218" y="196" fill="#2fd27a" font-weight="800">ACK ✓</text>
+        <!-- nodo ESP32 -->
+        <rect x="290" y="405" width="84" height="52" rx="10" fill="#1f1830" stroke="#ff9a5c" stroke-width="2.5"/>
+        <text x="332" y="437" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="15" fill="#ff9a5c">ESP32</text>
+        <text class="node-l" x="332" y="486" text-anchor="middle">Nodo WiFi «sismico»</text>
+        <text class="node-s" x="332" y="506" text-anchor="middle">guarda 128 mensajes aunque se vaya la luz</text>
+        <!-- cartero -->
+        <rect x="482" y="318" width="40" height="66" rx="9" fill="#26203a" stroke="#f5b700" stroke-width="2.5"/>
+        <text class="node-l" x="560" y="410" text-anchor="middle">Cartero</text>
+        <text class="node-s" x="560" y="430" text-anchor="middle">pasa con 4G</text>
+        <!-- servidor -->
+        <circle cx="530" cy="104" r="30" fill="#14251c" stroke="#2fd27a" stroke-width="2.5"/>
+        <text x="530" y="110" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#2fd27a">PMU</text>
+      </svg>
+      <div class="legend"><span><i style="color:#86adff"></i>Bluetooth celular a celular</span><span><i style="color:#ff9a5c"></i>WiFi del nodo</span><span><i style="color:#2fd27a"></i>internet</span></div>
+    </div>
+  </div>
+  <aside class="n"><b>1:15–1:40.</b> «Si Doña Marta está atrapada, presiona tres veces el botón de apagado. El SOS salta por Bluetooth al celular vecino, que le confirma que lo recibió, y al nodo WiFi ESP32, que lo guarda. El primer celular que pase con señal lo sube al PMU.» <b>Ojo:</b> el ESP32 es WiFi, no Bluetooth; el Bluetooth es solo entre celulares. Todo esto es de la APK.</aside>
+</section>
+
+<!-- 7 · Voz y bot -->
+<section class="slide">
   <div class="kicker in">2 · Si no puede escribir, habla</div>
   <h2 class="in">Dice <span class="grad">«Ayuda»</span> y Sísmico la atiende por voz.</h2>
   <div class="flow in">
     <div class="step"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say"><q>Ayuda</q></div><p>Despierta al asistente, sin tocar la pantalla.</p></div>
-    <div class="step"><div class="say"><q>Estoy bajo escombros</q></div><p>Detecta la emergencia: indica el 123 y abre <span class="hl">Necesito ayuda</span>.</p></div>
+    <div class="step"><div class="say"><q>Estoy bajo los escombros</q></div><p>Lo primero que oye: <span class="hl">llama al 123</span>. Luego la guía para pedir ayuda.</p></div>
     <div class="step"><div class="say"><q>Detente</q></div><p>Se calla y apaga el micrófono al instante.</p></div>
   </div>
-  <div class="engines in">
-    <div class="engine on-net"><em>CON RED</em><strong>Groq Whisper</strong><span>con respaldo en Paimon (servidor propio)</span></div>
-    <div class="engine off-net"><em>SIN RED</em><strong>Vosk en el dispositivo</strong><span>modelo en español de 38 MB; detector dedicado para «ayuda»</span></div>
-    <div class="engine off-net"><em>SIN RED</em><strong>Sísmico básico</strong><span>reglas y similitud de texto; guarda el reporte para enviarlo</span></div>
+  <div class="duo">
+    <div class="engines pop">
+      <div class="engine on-net"><em>CON RED</em><div><strong>Groq Whisper · ~0,3 s</strong><span>respaldo en Paimon, nuestro servidor</span></div></div>
+      <div class="engine off-net"><em>SIN RED</em><div><strong>Vosk en el dispositivo</strong><span>español, 38 MB, detector dedicado para «ayuda»</span></div></div>
+      <div class="engine off-net"><em>SIN RED</em><div><strong>Sísmico básico</strong><span>reglas, puntos de apoyo cercanos por GPS</span></div></div>
+    </div>
+    <div class="card brain in">
+      <h3>Por dentro: 21 herramientas reales</h3>
+      <div class="tools"><span style="background:#7c55ee">8 registran</span><span style="background:#c25a2a">11 consultan en vivo</span><span style="background:#a07a00">2</span></div>
+      <div class="tools-l"><span>reportes guiados con confirmación</span><span>mueve la app por ti</span></div>
+      <div class="tok"><p>Envía solo las herramientas del tema: <span class="hl">~5.800 → ~1.700 tokens</span></p><div class="tok-bar"><i></i></div></div>
+      <div class="chips" style="margin-top:12px"><span class="chip okc">bloquea teléfonos y PIN inventados</span><span class="chip okc">nunca dice «ya van en camino» sin guardar</span></div>
+    </div>
   </div>
-  <aside class="n"><b>1:55–2:25.</b> Demo ideal: decir «Ayuda… estoy bajo escombros» y que se abra Necesito ayuda. Si hay ruido en la sala, mostrar el video grabado.</aside>
+  <aside class="n"><b>1:40–2:05.</b> «Dice "ayuda" y Sísmico la atiende; si dice "detente", calla. Con internet usa Groq; sin internet, Vosk dentro del teléfono. Y no es un chat genérico: 21 herramientas reales, y guardas que impiden inventar teléfonos o prometer rescates.» <b>Demo:</b> con IA activa, «bajo los escombros» da el 123 pero no abre el formulario solo. La palabra manos libres es de la web; en la APK es con el botón de micrófono.</aside>
 </section>
 
 <!-- 8 · Ubica, protege, cierra -->
-<section class="slide" data-t="2:25">
+<section class="slide">
   <div class="kicker in">3 · Ubica, protege y cierra el ciclo</div>
   <h2 class="in">La ayuda la encuentra. <span class="grad">Sus datos, nadie.</span></h2>
-  <div class="grid g4 in">
-    <div class="card"><div class="ico"><svg><use href="#i-pin"/></svg></div><h3>Ubicación precisa</h3><p>Direcciones colombianas (Esri) y un pin que ella confirma.</p></div>
-    <div class="card"><div class="ico g"><svg><use href="#i-hash"/></svg></div><h3>PIN de 4 dígitos</h3><p>Sin crear cuenta: llega por WhatsApp para consultar su caso.</p></div>
-    <div class="card"><div class="ico b"><svg><use href="#i-lock"/></svg></div><h3>Ley 1581 de 2012</h3><p>Teléfono enmascarado; en daños, nombre y cédula nunca son públicos.</p></div>
+  <div class="grid g4 pop">
+    <div class="card"><div class="ico"><svg><use href="#i-pin"/></svg></div><h3>Ubicación precisa</h3><p>Direcciones colombianas (Esri) y un pin que ella confirma. El formulario abre sin esperar al GPS.</p></div>
+    <div class="card"><div class="ico g"><svg><use href="#i-hash"/></svg></div><h3>PIN de 4 dígitos</h3><p>Sin crear cuenta: llega por WhatsApp y sirve para consultar, editar o cerrar su caso.</p></div>
+    <div class="card"><div class="ico b"><svg><use href="#i-lock"/></svg></div><h3>Ley 1581 de 2012</h3><p>Su teléfono sale enmascarado en todo lo público: <span class="hl" style="white-space:nowrap">*** *** **92</span>.</p></div>
     <div class="card"><div class="ico v"><svg><use href="#i-msg"/></svg></div><h3>Puente privado</h3><p>«Yo te ayudo» conecta al voluntario por WhatsApp, sin exponer a nadie.</p></div>
   </div>
-  <div class="card in" style="margin-top:22px;display:flex;align-items:center;gap:26px;padding:24px 30px">
-    <div class="ico v" style="margin:0;flex-shrink:0"><svg><use href="#i-check"/></svg></div>
-    <p style="font-size:23px">Días después le escribe: <span class="hl">«¿Ya recibiste ayuda? Responde SÍ o NO»</span>. SÍ la marca atendida en vivo; NO la sube a prioridad alta.</p>
+  <div class="card in" style="margin-top:20px;display:flex;align-items:center;gap:26px;padding:22px 30px">
+    <div class="ico v" style="margin:0"><svg><use href="#i-check"/></svg></div>
+    <p style="font-size:22px">Días después, Sísmico le puede escribir: <span class="hl">«¿Ya recibiste ayuda? Responde SÍ o NO»</span>. SÍ la marca atendida; NO la sube a prioridad alta.</p>
   </div>
-  <aside class="n"><b>2:25–2:55.</b> El seguimiento SÍ/NO está apagado por defecto (SEGUIMIENTO_ACTIVO). Si lo van a contar, actívenlo en el servidor antes de la final.</aside>
+  <aside class="n"><b>2:05–2:25.</b> No decir que el nombre está oculto en daños: hoy producción todavía lo muestra (falta el commit 82c3a9f de felipe). El seguimiento SÍ/NO está apagado por defecto; NO prenderlo en producción sin filtrar teléfonos reales.</aside>
 </section>
 
 <!-- 9 · PMU -->
-<section class="slide" data-t="2:55">
+<section class="slide">
   <div class="kicker in">4 · Limpia el ruido para el PMU</div>
-  <h2 class="in">Detector de duplicados <span class="grad">explicable</span>.</h2>
+  <h2 class="in">Duplicados y fraude, <span class="grad">explicados</span>.</h2>
   <div class="kpis in">
-    <div class="kpi" style="--w:99.5%"><div class="stat">99,5<small>%</small></div><div class="stat-label">precisión: casi nunca marca como duplicado un reporte distinto</div></div>
-    <div class="kpi" style="--w:93.3%"><div class="stat">93,3<small>%</small></div><div class="stat-label">exhaustividad: encuentra 9 de cada 10 duplicados reales</div></div>
-    <div class="kpi" style="--w:40%"><div class="stat">12,6<small>ms</small></div><div class="stat-label">por reporte, contra 500 candidatos</div></div>
+    <div class="kpi" style="--w:99.5%"><div class="stat"><span data-count="99.5" data-dec="1">99,5</span><small>%</small></div><div class="stat-label">precisión: casi nunca une dos reportes distintos</div></div>
+    <div class="kpi" style="--w:93.3%"><div class="stat"><span data-count="93.3" data-dec="1">93,3</span><small>%</small></div><div class="stat-label">exhaustividad: encuentra 9 de cada 10 duplicados</div></div>
+    <div class="kpi" style="--w:40%"><div class="stat"><span data-count="12.6" data-dec="1">12,6</span><small>ms</small></div><div class="stat-label">por reporte, contra 500 candidatos</div></div>
   </div>
-  <p class="in" style="font-size:18px;margin-top:14px">Texto parecido (trigramas) · GPS a 150 m · teléfono · dirección. Medido en un conjunto sintético reproducible de 701 reportes.</p>
-  <div class="layers in">
-    <div class="layer"><div class="ico"><svg><use href="#i-copy"/></svg></div><p><b>Huella SHA-256</b>fotos repetidas, sin internet</p></div>
-    <div class="layer"><div class="ico o"><svg><use href="#i-tag"/></svg></div><p><b>Marcas de IA</b>metadatos de Gemini o DALL·E</p></div>
+  <p class="in" style="font-size:17px;margin-top:12px">7 señales: texto parecido, GPS a 150 m, teléfono, dirección… y resta puntos si los números de la dirección no coinciden. Conjunto sintético de 701 reportes.</p>
+  <div class="layers pop">
+    <div class="layer"><div class="ico"><svg><use href="#i-copy"/></svg></div><p><b>Huella SHA-256</b>la misma foto en otro reporte</p></div>
+    <div class="layer"><div class="ico o"><svg><use href="#i-tag"/></svg></div><p><b>Marcas de IA</b>9 firmas, guardadas antes de comprimir</p></div>
     <div class="layer"><div class="ico b"><svg><use href="#i-eye"/></svg></div><p><b>Visión artificial</b>¿la foto coincide con el reporte?</p></div>
   </div>
-  <div class="human in"><svg width="22" height="22"><use href="#i-shield"/></svg>El sistema marca señales. El operador humano siempre decide.</div>
-  <aside class="n"><b>2:55–3:25.</b> Decir «conjunto sintético» en voz alta: el jurado valora la honestidad. Las marcas de IA solo detectan imágenes que conservan sus metadatos.</aside>
+  <div class="panel-row in">
+    <span class="human"><svg width="22" height="22"><use href="#i-shield"/></svg>El sistema marca señales. El operador decide.</span>
+    <span class="chip">Auditoría antes / después</span><span class="chip">Informe PDF por punto de apoyo</span><span class="chip">CSV</span>
+  </div>
+  <aside class="n"><b>2:25–2:50.</b> Decir «conjunto sintético» en voz alta. Para preguntas: con la mitad de direcciones baja a ~73 % / ~69 % (anexo 1).</aside>
 </section>
 
 <!-- 10 · Patente -->
-<section class="slide" data-t="3:25">
+<section class="slide">
   <div class="kicker in">Ciencia propia · Patente UNAL NC2022-0005468</div>
   <h2 class="in">Alertas tempranas de <span class="grad">CO₂</span> por asimetría ionosférica.</h2>
   <div class="patent">
     <div>
-      <p class="in" style="font-size:25px">Tras un sismo vienen incendios, quema de escombros y plantas diésel cerca de albergues. Aplicamos el método diferencial de la patente entre una zona urbana y una de referencia limpia.</p>
+      <p class="in" style="font-size:24px">Tras un sismo vienen incendios, quema de escombros y plantas diésel cerca de albergues. Aplicamos el método diferencial de la patente: zona urbana contra zona de referencia limpia.</p>
       <div class="formula in">
-        f<sub>b</sub> = 10·v<sub>m</sub> &nbsp;·&nbsp; barrido 1–20 MHz<br>
-        N<sub>e</sub> = f<sub>0</sub>² / 9 &nbsp;·&nbsp; 3 estimaciones<br>
-        A<sub>Ne</sub> &gt; <span>10 %</span> → alerta en el mapa
+        N<sub>e</sub> = f<sub>0</sub>² / 9 &nbsp;·&nbsp; barrido 1–20 MHz<br>
+        A<sub>Ne</sub> &gt; <span>10 %</span> → alerta en el mapa del PMU
       </div>
-      <div class="chips in" style="margin-top:22px"><span class="chip">Hoy: simulador del ciclo</span><span class="chip hot">Listo para el hardware real</span><span class="chip">JSON · CSV · lotes offline</span></div>
+      <div class="mini-stats in">
+        <div><div class="stat" data-count="18">18</div><div class="stat-label">estaciones</div></div>
+        <div><div class="stat" data-count="7">7</div><div class="stat-label">ciudades</div></div>
+        <div><div class="stat" style="color:var(--gold)">15<small>min</small></div><div class="stat-label">el hardware real manda sobre el simulador</div></div>
+      </div>
     </div>
     <div class="zones in">
+      <div class="sweep"></div><div class="grid-lines"></div>
       <div class="zone z1"><div>Zona 1<small>urbana</small></div></div>
       <div class="zone z2"><div>Zona 2<small>Río Blanco</small></div></div>
       <div class="delta">A<sub>Ne</sub> 14 %<small>UMBRAL 10 %</small></div>
     </div>
   </div>
-  <aside class="n"><b>3:25–3:55.</b> El valor 14 % del diagrama es ilustrativo. Decir: «el PMU evita instalar refugios en esa zona».</aside>
+  <aside class="n"><b>2:50–3:15.</b> «Hoy corre un simulador del ciclo, pero el servidor ya acepta las tramas del hardware real y les da prioridad.» El 14 % del diagrama es ilustrativo.</aside>
 </section>
 
-<!-- 11 · Arquitectura y viabilidad -->
-<section class="slide" data-t="3:55">
-  <div class="kicker in">Viabilidad</div>
-  <h2 class="in">No es una diapositiva: <span class="grad">ya está en producción</span>.</h2>
-  <div class="arch in">
-    <div class="tier" style="--c:#7c55ee"><h3>Apps</h3><ul><li>React 19 + Vite</li><li>PWA con Service Worker</li><li>APK Android (Capacitor)</li><li>Mapa Leaflet + OSM</li></ul></div>
-    <div class="tier" style="--c:#f26a1b"><h3>Backend</h3><ul><li>NestJS 11 + Drizzle</li><li>PostgreSQL 16</li><li>Tiempo real (SSE)</li><li>Filtro global Ley 1581</li></ul></div>
-    <div class="tier" style="--c:#f5b700"><h3>IA y voz</h3><ul><li>FastAPI + Groq</li><li>Rotación de claves</li><li>Cola que prioriza emergencias</li><li>Vosk en el dispositivo</li></ul></div>
-    <div class="tier" style="--c:#2fd27a"><h3>Operación</h3><ul><li>Docker Compose</li><li>Caddy + Cloudflare</li><li>WhatsApp (Vassago)</li><li>Nodo ESP32</li></ul></div>
+<!-- 11 · Viabilidad -->
+<section class="slide">
+  <div class="kicker in">Viabilidad y aliados</div>
+  <h2 class="in">No es una maqueta: <span class="grad">ya está en producción</span>.</h2>
+  <div class="via">
+    <div>
+      <div class="money pop">
+        <div class="card"><div class="stat">1</div><div class="stat-label">servidor (VPS) para toda la plataforma</div></div>
+        <div class="card"><div class="stat">0,20<small>USD</small></div><div class="stat-label">tope diario en IA; sin IA, todo sigue funcionando</div></div>
+        <div class="card"><div class="stat">200+</div><div class="stat-label">pruebas automáticas</div></div>
+        <div class="card"><div class="stat">2<small>min</small></div><div class="stat-label">despliegue automático; respaldos diarios por 30 días</div></div>
+      </div>
+      <p class="stack in">Stack: <b>React 19 · NestJS 11 · PostgreSQL 16 · FastAPI + Groq · Vosk · Docker + Caddy + Cloudflare · ESP32</b></p>
+      <div class="chips in"><span class="chip">Ley 1581</span><span class="chip">Ley 1523</span><span class="chip">Marco de Sendai</span><span class="chip">ODS 11 y 13</span><span class="chip">Derecho de autor (DNDA)</span><span class="chip hot">No reemplaza la línea 123</span></div>
+    </div>
+    <div class="card allies in">
+      <h3>Aliados y lo que les pedimos</h3>
+      <div class="ally"><b>Validan</b><span>UGR Manizales, PMU de Caldas, UNGRD: un simulacro</span></div>
+      <div class="ally"><b>Academia</b><span>UNAL Manizales, U. de Caldas, SGC: método y datos</span></div>
+      <div class="ally"><b>Socorro</b><span>Cruz Roja, Defensa Civil, Bomberos, JAC: uso en terreno</span></div>
+      <div class="ally"><b>Infraestructura</b><span>Cloudflare, proveedor VPS: plan de bajo costo</span></div>
+      <div class="ally"><b>Financiación</b><span>MinTIC, MinCiencias, universidad: 6–12 meses</span></div>
+    </div>
   </div>
-  <div class="money in">
-    <div class="card"><div class="stat">1</div><div class="stat-label">servidor (VPS) para toda la plataforma</div></div>
-    <div class="card"><div class="stat">0,20<small>USD</small></div><div class="stat-label">tope diario de gasto en IA; sin IA, todo sigue funcionando</div></div>
-    <div class="card"><div class="stat">200+</div><div class="stat-label">pruebas automáticas (backend, bot, offline y voz)</div></div>
-  </div>
-  <aside class="n"><b>3:55–4:20.</b> Pruebas: 32 backend + 155 bot + 19 offline/voz = 206. Aliados que mencionar: UGR Manizales, PMU de Caldas, grupos UNAL, SGC/UNGRD (datos).</aside>
+  <aside class="n"><b>3:15–3:40.</b> «Corre en un solo servidor, con tope de gasto de IA de 20 centavos de dólar al día, y si la IA cae, todo sigue funcionando.» Pruebas: 32 backend + 155 bot + 19 offline/voz.</aside>
 </section>
 
 <!-- 12 · Impacto -->
-<section class="slide" data-t="4:20">
+<section class="slide">
   <div class="kicker in">Impacto medible</div>
   <h2 class="in">Lo que cambia, <span class="grad">medido en vivo</span>.</h2>
-  <div class="impact in">
-    <div class="card"><div class="ico"><svg><use href="#i-clock"/></svg></div><h3>Tiempo hasta la atención</h3><p>Mediana desde el reporte hasta «atendida».</p></div>
-    <div class="card"><div class="ico v"><svg><use href="#i-users"/></svg></div><h3>Primer voluntario</h3><p>Mediana hasta el primer «Yo te ayudo».</p></div>
-    <div class="card"><div class="ico o"><svg><use href="#i-wifi"/></svg></div><h3>Reportes sin datos</h3><p>Llegados desde la cola offline.</p><span class="meta-tag">meta ≥ 30 %</span></div>
-    <div class="card"><div class="ico g"><svg><use href="#i-copy"/></svg></div><h3>Duplicados evitados</h3><p>Marcados y confirmados por el operador.</p><span class="meta-tag">meta ≥ 90 %</span></div>
+  <div class="grid g4 in" style="margin-top:40px">
+    <div><div class="stat" data-count="872">872</div><div class="stat-label">necesidades en el mapa</div></div>
+    <div><div class="stat" data-count="241">241</div><div class="stat-label">daños con radicado</div></div>
+    <div><div class="stat" data-count="107">107</div><div class="stat-label">necesidades atendidas</div></div>
+    <div><div class="stat" data-count="23">23</div><div class="stat-label">reportes nuevos en 24 h</div></div>
   </div>
+  <div class="in" style="margin-top:18px"><span class="live"><i></i>/api/metricas · público y anónimo · 21 nov 2026</span></div>
   <div class="grow"></div>
-  <div class="card in" style="display:flex;align-items:center;justify-content:space-between;gap:30px;padding:28px 34px">
-    <p style="font-size:27px;color:#e6e0f6">Cada cifra sale de la base de datos, <span class="hl">sin estimaciones</span>. Las metas se validan en el simulacro.</p>
-    <div class="live" style="margin:0;white-space:nowrap"><i></i>/api/metricas · público y anónimo</div>
+  <div class="sub in">Metas del piloto (por medir en el simulacro)</div>
+  <div class="goals pop">
+    <div class="goal"><div class="v">≥ 30 %</div><p>reportes que llegan sin datos móviles</p></div>
+    <div class="goal"><div class="v">&lt; 60 s</div><p>del envío a verse en el mapa</p></div>
+    <div class="goal"><div class="v">≥ 90 %</div><p>precisión en duplicados con dirección</p></div>
+    <div class="goal"><div class="v">≥ 80 %</div><p>reportes completos sin repreguntar</p></div>
   </div>
-  <aside class="n"><b>4:20–4:35.</b> Las metas son del piloto (por medir). Si se puede, mostrar /api/metricas en vivo.</aside>
+  <aside class="n"><b>3:40–4:00.</b> Arriba es real (producción hoy); abajo son metas. No decir que los reportes sin datos ya se miden: esa métrica aún no existe en /api/metricas.</aside>
 </section>
 
 <!-- 13 · Plan -->
-<section class="slide" data-t="4:35">
+<section class="slide">
   <div class="kicker in">Plan 30 · 60 · 90 días</div>
   <h2 class="in">Del hackathon a un <span class="grad">simulacro real</span>.</h2>
-  <div class="timeline">
-    <div class="phase in" style="--c:#7c55ee"><div class="dot">30</div><div class="card"><div class="when">Días 1–30</div><h3>Endurecer</h3><p>Pruebas de campo de la red ESP32/BLE y de la voz sin red. Hardware de la patente y WhatsApp Business.</p><div class="metric">Reportes sin duplicar en un <b>guion fijo</b></div></div></div>
-    <div class="phase in" style="--c:#f26a1b"><div class="dot">60</div><div class="card"><div class="when">Días 31–60</div><h3>Piloto</h3><p>Simulacro con la UGR Manizales / PMU de Caldas y grupos de investigación UNAL.</p><div class="metric">Tiempo del envío al mapa: <b>&lt; 60 s</b></div></div></div>
-    <div class="phase in" style="--c:#f5b700"><div class="dot">90</div><div class="card"><div class="when">Días 61–90</div><h3>Ampliar</h3><p>Evaluación con métricas en vivo y despliegue en el Eje Cafetero y el Pacífico.</p><div class="metric">Reportes completos sin repreguntar: <b>≥ 80 %</b></div></div></div>
+  <div class="timeline pop">
+    <div class="phase" style="--c:#7c55ee"><div class="dot">30</div><div class="card"><div class="when">Días 1–30</div><h3>Endurecer</h3><p>Pruebas de campo de la red Bluetooth/ESP32 y la voz sin red. Hardware de la patente y WhatsApp Business.</p><div class="metric">Reportes sin duplicar en un <b>guion fijo</b></div></div></div>
+    <div class="phase" style="--c:#f26a1b"><div class="dot">60</div><div class="card"><div class="when">Días 31–60</div><h3>Piloto</h3><p>Simulacro con la UGR Manizales / PMU de Caldas y grupos de investigación UNAL.</p><div class="metric">Del envío al mapa: <b>&lt; 60 s</b></div></div></div>
+    <div class="phase" style="--c:#f5b700"><div class="dot">90</div><div class="card"><div class="when">Días 61–90</div><h3>Ampliar</h3><p>Evaluación con métricas en vivo y despliegue en el Eje Cafetero y el Pacífico.</p><div class="metric">Completos sin repreguntar: <b>≥ 80 %</b></div></div></div>
   </div>
-  <aside class="n"><b>4:35–4:50.</b> Una frase por fase. No leer las métricas.</aside>
+  <aside class="n"><b>4:00–4:35.</b> Una frase por fase. No leer las métricas.</aside>
 </section>
 
 <!-- 14 · Cierre -->
-<section class="slide close" data-t="4:50">
+<section class="slide close">
   <img class="logo in" src="logo-sismico.webp" alt="">
   <h2 class="in">No podemos evitar el próximo sismo. <span class="grad">Sí podemos evitar que la próxima Doña Marta quede invisible.</span></h2>
   <p class="lead in">Esto es Monitor Sísmico. Muchas gracias.</p>
   <div class="url in">monitor-sismico.jcti.xyz</div>
-  <aside class="n"><b>4:50–5:00.</b> Decirlo despacio. Dejar esta diapositiva durante las preguntas.</aside>
+  <div class="team in">Alvaro Nieto · Alejandro Rodríguez · Felipe Grisales López · Miguel Betancouth · Juan Carlos</div>
+  <aside class="n"><b>4:35–5:00.</b> Decirlo despacio. Dejar esta diapositiva durante las preguntas; los anexos van después (tecla →).</aside>
+</section>
+
+<!-- Anexo 1 · Duplicados sin dirección -->
+<section class="slide anexo" data-anexo>
+  <div class="kicker in">Anexo 1 · Para preguntas</div>
+  <h2 class="in">¿Y si la gente no da la dirección?</h2>
+  <div class="bars in">
+    <div class="cols-head"><span>Reportes con dirección</span><span>Precisión</span><span>Exhaustividad</span></div>
+    <div class="bar-row"><b>Todos</b><div class="bar"><i style="--w:99.5%;background:linear-gradient(90deg,#7c55ee,#a98bff)"></i><span>99,5 %</span></div><div class="bar"><i style="--w:93.3%;background:linear-gradient(90deg,#f26a1b,#f5b700)"></i><span>93,3 %</span></div></div>
+    <div class="bar-row"><b>La mitad</b><div class="bar"><i style="--w:73.5%;background:linear-gradient(90deg,#7c55ee,#a98bff)"></i><span>72,6 – 74,4 %</span></div><div class="bar"><i style="--w:69%;background:linear-gradient(90deg,#f26a1b,#f5b700)"></i><span>68,3 – 69,9 %</span></div></div>
+    <div class="bar-row"><b>Ninguno</b><div class="bar"><i style="--w:57.7%;background:linear-gradient(90deg,#7c55ee,#a98bff)"></i><span>56,0 – 59,5 %</span></div><div class="bar"><i style="--w:70.2%;background:linear-gradient(90deg,#f26a1b,#f5b700)"></i><span>69,3 – 71,1 %</span></div></div>
+  </div>
+  <p class="lead in" style="font-size:25px">Por eso el formulario pide la dirección con un pin que se confirma, y por eso decide el operador, no el sistema.</p>
+  <aside class="n">Fuente: backend/scripts/kpi-duplicados.resultado.md (conjunto sintético reproducible).</aside>
+</section>
+
+<!-- Anexo 2 · Qué hace cada app -->
+<section class="slide anexo" data-anexo>
+  <div class="kicker in">Anexo 2 · Para preguntas</div>
+  <h2 class="in">Qué hace cada app y por qué canal.</h2>
+  <div class="two three pop">
+    <div class="card" style="--c:#7c55ee"><h3>Web instalable (PWA)</h3><ul>
+      <li>«Ayuda» manos libres, interrumpir a Sísmico y «detente»</li>
+      <li>Voz sin red con Vosk (se descarga una vez)</li>
+      <li>Cola offline, modo ahorro, modo oscuro</li>
+      <li>Tablero de impacto y buscador global</li>
+    </ul></div>
+    <div class="card" style="--c:#f26a1b"><h3>APK Android 1.2.4</h3><ul>
+      <li>Micrófono: reconocedor del teléfono → Vosk dentro de la app</li>
+      <li>Bluetooth celular a celular, con confirmación (ACK)</li>
+      <li>Nodo ESP32 por WiFi + celulares «cartero»</li>
+      <li>3 apagados = SOS; búsqueda de SOS en segundo plano</li>
+      <li>Se actualiza sola y verifica la descarga (SHA-256)</li>
+    </ul></div>
+    <div class="card" style="--c:#4f8bff"><h3>App iOS nativa</h3><ul>
+      <li>El mismo código de la app móvil (Capacitor 8)</li>
+      <li>Micrófono: reconocedor de Apple → Vosk dentro de la app</li>
+      <li>Cola offline, modo ahorro y modo oscuro</li>
+      <li>GPS, micrófono y Bluetooth con los permisos de iOS</li>
+    </ul></div>
+  </div>
+  <aside class="n">El ESP32 no tiene Bluetooth en este diseño: es punto de acceso WiFi (192.168.4.1, sismico.local) con cola en LittleFS, WebSocket y OTA. En iOS no aplican el gesto de 3 apagados, la búsqueda de SOS en segundo plano ni la autoactualización: son nativos de Android (y Apple no deja instalar fuera de la App Store).
+</section>
+
+<!-- Anexo 3 · Riesgos -->
+<section class="slide anexo" data-anexo>
+  <div class="kicker in">Anexo 3 · Para preguntas</div>
+  <h2 class="in">Riesgos y cómo los cubrimos.</h2>
+  <div class="in" style="margin-top:34px">
+    <div class="risk"><b>Se cae internet</b><span>Cola offline, Bluetooth entre celulares y nodo ESP32 con celulares cartero.</span></div>
+    <div class="risk"><b>Se cae o se agota la IA</b><span>Rotación de modelos y claves, modo degradado y bot por reglas: el reporte se guarda igual.</span></div>
+    <div class="risk"><b>Exposición de datos personales</b><span>Teléfonos enmascarados en todo lo público, contacto por puente privado, Ley 1581.</span></div>
+    <div class="risk"><b>Falsos duplicados</b><span>Señales explicables y penalización por dirección distinta; el operador decide.</span></div>
+    <div class="risk"><b>El PMU no lo adopta</b><span>Piloto con su propio simulacro y métricas de uso del panel.</span></div>
+  </div>
 </section>
 
 </div></div>
@@ -520,21 +742,61 @@ aside.n { display: none; }
 <script>
 const deck = document.getElementById('deck')
 const slides = [...deck.querySelectorAll('.slide')]
+const main = slides.filter(s => !s.hasAttribute('data-anexo')).length
 const bar = document.getElementById('bar'), counter = document.getElementById('counter')
 const notes = document.getElementById('notes'), clock = document.getElementById('clock')
 let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1))
+const timers = []
 
 function fit() {
   const s = Math.min(innerWidth / 1600, innerHeight / 900)
-  deck.style.transform = `scale(${s})`
+  deck.style.transform = `translate(-50%, -50%) scale(${s})`
 }
+
+/** 1397 → «1.397», 99.5 → «99,5» (formato colombiano). */
+function fmt(n, dec) {
+  const [ent, frac] = n.toFixed(dec).split('.')
+  return ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (frac ? ',' + frac : '')
+}
+function countUp(slide) {
+  slide.querySelectorAll('[data-count]').forEach(el => {
+    const end = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0'), t0 = performance.now(), dur = 1300
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3)
+      el.textContent = fmt(end * e, dec)
+      if (p < 1 && slide.classList.contains('on')) requestAnimationFrame(step)
+      else el.textContent = fmt(end, dec)
+    }
+    requestAnimationFrame(step)
+  })
+}
+/** Doña Marta escribe su mensaje… y no sale. */
+function typeIn(slide) {
+  const el = slide.querySelector('[data-type]')
+  if (!el) return
+  const fail = slide.querySelector('.bubble.fail')
+  const txt = el.dataset.type
+  el.textContent = ''; el.classList.remove('typed'); fail?.classList.remove('shown')
+  let k = 0
+  const tick = () => {
+    if (!slide.classList.contains('on')) { el.textContent = txt; return }
+    el.textContent = txt.slice(0, ++k)
+    if (k < txt.length) timers.push(setTimeout(tick, 38 + Math.random() * 40))
+    else { el.classList.add('typed'); timers.push(setTimeout(() => fail?.classList.add('shown'), 500)) }
+  }
+  timers.push(setTimeout(tick, 700))
+}
+
 function show(n) {
   i = Math.max(0, Math.min(slides.length - 1, n))
+  timers.splice(0).forEach(clearTimeout)
   slides.forEach((s, k) => s.classList.toggle('on', k === i))
-  bar.style.width = ((i + 1) / slides.length * 100) + '%'
-  counter.textContent = `${i + 1} / ${slides.length}`
-  notes.innerHTML = slides[i].querySelector('aside.n')?.innerHTML ?? ''
+  const s = slides[i]
+  bar.style.width = Math.min(100, (i + 1) / main * 100) + '%'
+  counter.textContent = s.hasAttribute('data-anexo') ? `Anexo ${i + 1 - main}` : `${i + 1} / ${main}`
+  notes.innerHTML = s.querySelector('aside.n')?.innerHTML ?? ''
   history.replaceState(null, '', '#' + (i + 1))
+  countUp(s); typeIn(s)
 }
 
 // Cronómetro de 5 minutos (T): se pone rojo al pasarse.
@@ -553,7 +815,7 @@ addEventListener('keydown', e => {
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1) }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1) }
   else if (e.key === 'Home') show(0)
-  else if (e.key === 'End') show(slides.length - 1)
+  else if (e.key === 'End') show(main - 1)
   else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
   else if (e.key.toLowerCase() === 'n') notes.classList.toggle('show')
   else if (e.key.toLowerCase() === 't') toggleClock()
@@ -568,4 +830,3 @@ fit(); show(i)
 </script>
 </body>
 </html>
-

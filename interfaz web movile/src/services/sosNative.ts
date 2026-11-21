@@ -16,6 +16,11 @@ export interface SosBeaconPlugin {
   /** Android 13+: NEARBY_WIFI_DEVICES, necesario para registrar la red del
    *  nodo como sugerencia (unión automática sin diálogos). */
   requestWifiPermission(): Promise<{ granted: boolean }>
+  /**
+   * Guarda la red del nodo como sugerencia del sistema (Android 10+): el
+   * teléfono se une solo, sin pedir contraseña ni abrir ninguna pantalla.
+   */
+  addWifiSuggestion(options: { ssid: string; password: string }): Promise<{ ok: boolean; status?: number; motivo?: string }>
   startPowerGesture(): Promise<{ ok: boolean }>
   /** Vibración de la alerta (nativa, no depende de la API del WebView). */
   vibrate(): Promise<void>

@@ -17,6 +17,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.net.wifi.WifiManager;
+import android.net.wifi.WifiNetworkSuggestion;
 import android.os.Build;
 import android.os.ParcelUuid;
 import android.os.VibrationEffect;
@@ -34,6 +36,7 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.UUID;
 
 /**
@@ -147,6 +150,81 @@ public class SosBeaconPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("granted", true);
         call.resolve(ret);
+    }
+
+
+    /**
+     * Registra la red del nodo como *sugerencia* del sistema (Android 10+).
+     *
+     * A diferencia del plugin externo, que abre la pantalla de "agregar red",
+     * aquí no hay ninguna UI: el sistema guarda la red con su contraseña y se
+     * une solo cuando el nodo está cerca.
+     */
+    @PluginMethod
+    public void addWifiSuggestion(PluginCall call) {
+        String ssid = call.getString("ssid");
+        String password = call.getString("password", "");
+        if (ssid == null || ssid.isEmpty()) {
+            call.reject("ssid requerido");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            ret.put("motivo", "sugerencias de red no disponibles (Android < 10)");
+            call.resolve(ret);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && getPermissionState("wifi") != PermissionState.GRANTED) {
+            requestPermissionForAlias("wifi", call, "onWifiSuggestionPermission");
+            return;
+        }
+        doAddWifiSuggestion(call, ssid, password);
+    }
+
+    @PermissionCallback
+    private void onWifiSuggestionPermission(PluginCall call) {
+        if (getPermissionState("wifi") != PermissionState.GRANTED) {
+            call.reject("Permiso de redes cercanas denegado");
+            return;
+        }
+        doAddWifiSuggestion(call, call.getString("ssid", ""), call.getString("password", ""));
+    }
+
+    private void doAddWifiSuggestion(PluginCall call, String ssid, String password) {
+        try {
+            WifiManager wifi = (WifiManager) getContext().getApplicationContext()
+                .getSystemService(Context.WIFI_SERVICE);
+            if (wifi == null) {
+                call.reject("WiFi no disponible");
+                return;
+            }
+
+            WifiNetworkSuggestion.Builder builder = new WifiNetworkSuggestion.Builder()
+                .setSsid(ssid)
+                // Sin interacción: el sistema se une sin mostrar diálogos.
+                .setIsAppInteractionRequired(false);
+            if (!password.isEmpty()) {
+                builder.setWpa2Passphrase(password);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // Red de emergencia sin internet: no debe marcarse como medida
+                // (eso haría que el sistema la castigue por "no tener internet").
+                builder.setIsMetered(false);
+            }
+
+            int status = wifi.addNetworkSuggestions(Collections.singletonList(builder.build()));
+
+            JSObject ret = new JSObject();
+            // Duplicado = ya estaba registrada, que es un éxito para nosotros.
+            ret.put("ok", status == WifiManager.STATUS_NETWORK_SUGGESTIONS_SUCCESS
+                || status == WifiManager.STATUS_NETWORK_SUGGESTIONS_ERROR_ADD_DUPLICATE);
+            ret.put("status", status);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("No se pudo registrar la red: " + e.getMessage());
+        }
     }
 
     @PermissionCallback
