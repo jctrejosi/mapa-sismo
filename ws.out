@@ -1,4 +1,0 @@
-conectado a ws://192.168.4.1:81
-<- {"t":"hello","device":"18C68A3C","queue_total":1}
-<- {"t":"sos","id":"ws-1","kind":"sos","lat":5.0703,"lng":-75.5138,"descripcion":"evento en vivo","ts":915280,"seq":4,"fwd":0,"att":0,"rx":915298}
-fin del sondeo
