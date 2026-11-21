@@ -1,3 +1,5 @@
+import { PENDIENTE } from '../offline'
+
 interface Props {
   pin?: string
   radicado?: string
@@ -5,6 +7,24 @@ interface Props {
 }
 
 export default function PinModal({ pin, radicado, onClose }: Props) {
+  if (pin === PENDIENTE || radicado === PENDIENTE) {
+    return (
+      <div className="modal-overlay">
+        <div className="modal-box" style={{ maxWidth: 380, textAlign: 'center' }}>
+          <div style={{ padding: '32px 28px' }}>
+            <div style={{ fontSize: 48, marginBottom: 12 }}>📡</div>
+            <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--c-brand-text)', marginBottom: 8 }}>Guardado sin conexión</h3>
+            <p style={{ fontSize: 14, color: 'var(--c-muted)', marginBottom: 20 }}>
+              Tu reporte quedó guardado en este teléfono y se enviará solo cuando vuelva la señal.
+              Mantén la app abierta si puedes. Al enviarse verás tu {radicado ? 'número de radicado' : 'código de edición'} en
+              las notificaciones (🔔) y, si registraste tu teléfono, también te llegará por WhatsApp.
+            </p>
+            <button onClick={onClose} className="btn btn-primary" style={{ width: '100%' }}>Entendido</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="modal-overlay">
       <div className="modal-box" style={{ maxWidth: 380, textAlign: 'center' }}>

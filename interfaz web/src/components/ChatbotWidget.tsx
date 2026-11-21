@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import botImg from '../../assets/bot.png'
 import { getVisitorId, request } from '../api/client'
+import { esSinRed, SIN_RED_BOT } from '../offline'
+import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
+import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
+import type { Store } from '../store'
 import { detectLocalCommand, detectWakeWord, isNoise } from '../voice/wakeWord'
 import { transcribeAudio } from '../voice/transcribe'
 import { canSpeak, speak, stopSpeaking } from '../voice/speak'
@@ -56,6 +60,8 @@ interface Props {
   onNavigate?: (pagina: string) => void
   /** Cambia la ciudad seleccionada (etiqueta: 'Manizales', 'Quibdó', 'Colombia'…). */
   onCiudad?: (ciudad: string) => void
+  /** Datos y cola del store: sin conexión, Anay responde con reglas y guarda reportes en la cola. */
+  store?: Store
 }
 
 /**
@@ -64,7 +70,7 @@ interface Props {
  * - Por chat o por voz (di «ayuda»), Anay registra, consulta y navega por toda la plataforma
  *   (ver bot/app/tools). Las acciones de interfaz llegan en `payload.accion`.
  */
-export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
+export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: Props) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
@@ -104,6 +110,29 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, loading, open])
 
+  // ── Anay sin conexión (reglas locales + cola) ──
+  const sinRedRef = useRef<EstadoBot>(LIBRE)
+  const gpsRef = useRef<Promise<{ lat: number; lng: number } | null> | null>(null)
+  const avisoSinRedRef = useRef(false)
+
+  async function responderOffline(text: string) {
+    let content = SIN_RED_BOT
+    if (store) {
+      gpsRef.current ??= ubicacionGps()
+      const gps = await Promise.race([gpsRef.current, new Promise<null>(r => setTimeout(() => r(null), 300))])
+      const r = responderSinRed(text, sinRedRef.current, contextoBot(store, gps))
+      sinRedRef.current = r.estado
+      content = r.guardar ? await guardarReporte(store, ciudad, r.guardar, await gpsRef.current) : r.reply
+      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `📡 Sin conexión: te atiendo en modo básico.\n${content}` }
+      setAwaitingConfirm(r.estado.paso === 'confirmar')
+    }
+    setMessages(prev => [...prev, { role: 'assistant', content }])
+    historyRef.current.push({ role: 'assistant', content })
+    lastReplyRef.current = content
+    setLoading(false)
+    await say(content)
+  }
+
   const send = async (raw: string) => {
     const text = raw.trim()
     if (!text || loading) return
@@ -114,6 +143,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
     const history = historyRef.current.slice(-12)
     historyRef.current.push({ role: 'user', content: text })
     setLoading(true)
+    // Un reporte empezado sin red se termina en modo básico aunque vuelva la señal.
+    if (sinRedRef.current.paso !== 'libre' || navigator.onLine === false) return responderOffline(text)
     try {
       const data = await request<BotResponse>('/bot/chat', {
         method: 'POST',
@@ -133,6 +164,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad }: Props) {
       runAccion(data.payload?.accion)
       await say(data.reply)
     } catch (e) {
+      if (esSinRed(e)) return responderOffline(text)
       const detail = e instanceof Error ? e.message.trim() : ''
       const content = detail
         ? `El asistente no está disponible: ${detail}.`

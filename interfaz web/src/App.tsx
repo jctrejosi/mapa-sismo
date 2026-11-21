@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from './store'
 import Header from './components/Header'
 import NotificationToasts from './components/NotificationToasts'
+import OfflineBanner from './components/OfflineBanner'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
 import EmergencyBadge from './components/EmergencyBadge'
@@ -61,6 +62,7 @@ export default function App() {
   return (
     <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: 'var(--c-bg)' }}>
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
+      <OfflineBanner sinConexion={store.sinConexion} pendientes={store.pendientes} />
 
       <main style={{
         flex: 1,
@@ -145,7 +147,7 @@ export default function App() {
       )}
 
       {/* Anay: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
-      <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} />
+      <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} store={store} />
     </div>
   )
 }

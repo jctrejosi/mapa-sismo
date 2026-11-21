@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import botImg from '../../assets/bot.png'
 import { request } from '../api/client'
+import { esSinRed, SIN_RED_BOT } from '../offline'
+import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
+import { contextoBot, guardarReporte, ubicacionGps } from '../botOfflineStore'
+import type { Store } from '../store'
+import { detenerEscucha, escuchar, mensajeErrorVoz, vozDisponible } from '../vozNativa'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
@@ -16,6 +21,8 @@ function getSessionId(): string {
 
 interface Props {
   ciudad: string
+  /** Datos y cola del store: sin conexión, Anay responde con reglas y guarda reportes en la cola. */
+  store?: Store
 }
 
 /**
@@ -24,7 +31,7 @@ interface Props {
  * - En escritorio abre un panel flotante; en móvil el chat ocupa TODA la pantalla.
  * - El backend del bot tiene 2 funciones: realizar_reporte y buscar_ayuda.
  */
-export default function ChatbotWidget({ ciudad }: Props) {
+export default function ChatbotWidget({ ciudad, store }: Props) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
@@ -47,6 +54,25 @@ export default function ChatbotWidget({ ciudad }: Props) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, loading, open])
 
+  // ── Anay sin conexión (reglas locales + cola) ──
+  const sinRedRef = useRef<EstadoBot>(LIBRE)
+  const gpsRef = useRef<Promise<{ lat: number; lng: number } | null> | null>(null)
+  const avisoSinRedRef = useRef(false)
+
+  async function responderOffline(text: string) {
+    let content = SIN_RED_BOT
+    if (store) {
+      gpsRef.current ??= ubicacionGps()
+      const gps = await Promise.race([gpsRef.current, new Promise<null>(r => setTimeout(() => r(null), 300))])
+      const r = responderSinRed(text, sinRedRef.current, contextoBot(store, gps))
+      sinRedRef.current = r.estado
+      content = r.guardar ? await guardarReporte(store, ciudad, r.guardar, await gpsRef.current) : r.reply
+      if (!avisoSinRedRef.current) { avisoSinRedRef.current = true; content = `📡 Sin conexión: te atiendo en modo básico.\n${content}` }
+    }
+    setMessages(prev => [...prev, { role: 'assistant', content }])
+    historyRef.current.push({ role: 'assistant', content })
+  }
+
   const send = async (raw: string) => {
     const text = raw.trim()
     if (!text || loading) return
@@ -54,6 +80,11 @@ export default function ChatbotWidget({ ciudad }: Props) {
     setMessages(prev => [...prev, { role: 'user', content: text }])
     historyRef.current.push({ role: 'user', content: text })
     setLoading(true)
+    // Un reporte empezado sin red se termina en modo básico aunque vuelva la señal.
+    if (sinRedRef.current.paso !== 'libre' || navigator.onLine === false) {
+      try { await responderOffline(text) } finally { setLoading(false) }
+      return
+    }
     try {
       const data = await request<{ reply: string; session_id?: string; payload?: unknown }>('/bot/chat', {
         method: 'POST',
@@ -68,6 +99,7 @@ export default function ChatbotWidget({ ciudad }: Props) {
       setMessages(prev => [...prev, { role: 'assistant', content: data.reply }])
       historyRef.current.push({ role: 'assistant', content: data.reply })
     } catch (e) {
+      if (esSinRed(e)) return await responderOffline(text)
       const detail = e instanceof Error ? e.message.trim() : ''
       setMessages(prev => [...prev, {
         role: 'assistant',
@@ -77,6 +109,24 @@ export default function ChatbotWidget({ ciudad }: Props) {
       }])
     } finally {
       setLoading(false)
+    }
+  }
+
+  // ── Voz a texto con el reconocedor del teléfono (funciona sin datos si tiene el español descargado) ──
+  const [hayVoz, setHayVoz] = useState(false)
+  const [escuchando, setEscuchando] = useState(false)
+  useEffect(() => { vozDisponible().then(setHayVoz) }, [])
+
+  async function tocarMicrofono() {
+    if (escuchando) { detenerEscucha(); return }
+    setEscuchando(true)
+    try {
+      const texto = await escuchar()
+      if (texto) await send(texto)
+    } catch (e) {
+      setMessages(prev => [...prev, { role: 'assistant', content: mensajeErrorVoz(e) }])
+    } finally {
+      setEscuchando(false)
     }
   }
 
@@ -154,9 +204,22 @@ export default function ChatbotWidget({ ciudad }: Props) {
                 className="bot-input"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder="Escribe tu mensaje…"
-                disabled={loading}
+                placeholder={escuchando ? 'Te escucho… (toca 🎙️ para terminar)' : 'Escribe tu mensaje…'}
+                disabled={loading || escuchando}
               />
+              {hayVoz && (
+                <button
+                  type="button"
+                  className="bot-send"
+                  onClick={tocarMicrofono}
+                  disabled={loading}
+                  aria-label={escuchando ? 'Terminar de escuchar' : 'Hablar con Anay'}
+                  aria-pressed={escuchando}
+                  style={escuchando ? { background: '#c0392b', color: '#fff' } : undefined}
+                >
+                  🎙️
+                </button>
+              )}
               <button type="submit" className="bot-send" disabled={loading || !input.trim()}>➤</button>
             </form>
           </div>

@@ -37,8 +37,9 @@ export async function sendWhatsappText(to: string, body: string): Promise<boolea
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone: to, message: body }),
-        // WhatsApp Web puede tardar más que la API de Meta en resolver el chat.
-        signal: AbortSignal.timeout(20000),
+        // Holgado: si la página de WhatsApp Web se cayó, Vassago reinicia la sesión
+        // (hasta 90 s) y reintenta. Los envíos van en segundo plano, no frenan al usuario.
+        signal: AbortSignal.timeout(120_000),
       });
       if (!res.ok) console.warn(`⚠ Vassago respondió ${res.status}: ${await res.text()}`);
       return res.ok;
