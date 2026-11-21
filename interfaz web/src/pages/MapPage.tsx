@@ -136,7 +136,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<string | null> 
 
 function getStatusColor(estado: string) {
   if (estado === 'requiere') return '#d7263d'
-  if (estado === 'en_proceso') return '#f59e0b'
+  if (estado === 'en_proceso') return '#e8890c'
   if (estado === 'atendido') return '#16a34a'
   return '#9AA0AC'
 }
@@ -176,7 +176,7 @@ function co2Meta(z: ZonaCo2) {
       nivel,
       color: '#b91c1c',
       fillColor: '#ef4444',
-      fillOpacity: 0.24,
+      fillOpacity: 0.14,
       badgeBg: '#b91c1c',
       badgeText: '#ffffff',
       shortBadge: `${ane.toFixed(1)}% CO₂`,
@@ -191,7 +191,7 @@ function co2Meta(z: ZonaCo2) {
       nivel,
       color: '#b45309',
       fillColor: '#f59e0b',
-      fillOpacity: 0.16,
+      fillOpacity: 0.11,
       badgeBg: '#d97706',
       badgeText: '#ffffff',
       shortBadge: `${ane.toFixed(1)}% CO₂`,
@@ -577,7 +577,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       if (!layers[key]) return
       const icon = L.divIcon({
         className: '',
-        html: `<div style="width:30px;height:30px;border-radius:50%;background:var(--c-surface);border:3px solid ${color};box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:${color}">${svgOf(emoji, 16)}</div>`,
+        html: `<div style="width:30px;height:30px;border-radius:50%;background:${color};border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#fff">${svgOf(emoji, 16, '#fff')}</div>`,
         iconSize: [30, 30], iconAnchor: [15, 15],
       })
       const marker = L.marker([sector.lat, sector.lng], { icon }).addTo(mapInstance.current)
@@ -631,13 +631,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     danoMarkersRef.current.forEach(m => m.remove())
     danoMarkersRef.current = []
     if (layers.danos) {
-      const nivelColor: Record<string, string> = { leve: '#f5b700', moderado: '#f26a1b', severo: '#d7263d', colapso: '#6b0f1a' }
+      const nivelColor: Record<string, string> = { leve: '#d99a00', moderado: '#ea580c', severo: '#d7263d', colapso: '#7a1020' }
       danos.filter(d => matchesCiudad(d.ciudad)).forEach(d => {
         const color = nivelColor[d.nivel_percibido] || 'var(--c-brand-text)'
         const icon = L.divIcon({
           className: '',
-          html: `<div style="width:22px;height:22px;border-radius:4px;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:11px">${svg(HouseIcon)}</div>`,
-          iconSize: [22, 22], iconAnchor: [11, 11],
+          html: `<div style="width:26px;height:26px;border-radius:7px;background:${color};border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#fff">${svg(HouseIcon, 14, '#fff')}</div>`,
+          iconSize: [26, 26], iconAnchor: [13, 13],
         })
         const mk = L.marker([d.lat, d.lng], { icon }).addTo(mapInstance.current)
         detailRegistry.current[`d${d.id}`] = {

@@ -157,7 +157,7 @@
     --c-toast-bg: #2a2340;
     --c-map-bg: #12101c;
     --logo-bg: transparent;
-    --map-tile-filter: invert(1) hue-rotate(200deg) brightness(0.82) contrast(0.92) saturate(0.55);
+    --map-tile-filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(1.1) contrast(1.4);
   }
 }
 :root[data-theme="dark"] {
@@ -208,7 +208,7 @@
   --c-toast-bg: #2a2340;
   --c-map-bg: #12101c;
   --logo-bg: transparent;
-  --map-tile-filter: invert(1) hue-rotate(200deg) brightness(0.82) contrast(0.92) saturate(0.55);
+  --map-tile-filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(1.1) contrast(1.4);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
