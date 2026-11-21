@@ -87,7 +87,7 @@ services:
       GROQ_MAX_TOKENS: ${GROQ_MAX_TOKENS:-1200}
       GROQ_API_KEYS: ${GROQ_API_KEYS:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
-      VOZ_PROVIDERS: ${VOZ_PROVIDERS:-groq}
+      VOZ_PROVIDERS: ${VOZ_PROVIDERS:-groq,paimon}
       GROQ_STT_MODEL: ${GROQ_STT_MODEL:-whisper-large-v3-turbo}
       GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-qwen/qwen3.8-27b}
       # ── Voz: respaldo local (Paimon). En el VPS corre en su propio
