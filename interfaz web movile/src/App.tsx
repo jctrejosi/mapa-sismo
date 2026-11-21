@@ -8,10 +8,11 @@ import SosAlert from './components/SosAlert'
 import EmergencyBanner from './components/EmergencyBanner'
 import EmergencySosButton from './components/EmergencySosButton'
 import PermissionGate from './components/PermissionGate'
-import UpdateBanner from './components/UpdateBanner'
+import UpdateNotice from './components/UpdateNotice'
 import OfflineBanner from './components/OfflineBanner'
 import { installSosEmitter } from './services/bleTransport'
 import { installNodeSos, startNodeSync } from './services/nodeSos'
+import { checkForUpdate, installedVersion } from './services/appUpdate'
 import { autoJoinSismico } from './services/wifiNetwork'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
@@ -56,6 +57,34 @@ export default function App() {
   const [reportesTick, setReportesTick] = useState(0)
   const store = useStore()
   const isMapPage = MAP_PAGES.has(page)
+
+  // Versión instalada + comprobación manual de actualización (menú «Más»).
+  const [appVersion, setAppVersion] = useState<string | null>(null)
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    void installedVersion().then(v => { if (v) setAppVersion(`${v.versionName} (${v.versionCode})`) })
+  }, [])
+
+  const onCheckUpdate = async () => {
+    setCheckingUpdate(true)
+    setUpdateMsg(null)
+    try {
+      const found = await checkForUpdate()
+      if (found) {
+        // El diálogo escucha este evento y se muestra aunque se hubiera pospuesto.
+        window.dispatchEvent(new Event('monitor:check-update'))
+        setDrawerOpen(false)
+      } else {
+        setUpdateMsg('Ya tienes la última versión.')
+        window.setTimeout(() => setUpdateMsg(null), 4000)
+      }
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
 
   // Emisor SOS + gesto de triple apagado de pantalla (no pide permiso de escaneo).
   useEffect(() => {
@@ -115,11 +144,11 @@ export default function App() {
   }
 
   return (
+    <>
     <PermissionGate>
     <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: 'var(--c-bg)' }}>
       <EmergencyBanner />
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
-      <UpdateBanner />
       <OfflineBanner sinConexion={store.sinConexion} pendientes={store.pendientes} />
 
       <main style={{
@@ -194,6 +223,15 @@ export default function App() {
                 </button>
               ))}
               <div className="drawer-prefs"><SaverToggle variant="row" /></div>
+              {Capacitor.isNativePlatform() && (
+                <div className="drawer-version">
+                  <span>Versión {appVersion ?? '—'}</span>
+                  <button className="drawer-update-btn" onClick={onCheckUpdate} disabled={checkingUpdate}>
+                    {checkingUpdate ? 'Buscando…' : 'Buscar actualización'}
+                  </button>
+                </div>
+              )}
+              {updateMsg && <div className="drawer-version-msg">{updateMsg}</div>}
             </div>
           </nav>
         </div>
@@ -208,5 +246,7 @@ export default function App() {
       {!drawerOpen && <EmergencySosButton />}
     </div>
     </PermissionGate>
+    <UpdateNotice />
+    </>
   )
 }
