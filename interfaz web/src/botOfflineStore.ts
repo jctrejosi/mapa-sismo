@@ -1,5 +1,5 @@
 /**
- * Une Anay sin conexión (botOffline.ts) con los datos y la cola del store.
+ * Une Sísmico sin conexión (botOffline.ts) con los datos y la cola del store.
  * Mismo archivo en "interfaz web" e "interfaz web movile"; mantén ambos iguales.
  */
 import type { Store } from './store'

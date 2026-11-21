@@ -1,8 +1,8 @@
-"""Proveedores del modelo de Anay, con rotación automática.
+"""Proveedores del modelo de Sísmico, con rotación automática.
 
 Orden (LLM_PROVIDERS, por defecto "groq,openrouter"):
 - groq: cada combinación CLAVE × MODELO (GROQ_API_KEYS_BOT × GROQ_LLM_MODELS) tiene su
-  propio límite gratuito (~8 000 tokens/min y una petición de Anay usa ~4 500). Cuando una
+  propio límite gratuito (~8 000 tokens/min y una petición de Sísmico usa ~4 500). Cuando una
   llega al tope se pasa a la siguiente al instante, y esa "descansa" lo que indique Groq.
 - openrouter: la configuración DEEPSEEK_* (API compatible con OpenAI).
 Las claves nunca se registran completas: los logs muestran solo sus 4 últimos caracteres.

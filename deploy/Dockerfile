@@ -1,6 +1,6 @@
 # ── Un solo contenedor para Render: backend + bot + ia-service ──
 # El backend (NestJS) escucha en el $PORT público de Render y sirve /api,
-# /uploads y /bot/chat (proxy). La app combinada de deploy-ai (bot Anay +
+# /uploads y /bot/chat (proxy). La app combinada de deploy-ai (bot Sísmico +
 # ia-service) corre en un puerto interno (8000) y solo la alcanza el backend
 # por localhost (BOT_SERVICE_URL e IA_SERVICE_URL).
 

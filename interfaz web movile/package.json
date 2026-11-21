@@ -30,6 +30,7 @@
     "@capacitor/ios": "^8.6.2",
     "@capgo/capacitor-wifi": "^8.5.12",
     "leaflet": "^1.9.4",
+    "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-leaflet": "^5.0.0",

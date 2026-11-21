@@ -1066,7 +1066,7 @@ const APP_LABELS = {
   backend: 'API backend (NestJS + Drizzle)',
   web: 'Interfaz web pública (Vite)',
   admin: 'Panel de administración (Vite)',
-  bot: 'Bot Anay (FastAPI)',
+  bot: 'Bot Sísmico (FastAPI)',
   ia: 'Servicio de clasificación IA (FastAPI)',
 };
 
@@ -1135,7 +1135,7 @@ function printSummary(services, wantDb) {
     );
   }
   if (url('backend')) lines.push(`  API             ${url('backend')}/...`);
-  if (url('bot')) lines.push(`  Bot Anay        ${url('bot')}`);
+  if (url('bot')) lines.push(`  Bot Sísmico        ${url('bot')}`);
   if (url('ia')) lines.push(`  IA (clasifica)  ${url('ia')}`);
   if (wantDb) lines.push(`  PostgreSQL      localhost:${DB_PORT} (Docker, datos en volumen)`);
   lines.push('');

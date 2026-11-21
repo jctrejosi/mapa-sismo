@@ -1,5 +1,5 @@
 /**
- * Anay sin conexión: reglas simples, sin IA (el mismo archivo vive en
+ * Sísmico sin conexión: reglas simples, sin IA (el mismo archivo vive en
  * "interfaz web" e "interfaz web movile"; mantén ambos iguales).
  *
  * - Entiende lo básico: pedir ayuda, reportar daños, qué hacer, números de

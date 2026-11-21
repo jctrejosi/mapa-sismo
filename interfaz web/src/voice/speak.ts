@@ -1,5 +1,5 @@
 /**
- * Respuestas habladas de Anay con la síntesis de voz del navegador
+ * Respuestas habladas de Sísmico con la síntesis de voz del navegador
  * (Web Speech API). No necesita servicios externos.
  */
 

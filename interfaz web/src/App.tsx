@@ -14,26 +14,28 @@ import EventosPage from './pages/EventosPage'
 import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
 import ChatbotWidget from './components/ChatbotWidget'
+import { BarChart3Icon, CalendarIcon, CircleHelpIcon, ClipboardListIcon, HandHeartIcon, HouseIcon, MapIcon, MenuIcon, StoreIcon, XIcon } from 'lucide-react'
+import logo from '../assets/logo-sismico.webp'
 
 const MAP_PAGES = new Set(['mapa'])
 
 // Bottom tabs shown on mobile
 const BOTTOM_TABS = [
-  { id: 'mapa',          icon: '🗺️', label: 'Mapa' },
-  { id: 'ofrecimientos', icon: '🤝', label: 'Ofrece' },
-  { id: 'danos',         icon: '🏚️', label: 'Daños' },
-  { id: '__more__',      icon: '☰',  label: 'Más' },
+  { id: 'mapa',          icon: MapIcon,       label: 'Mapa' },
+  { id: 'ofrecimientos', icon: HandHeartIcon, label: 'Ofrece' },
+  { id: 'danos',         icon: HouseIcon,     label: 'Daños' },
+  { id: '__more__',      icon: MenuIcon,      label: 'Más' },
 ]
 
 const ALL_NAV = [
-  { id: 'mapa',          icon: '🗺️', label: 'Mapa' },
-  { id: 'reportes',      icon: '📋', label: 'Reportes' },
-  { id: 'puntos',        icon: '🏪', label: 'Puntos de apoyo' },
-  { id: 'eventos',       icon: '📅', label: 'Eventos' },
-  { id: 'ofrecimientos', icon: '🤝', label: 'Ofrecimientos' },
-  { id: 'danos',         icon: '🏚️', label: 'Daños (Manizales)' },
-  { id: 'dashboard',     icon: '📊', label: 'Impacto' },
-  { id: 'ayuda',         icon: '❓', label: 'Cómo usar' },
+  { id: 'mapa',          icon: MapIcon,           label: 'Mapa' },
+  { id: 'reportes',      icon: ClipboardListIcon, label: 'Reportes' },
+  { id: 'puntos',        icon: StoreIcon,         label: 'Puntos de apoyo' },
+  { id: 'eventos',       icon: CalendarIcon,      label: 'Eventos' },
+  { id: 'ofrecimientos', icon: HandHeartIcon,     label: 'Ofrecimientos' },
+  { id: 'danos',         icon: HouseIcon,         label: 'Daños (Manizales)' },
+  { id: 'dashboard',     icon: BarChart3Icon,     label: 'Impacto' },
+  { id: 'ayuda',         icon: CircleHelpIcon,    label: 'Cómo usar' },
 ]
 
 export default function App() {
@@ -92,7 +94,7 @@ export default function App() {
               onClick={() => navigate(tab.id)}
               className={`bottom-tab${isActive ? ' active' : ''}${isMore && drawerOpen ? ' active' : ''}`}
             >
-              <span className="bottom-tab-icon">{tab.icon}</span>
+              <span className="bottom-tab-icon"><tab.icon size={21} strokeWidth={isActive || (isMore && drawerOpen) ? 2.4 : 2} aria-hidden /></span>
               <span className="bottom-tab-label">{tab.label}</span>
             </button>
           )
@@ -105,14 +107,12 @@ export default function App() {
           <nav className="nav-drawer" onClick={e => e.stopPropagation()}>
             <div style={{ padding: '20px 20px 10px', borderBottom: '1px solid var(--c-border-soft)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 16, color: 'var(--c-brand-text)' }}>🇨🇴 Monitor sísmico</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 16, color: 'var(--c-brand-text)' }}><img src={logo} alt="" className="logo-sismico" width={32} height={32} />Monitor sísmico</div>
                 <div style={{ fontSize: 11, color: 'var(--c-subtle)', marginTop: 2 }}>Ciudad: {store.ciudad}</div>
                 <div style={{ marginTop: 6 }}><EmergencyBadge /></div>
               </div>
               <button onClick={() => setDrawerOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6 }} aria-label="Cerrar">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--c-muted)" strokeWidth="2" strokeLinecap="round">
-                  <line x1="4" y1="4" x2="16" y2="16" /><line x1="16" y1="4" x2="4" y2="16" />
-                </svg>
+                <XIcon size={20} color="var(--c-muted)" aria-hidden />
               </button>
             </div>
             <div style={{ padding: '8px 0 20px' }}>
@@ -126,13 +126,13 @@ export default function App() {
                     background: page === n.id ? 'var(--c-tint-1)' : 'none',
                     color: page === n.id ? 'var(--c-brand-text)' : 'var(--c-text)',
                     border: 'none',
-                    borderLeft: page === n.id ? '3px solid #5f7a1a' : '3px solid transparent',
+                    borderLeft: page === n.id ? '3px solid var(--c-brand)' : '3px solid transparent',
                     padding: '13px 20px',
                     fontSize: 15, fontWeight: 600,
                     cursor: 'pointer', fontFamily: "'Nunito', sans-serif",
                   }}
                 >
-                  <span style={{ fontSize: 18, width: 24, textAlign: 'center' }}>{n.icon}</span>
+                  <n.icon size={19} aria-hidden style={{ width: 24, flexShrink: 0 }} />
                   {n.label}
                 </button>
               ))}
@@ -146,7 +146,7 @@ export default function App() {
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
 
-      {/* Anay: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
+      {/* Sísmico: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
       <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} store={store} />
     </div>
   )

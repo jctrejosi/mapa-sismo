@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import { addBaseLayer } from '../mapTiles'
 import 'leaflet/dist/leaflet.css'
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import type { Store, Necesidad } from '../store'
@@ -7,6 +8,7 @@ import type { PuntoApoyo, Sector, Evento } from '../api/types'
 import { TIPOS_NECESIDAD, needLabel, needIcon } from '../data/mock'
 import Modal from '../components/Modal'
 import SaverImg from '../components/SaverImg'
+import { LockIcon, BarChart3Icon, CalendarIcon, CircleAlertIcon, CircleCheckBigIcon, ClipboardListIcon, HandHeartIcon, HandIcon, HourglassIcon, MapIcon, MapPinIcon, PhoneIcon, StoreIcon } from 'lucide-react'
 
 interface Props { store: Store }
 
@@ -23,7 +25,7 @@ function PuntoMapa({ punto, necesidades, eventos, sectores }: { punto: PuntoApoy
   useEffect(() => {
     if (!mapRef.current || mapInst.current) return
     const map = L.map(mapRef.current, { center: [punto.lat, punto.lng], zoom: 13, scrollWheelZoom: false })
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map)
+    addBaseLayer(map, { attribution: '© OpenStreetMap' })
     // Marcador del punto de apoyo
     const iconP = punto.imagen
       ? L.divIcon({
@@ -33,7 +35,7 @@ function PuntoMapa({ punto, necesidades, eventos, sectores }: { punto: PuntoApoy
       })
       : L.divIcon({
         className: '',
-        html: '<div style="width:32px;height:32px;border-radius:50%;background:#5f7a1a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px">🏪</div>',
+        html: '<div style="width:32px;height:32px;border-radius:50%;background:#5b34c9;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px"></div>',
         iconSize: [32, 32], iconAnchor: [16, 16],
       })
     L.marker([punto.lat, punto.lng], { icon: iconP }).addTo(map).bindPopup(`<b>${punto.nombre}</b>`)
@@ -52,14 +54,14 @@ function PuntoMapa({ punto, necesidades, eventos, sectores }: { punto: PuntoApoy
       if (!s) continue
       const atendida = n.estado === 'atendida'
       const enProceso = n.estado === 'requiere' && !!n.responsable
-      const color = atendida ? '#94b43b' : enProceso ? '#7e9a2f' : 'var(--c-brand-deep-text)'
+      const color = atendida ? '#16a34a' : enProceso ? '#f59e0b' : '#d7263d'
       const blink = atendida ? '' : ' marker-blink'
       const icon = L.divIcon({
         className: '',
         html: `<div class="marker-dot${blink}" style="background:${color}"></div>`,
         iconSize: [16, 16], iconAnchor: [8, 8],
       })
-      const label = atendida ? '✅ Atendida' : enProceso ? '🟢 En proceso' : '⚪ Pendiente'
+      const label = atendida ? 'Atendida' : enProceso ? 'En proceso' : 'Pendiente'
       const mk = L.marker([s.lat, s.lng], { icon }).addTo(map)
       mk.bindPopup(`<b>${n.tipo}</b> — ${label}<br>${(n.descripcion || '').slice(0, 120)}`)
       markersRef.current.push(mk)
@@ -73,7 +75,7 @@ function PuntoMapa({ punto, necesidades, eventos, sectores }: { punto: PuntoApoy
         html: `<div class="marker-square${blink}" style="background:${color}"></div>`,
         iconSize: [15, 15], iconAnchor: [7.5, 7.5],
       })
-      const label = ev.activo ? '🟦 Evento activo' : '⚪ Evento terminado'
+      const label = ev.activo ? 'Evento activo' : 'Evento terminado'
       const mk = L.marker([ev.lat, ev.lng], { icon }).addTo(map)
       mk.bindPopup(`<b>${ev.titulo}</b> — ${label}<br>${(ev.descripcion || '').slice(0, 120)}`)
       markersRef.current.push(mk)
@@ -113,18 +115,18 @@ export default function DashboardPage({ store }: Props) {
   const pct = total > 0 ? Math.round((atendidas / total) * 100) : 0
 
   const pieData = [
-    { name: 'Atendidas', value: atendidas, color: 'var(--c-brand-text)' },
-    { name: 'En proceso', value: enProceso, color: 'var(--c-brand-text)' },
-    { name: 'Sin asignar', value: sinAsignar, color: 'var(--c-brand-text)' },
+    { name: 'Atendidas', value: atendidas, color: 'var(--c-ok)' },
+    { name: 'En proceso', value: enProceso, color: 'var(--c-warn)' },
+    { name: 'Sin asignar', value: sinAsignar, color: 'var(--c-danger)' },
   ].filter(d => d.value > 0)
 
   const stats = [
-    { key: 'sectores', icon: '📍', label: 'Sectores activos', value: ciudadSectores.length, color: 'var(--c-brand-text)' },
-    { key: 'necesidades', icon: '📋', label: 'Necesidades reportadas', value: total, color: 'var(--c-text)' },
-    { key: 'sin_asignar', icon: '🟥', label: 'Sin asignar', value: sinAsignar, color: 'var(--c-brand-text)' },
-    { key: 'en_proceso', icon: '🟧', label: 'En proceso', value: enProceso, color: 'var(--c-brand-text)' },
-    { key: 'atendidas', icon: '✅', label: 'Atendidas', value: atendidas, color: 'var(--c-brand-text)' },
-    { key: 'ofrecimientos', icon: '🤝', label: 'Ofrecimientos disponibles', value: ciudadOfrecimientos.length, color: 'var(--c-brand-text)' },
+    { key: 'sectores', icon: MapPinIcon, label: 'Sectores activos', value: ciudadSectores.length, color: 'var(--c-brand-text)' },
+    { key: 'necesidades', icon: ClipboardListIcon, label: 'Necesidades reportadas', value: total, color: 'var(--c-text)' },
+    { key: 'sin_asignar', icon: CircleAlertIcon, label: 'Sin asignar', value: sinAsignar, color: 'var(--c-danger-text)' },
+    { key: 'en_proceso', icon: HourglassIcon, label: 'En proceso', value: enProceso, color: 'var(--c-warn-text)' },
+    { key: 'atendidas', icon: CircleCheckBigIcon, label: 'Atendidas', value: atendidas, color: 'var(--c-ok-text)' },
+    { key: 'ofrecimientos', icon: HandHeartIcon, label: 'Ofrecimientos disponibles', value: ciudadOfrecimientos.length, color: 'var(--c-brand-text)' },
   ]
 
   const sectorNombre = (id: number) => sectores.find(s => s.id === id)?.nombre ?? 'Sector'
@@ -139,13 +141,13 @@ export default function DashboardPage({ store }: Props) {
     let title = ''
     let items: { titulo: string; subtitulo?: string; need?: Necesidad }[] = []
     if (name === 'Sin asignar') {
-      title = '🟥 Sin asignar'
+      title = 'Sin asignar'
       items = ciudadNecesidades.filter(n => n.estado === 'requiere' && !n.responsable).map(needItem)
     } else if (name === 'En proceso') {
-      title = '🟧 En proceso'
+      title = 'En proceso'
       items = ciudadNecesidades.filter(n => n.estado === 'requiere' && n.responsable).map(needItem)
     } else if (name === 'Atendidas') {
-      title = '✅ Atendidas'
+      title = 'Atendidas'
       items = ciudadNecesidades.filter(n => n.estado === 'atendida').map(needItem)
     }
     setListModal({ title, items })
@@ -156,22 +158,22 @@ export default function DashboardPage({ store }: Props) {
     let title = ''
     let items: { titulo: string; subtitulo?: string }[] = []
     if (key === 'sectores') {
-      title = '📍 Sectores activos'
+      title = 'Sectores activos'
       items = ciudadSectores.map(s => ({ titulo: s.nombre, subtitulo: s.nivel_afectacion ? `Nivel de afectación: ${s.nivel_afectacion}` : undefined }))
     } else if (key === 'necesidades') {
-      title = '📋 Necesidades reportadas'
+      title = 'Necesidades reportadas'
       items = ciudadNecesidades.map(needItem)
     } else if (key === 'sin_asignar') {
-      title = '🟥 Sin asignar'
+      title = 'Sin asignar'
       items = ciudadNecesidades.filter(n => n.estado === 'requiere' && !n.responsable).map(needItem)
     } else if (key === 'en_proceso') {
-      title = '🟧 En proceso'
+      title = 'En proceso'
       items = ciudadNecesidades.filter(n => n.estado === 'requiere' && n.responsable).map(needItem)
     } else if (key === 'atendidas') {
-      title = '✅ Atendidas'
+      title = 'Atendidas'
       items = ciudadNecesidades.filter(n => n.estado === 'atendida').map(needItem)
     } else if (key === 'ofrecimientos') {
-      title = '🤝 Ofrecimientos disponibles'
+      title = 'Ofrecimientos disponibles'
       items = ciudadOfrecimientos.map(o => ({ titulo: o.tipo, subtitulo: `${o.nombre_ofrece}${o.telefono_ofrece ? ` · ${o.telefono_ofrece}` : ''}` }))
     }
     setListModal({ title, items })
@@ -231,13 +233,13 @@ export default function DashboardPage({ store }: Props) {
     <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="page-container-wide">
         <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>📊 Impacto — {ciudad}</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><BarChart3Icon className="ico" size="1em" aria-hidden /> Impacto — {ciudad}</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--c-subtle)' }}>Actualiza automáticamente cada 30 segundos</p>
         </div>
 
         {total === 0 && (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 32 }}>📊</p>
+            <p style={{ fontSize: 32 }}><BarChart3Icon className="ico" size="1em" aria-hidden /></p>
             <p>Todavía no hay necesidades reportadas en {ciudad}.</p>
           </div>
         )}
@@ -248,7 +250,7 @@ export default function DashboardPage({ store }: Props) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginBottom: 28 }}>
               {stats.map(s => (
                 <div key={s.label} className="stat-card" onClick={() => openStat(s.key)} title={`Ver ${s.label}`} style={{ cursor: 'pointer' }}>
-                  <div style={{ fontSize: 22, marginBottom: 6 }}>{s.icon}</div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: 10, background: 'var(--c-tint-1)', color: 'var(--c-brand-text)', marginBottom: 10 }}><s.icon size={19} aria-hidden /></div>
                   <div style={{ fontSize: 34, fontWeight: 800, color: s.color, fontFamily: "'Work Sans', sans-serif", lineHeight: 1 }}>{s.value}</div>
                   <div style={{ fontSize: 11, color: 'var(--c-muted)', fontWeight: 700, marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{s.label}</div>
                 </div>
@@ -275,9 +277,9 @@ export default function DashboardPage({ store }: Props) {
                 </div>
                 <div style={{ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {[
-                    { label: 'Atendidas', value: atendidas, color: 'var(--c-brand-text)' },
-                    { label: 'En proceso', value: enProceso, color: 'var(--c-brand-text)' },
-                    { label: 'Sin asignar', value: sinAsignar, color: 'var(--c-brand-text)' },
+                    { label: 'Atendidas', value: atendidas, color: 'var(--c-ok)' },
+                    { label: 'En proceso', value: enProceso, color: 'var(--c-warn)' },
+                    { label: 'Sin asignar', value: sinAsignar, color: 'var(--c-danger)' },
                   ].map(item => (
                     <button
                       key={item.label}
@@ -306,7 +308,7 @@ export default function DashboardPage({ store }: Props) {
             {/* Puntos de apoyo: una tarjeta por punto con métricas + mapa */}
             {ciudadPuntos.length > 0 && (
               <div className="card" style={{ padding: 24, marginBottom: 24 }}>
-                <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>🏪 Puntos de apoyo — informe por punto</h2>
+                <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}><StoreIcon className="ico" size="1em" aria-hidden /> Puntos de apoyo — informe por punto</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
                   {ciudadPuntos.map(({ p, total, sinAsignar, enProceso, atendidas, eventos: evs }) => (
                     <div
@@ -315,23 +317,23 @@ export default function DashboardPage({ store }: Props) {
                       onClick={() => setPuntoModal(p)}
                       title="Ver reportes atendidos y eventos del punto"
                       style={{ padding: 14, border: '1px solid var(--c-border)', cursor: 'pointer', transition: 'box-shadow .15s, transform .15s' }}
-                      onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(95,122,26,0.15)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
+                      onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(91, 52, 201,0.15)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
                       onMouseLeave={e => { e.currentTarget.style.boxShadow = ''; e.currentTarget.style.transform = '' }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         {p.imagen
                           ? <SaverImg src={p.imagen} alt={p.nombre} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--c-border)', flexShrink: 0 }} />
-                          : <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--c-tint-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>🏪</div>}
+                          : <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--c-tint-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}><StoreIcon className="ico" size="1em" aria-hidden /></div>}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--c-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.nombre}</div>
                           <div style={{ fontSize: 11.5, color: 'var(--c-muted)' }}>{p.tipo || 'Punto de apoyo'}</div>
                         </div>
-                        <button className="btn btn-outline btn-sm" onClick={e => { e.stopPropagation(); setMapPunto(p) }} title="Ver mapa de reportes del punto">🗺️ Mapa</button>
+                        <button className="btn btn-outline btn-sm" onClick={e => { e.stopPropagation(); setMapPunto(p) }} title="Ver mapa de reportes del punto"><MapIcon className="ico" size="1em" aria-hidden /> Mapa</button>
                       </div>
                       <div style={{ marginTop: 10, fontSize: 12.5, color: 'var(--c-muted)', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                        <div>📋 Necesidades asignadas: <strong style={{ color: 'var(--c-text)' }}>{total}</strong></div>
-                        <div>⚪ Pendientes: <strong style={{ color: 'var(--c-brand-text)' }}>{sinAsignar}</strong> · 🟢 En proceso: <strong style={{ color: 'var(--c-brand-text)' }}>{enProceso}</strong> · ✅ Atendidas: <strong style={{ color: 'var(--c-brand-text)' }}>{atendidas}</strong></div>
-                        <div>📅 Eventos: <strong style={{ color: 'var(--c-text)' }}>{evs}</strong></div>
+                        <div><ClipboardListIcon className="ico" size="1em" aria-hidden /> Necesidades asignadas: <strong style={{ color: 'var(--c-text)' }}>{total}</strong></div>
+                        <div><span className="dot dot-off" aria-hidden="true" /> Pendientes: <strong style={{ color: 'var(--c-brand-text)' }}>{sinAsignar}</strong> · <span className="dot dot-ok" aria-hidden="true" /> En proceso: <strong style={{ color: 'var(--c-brand-text)' }}>{enProceso}</strong> · <CircleCheckBigIcon className="ico" size="1em" aria-hidden /> Atendidas: <strong style={{ color: 'var(--c-brand-text)' }}>{atendidas}</strong></div>
+                        <div><CalendarIcon className="ico" size="1em" aria-hidden /> Eventos: <strong style={{ color: 'var(--c-text)' }}>{evs}</strong></div>
                       </div>
                     </div>
                   ))}
@@ -352,9 +354,9 @@ export default function DashboardPage({ store }: Props) {
                         <span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{t.atendidas}/{t.total} atendidas</span>
                       </div>
                       <div style={{ height: 10, borderRadius: 999, background: 'var(--c-gray-bg)', overflow: 'hidden', display: 'flex' }}>
-                        {t.atendidas > 0 && <div style={{ width: `${(t.atendidas / t.total) * 100}%`, background: '#647e1e', transition: 'width 0.3s' }} />}
-                        {t.enProceso > 0 && <div style={{ width: `${(t.enProceso / t.total) * 100}%`, background: '#647e1e' }} />}
-                        {t.sinAsignar > 0 && <div style={{ width: `${(t.sinAsignar / t.total) * 100}%`, background: '#5f7a1a' }} />}
+                        {t.atendidas > 0 && <div style={{ width: `${(t.atendidas / t.total) * 100}%`, background: '#16a34a', transition: 'width 0.3s' }} />}
+                        {t.enProceso > 0 && <div style={{ width: `${(t.enProceso / t.total) * 100}%`, background: '#f59e0b' }} />}
+                        {t.sinAsignar > 0 && <div style={{ width: `${(t.sinAsignar / t.total) * 100}%`, background: '#d7263d' }} />}
                       </div>
                     </div>
                   ))}
@@ -375,9 +377,9 @@ export default function DashboardPage({ store }: Props) {
                         <span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{s.atendidas}/{s.total}</span>
                       </div>
                       <div style={{ height: 10, borderRadius: 999, background: 'var(--c-gray-bg)', overflow: 'hidden', display: 'flex' }}>
-                        {s.atendidas > 0 && <div style={{ width: `${(s.atendidas / s.total) * 100}%`, background: '#647e1e' }} />}
-                        {s.enProceso > 0 && <div style={{ width: `${(s.enProceso / s.total) * 100}%`, background: '#647e1e' }} />}
-                        {s.sinAsignar > 0 && <div style={{ width: `${(s.sinAsignar / s.total) * 100}%`, background: '#5f7a1a' }} />}
+                        {s.atendidas > 0 && <div style={{ width: `${(s.atendidas / s.total) * 100}%`, background: '#16a34a' }} />}
+                        {s.enProceso > 0 && <div style={{ width: `${(s.enProceso / s.total) * 100}%`, background: '#f59e0b' }} />}
+                        {s.sinAsignar > 0 && <div style={{ width: `${(s.sinAsignar / s.total) * 100}%`, background: '#d7263d' }} />}
                       </div>
                     </div>
                   ))}
@@ -414,12 +416,12 @@ export default function DashboardPage({ store }: Props) {
           const det = detailNeed
           const detSector = sectores.find(s => s.id === det.sector_id)
           const detEstado = det.estado === 'atendida'
-            ? { label: '✅ Atendida', cls: 'tag tag-green' }
-            : det.responsable ? { label: '🟢 En proceso', cls: 'tag tag-orange' }
-            : { label: '⚪ Sin asignar', cls: 'tag tag-red' }
-          const detPrioridad = det.prioridad === 'alta' ? '⚪ Alta' : det.prioridad === 'baja' ? '🟢 Baja' : '🟢 Media'
+            ? { label: 'Atendida', cls: 'tag tag-green' }
+            : det.responsable ? { label: 'En proceso', cls: 'tag tag-orange' }
+            : { label: 'Sin asignar', cls: 'tag tag-red' }
+          const detPrioridad = det.prioridad === 'alta' ? 'Alta' : det.prioridad === 'baja' ? 'Baja' : 'Media'
           return (
-            <Modal title={`📋 ${needLabel(det.tipo)}`} onClose={() => setDetailNeed(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setDetailNeed(null)} wide>
+            <Modal title={`${needLabel(det.tipo)}`} onClose={() => setDetailNeed(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setDetailNeed(null)} wide>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span className={detEstado.cls} style={{ fontSize: 11 }}>{detEstado.label}</span>
@@ -440,7 +442,7 @@ export default function DashboardPage({ store }: Props) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Sector</div>
-                    <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--c-text)' }}>📍 {detSector?.nombre ?? 'Sector'}</p>
+                    <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--c-text)' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {detSector?.nombre ?? 'Sector'}</p>
                   </div>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Reportado el</div>
@@ -450,8 +452,8 @@ export default function DashboardPage({ store }: Props) {
 
                 {det.responsable && (
                   <div style={{ background: 'var(--c-tint-3)', border: '1px solid var(--c-tint-line)', borderRadius: 8, padding: '10px 12px' }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-brand-deep-text)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🙋 En proceso con</div>
-                    <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--c-text)' }}>{det.responsable.nombre}{det.responsable.telefono ? ` · 📞 ${det.responsable.telefono}` : ''}</p>
+                    <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-brand-deep-text)', textTransform: 'uppercase', letterSpacing: '0.4px' }}><HandIcon className="ico" size="1em" aria-hidden /> En proceso con</div>
+                    <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--c-text)' }}>{det.responsable.nombre}{det.responsable.telefono ? ` · ${det.responsable.telefono}` : ''}</p>
                   </div>
                 )}
 
@@ -462,7 +464,7 @@ export default function DashboardPage({ store }: Props) {
                   </div>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Teléfono de contacto</div>
-                    <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--c-text)' }}>{det.telefono_reporta ? `📞 ${det.telefono_reporta}` : '—'}</p>
+                    <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--c-text)' }}>{det.telefono_reporta ? `${det.telefono_reporta}` : '—'}</p>
                   </div>
                 </div>
 
@@ -484,9 +486,9 @@ export default function DashboardPage({ store }: Props) {
         })()}
         {/* Modal con el mapa de los reportes asignados al punto de apoyo */}
         {mapPunto && (
-          <Modal title={`🗺️ Mapa — ${mapPunto.nombre}`} onClose={() => setMapPunto(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setMapPunto(null)} wide>
+          <Modal title={`Mapa — ${mapPunto.nombre}`} onClose={() => setMapPunto(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setMapPunto(null)} wide>
             <PuntoMapa punto={mapPunto} necesidades={necesidades.filter(n => n.ayuda_punto_apoyo_id === mapPunto.id)} eventos={eventos.filter(e => e.punto?.id === mapPunto.id)} sectores={sectores} />
-            <p style={{ fontSize: 12, color: 'var(--c-subtle)', margin: '10px 0 0' }}>⚪ Pendiente · 🟢 En proceso (titilan) · ✅ Atendida · 🟦 Evento activo (titila) · ⚪ Evento terminado</p>
+            <p style={{ fontSize: 12, color: 'var(--c-subtle)', margin: '10px 0 0' }}><span className="dot dot-off" aria-hidden="true" /> Pendiente · <span className="dot dot-ok" aria-hidden="true" /> En proceso (titilan) · <CircleCheckBigIcon className="ico" size="1em" aria-hidden /> Atendida · <span className="dot dot-info" aria-hidden="true" /> Evento activo (titila) · <span className="dot dot-off" aria-hidden="true" /> Evento terminado</p>
           </Modal>
         )}
         {/* Modal con el detalle del punto de apoyo: reportes que atendió + eventos que hizo */}
@@ -495,30 +497,30 @@ export default function DashboardPage({ store }: Props) {
           const nsPunto = necesidades.filter(n => n.ayuda_punto_apoyo_id === p.id)
           const evsPunto = eventos.filter(e => e.punto?.id === p.id)
           return (
-            <Modal title={`🏪 ${p.nombre}`} onClose={() => setPuntoModal(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setPuntoModal(null)} wide>
+            <Modal title={`${p.nombre}`} onClose={() => setPuntoModal(null)} hideCancel confirmLabel="Cerrar" onConfirm={() => setPuntoModal(null)} wide>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   {p.imagen
                     ? <SaverImg src={p.imagen} alt={p.nombre} style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--c-border)', flexShrink: 0 }} />
-                    : <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--c-tint-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>🏪</div>}
+                    : <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--c-tint-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}><StoreIcon className="ico" size="1em" aria-hidden /></div>}
                   <div>
                     <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--c-text)' }}>{p.nombre}</div>
                     <div style={{ fontSize: 12.5, color: 'var(--c-muted)' }}>{p.tipo || 'Punto de apoyo'}{p.direccion ? ` · ${p.direccion}` : ''}</div>
-                    {p.telefono && <div style={{ fontSize: 12.5, color: 'var(--c-muted)' }}>📞 {p.telefono}</div>}
+                    {p.telefono && <div style={{ fontSize: 12.5, color: 'var(--c-muted)' }}><PhoneIcon className="ico" size="1em" aria-hidden /> {p.telefono}</div>}
                   </div>
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}>📋 Reportes que atendió ({nsPunto.length})</div>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}><ClipboardListIcon className="ico" size="1em" aria-hidden /> Reportes que atendió ({nsPunto.length})</div>
                   {nsPunto.length === 0 ? (
                     <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>Este punto aún no tiene reportes asignados.</p>
                   ) : (
                     <div style={{ maxHeight: 240, overflowY: 'auto', border: '1px solid var(--c-border-soft)', borderRadius: 8 }}>
                       {nsPunto.map(n => {
                         const st = n.estado === 'atendida'
-                          ? { label: '✅ Atendida', cls: 'tag tag-green' }
-                          : n.responsable ? { label: '🟢 En proceso', cls: 'tag tag-orange' }
-                          : { label: '⚪ Sin asignar', cls: 'tag tag-red' }
+                          ? { label: 'Atendida', cls: 'tag tag-green' }
+                          : n.responsable ? { label: 'En proceso', cls: 'tag tag-orange' }
+                          : { label: 'Sin asignar', cls: 'tag tag-red' }
                         return (
                           <div
                             key={n.id}
@@ -537,18 +539,18 @@ export default function DashboardPage({ store }: Props) {
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}>📅 Eventos que hizo ({evsPunto.length})</div>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--c-subtle)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}><CalendarIcon className="ico" size="1em" aria-hidden /> Eventos que hizo ({evsPunto.length})</div>
                   {evsPunto.length === 0 ? (
                     <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>Este punto aún no ha realizado eventos.</p>
                   ) : (
                     <div style={{ maxHeight: 240, overflowY: 'auto', border: '1px solid var(--c-border-soft)', borderRadius: 8 }}>
                       {evsPunto.map(ev => (
                         <div key={ev.id} style={{ padding: '10px 12px', borderBottom: '1px solid var(--c-border-soft)' }}>
-                          <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)' }}>{ev.titulo}{ev.activo ? '' : ' 🔒'}</div>
+                          <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)' }}>{ev.titulo}{ev.activo ? null : <> <LockIcon className="ico" size="1em" aria-label="Cerrado" /></>}</div>
                           {ev.descripcion && <div style={{ fontSize: 12, color: 'var(--c-muted)', marginTop: 2 }}>{ev.descripcion.slice(0, 140)}</div>}
                           <div style={{ fontSize: 11.5, color: 'var(--c-subtle)', marginTop: 4 }}>
-                            {ev.fecha_inicio ? `🗓️ ${new Date(ev.fecha_inicio).toLocaleDateString('es-CO')}` : ''}
-                            {ev.direccion ? ` · 📍 ${ev.direccion}` : ''}
+                            {ev.fecha_inicio ? `${new Date(ev.fecha_inicio).toLocaleDateString('es-CO')}` : ''}
+                            {ev.direccion ? ` · ${ev.direccion}` : ''}
                           </div>
                         </div>
                       ))}

@@ -9,11 +9,11 @@ import { useEffect, useRef, useState } from 'react'
  * procesa una frase) el audio se ignora, para que el asistente no se escuche a
  * sí mismo.
  *
- * Interrupción («barge-in»): si además `interruptible` es true (Anay está
+ * Interrupción («barge-in»): si además `interruptible` es true (Sísmico está
  * HABLANDO), se sigue escuchando con un umbral más alto que el eco de su propia
  * voz. Si la persona habla de forma sostenida (~0,35 s) se llama `onBargeIn`
- * (el widget corta la voz de Anay) y la frase se graba completa: la persona
- * tiene prioridad sobre Anay.
+ * (el widget corta la voz de Sísmico) y la frase se graba completa: la persona
+ * tiene prioridad sobre Sísmico.
  */
 
 export type ListenerState = 'apagado' | 'iniciando' | 'escuchando' | 'grabando' | 'error'
@@ -21,7 +21,7 @@ export type ListenerState = 'apagado' | 'iniciando' | 'escuchando' | 'grabando' 
 interface Options {
   enabled: boolean
   paused: boolean
-  /** Con `paused`, permite que la persona interrumpa (Anay está hablando). */
+  /** Con `paused`, permite que la persona interrumpa (Sísmico está hablando). */
   interruptible?: boolean
   onBargeIn?: () => void
   onUtterance: (wav: Blob) => void
@@ -35,14 +35,14 @@ const SILENCE_END_MS = 900
 // Bajo a propósito: un «sí» o «no» dicho rápido dura ~200 ms y debe llegar para confirmar registros.
 const MIN_SPEECH_MS = 180
 const MAX_UTTERANCE_MS = 15_000
-// Interrupción: la voz de la persona debe superar claramente el eco de Anay y durar lo suficiente
+// Interrupción: la voz de la persona debe superar claramente el eco de Sísmico y durar lo suficiente
 // para no cortarla por un golpe o una tos.
 const BARGE_MIN_THRESHOLD = 0.03
 const BARGE_ECHO_FACTOR = 3
 // 300 ms = 4 bloques de audio (≈ 0,34 s a 48 kHz, ≈ 0,37 s a 44,1 kHz): alcanza para una palabra
 // corta como «detente» (≈ 0,5 s) y sigue descartando golpes o toses.
 const BARGE_MS = 300
-// Al empezar a hablar Anay, primero se mide el eco de su voz (sin permitir interrupciones).
+// Al empezar a hablar Sísmico, primero se mide el eco de su voz (sin permitir interrupciones).
 const BARGE_CALIBRATION_MS = 700
 
 function rms(buf: Float32Array): number {
@@ -131,10 +131,10 @@ export function useVoiceListener({ enabled, paused, interruptible = false, onBar
       let speech: Float32Array[] | null = null
       let speechMs = 0
       let silenceMs = 0
-      // Nivel del eco de Anay mientras habla y tiempo seguido por encima del umbral de interrupción.
+      // Nivel del eco de Sísmico mientras habla y tiempo seguido por encima del umbral de interrupción.
       let echoFloor = MIN_THRESHOLD
       let bargeMs = 0
-      // Tiempo que lleva hablando Anay (para la calibración del eco) y suma de niveles medidos.
+      // Tiempo que lleva hablando Sísmico (para la calibración del eco) y suma de niveles medidos.
       let speakingMs = 0
       let echoSum = 0
 
@@ -148,12 +148,12 @@ export function useVoiceListener({ enabled, paused, interruptible = false, onBar
         if (chunks && voicedMs >= MIN_SPEECH_MS) onUtteranceRef.current(encodeWav(chunks, ctx.sampleRate))
       }
 
-      /** Anay está hablando: solo se detecta si la persona la interrumpe. */
+      /** Sísmico está hablando: solo se detecta si la persona la interrumpe. */
       const listenForBargeIn = (buf: Float32Array, level: number) => {
         preroll = [...preroll, buf].slice(-prerollMax)
         speakingMs += bufferMs
         if (speakingMs <= BARGE_CALIBRATION_MS) {
-          // Calibración: nivel medio del eco de Anay en los primeros instantes de su respuesta.
+          // Calibración: nivel medio del eco de Sísmico en los primeros instantes de su respuesta.
           echoSum += level
           echoFloor = Math.max(MIN_THRESHOLD, echoSum / Math.max(1, Math.round(speakingMs / bufferMs)))
           return

@@ -5,12 +5,14 @@ import Modal from '../components/Modal'
 import ThemeToggle from '../components/ThemeToggle'
 import SaverToggle from '../components/SaverToggle'
 import ImageInput from '../components/ImageInput'
-import logoUn from '../../assets/logo-un.svg'
+import logoUn from '../../assets/logo-sismico.webp'
+import { Emo } from '../icons'
 import { restablecerPin, verPin, cityId, CITIES, listVisitas, visitasResumen, listAuditoria, clicsResumen, verifyAdmin, getIaConfig, saveIaKey, clearIaKey } from '../api'
 import type { IaConfig, Metricas } from '../api'
 import { getMetricas } from '../api'
 import { getAdminRol, getAdminPass, API_URL } from '../api/client'
 import type { MarcasVerificacion, Necesidad, ReporteDano } from '../api/types'
+import { CheckIcon, FlameIcon, HandIcon, KeyRoundIcon, LifeBuoyIcon, LinkIcon, LockIcon, MapPinIcon, PartyPopperIcon, PencilIcon, RefreshCwIcon, RepeatIcon, RotateCwIcon, StoreIcon, TrendingUpIcon, XIcon } from 'lucide-react'
 
 interface Props { store: Store }
 
@@ -83,7 +85,7 @@ function Marcas({ r, onDescartar }: { r: MarcasVerificacion; onDescartar: () => 
     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
       {r.posible_duplicado_de && (
         <span className="tag" style={ALERTA} title={(r.senales_duplicado ?? []).map(s => `• ${s.detalle}`).join('\n')}>
-          🔁 Posible duplicado de #{r.posible_duplicado_de} ({Math.round((r.similitud_duplicado ?? 0) * 100)} %)
+          <RepeatIcon className="ico" size="1em" aria-hidden /> Posible duplicado de #{r.posible_duplicado_de} ({Math.round((r.similitud_duplicado ?? 0) * 100)} %)
           <button className="btn btn-xs btn-outline" style={{ marginLeft: 6, padding: '0 6px' }} onClick={onDescartar}>No es duplicado</button>
         </span>
       )}
@@ -94,14 +96,14 @@ function Marcas({ r, onDescartar }: { r: MarcasVerificacion; onDescartar: () => 
           title={v.motivos.map(m => `• ${m}`).join('\n')}
         >
           {v.estado === 'verificada'
-            ? '🖼️ Foto verificada'
+            ? 'Foto verificada'
             : v.estado === 'sin_verificar'
-              ? '🖼️ Foto sin verificar'
+              ? 'Foto sin verificar'
               : v.tipo_imagen === 'generada_por_ia'
-                ? '🤖 Imagen generada con IA'
+                ? 'Imagen generada con IA'
                 : v.repetida_de
-                  ? '⚠️ Foto repetida'
-                  : '⚠️ Foto sospechosa'}
+                  ? 'Foto repetida'
+                  : 'Foto sospechosa'}
           {/* El puntaje es la confianza en que la foto es real y del lugar, no el nivel de sospecha. */}
           {v.puntaje != null && ` · confianza ${Math.round(v.puntaje * 100)} %`}
         </span>
@@ -116,16 +118,16 @@ const TIPOS_PUNTO_APOYO = [
 ]
 
 /** Paleta de colores para los marcadores de puntos de apoyo (aleatorio por defecto). */
-const MARKER_COLORS = ['#3f5410', '#5f7a1a', '#647e1e', '#7e9a2f', '#94b43b', '#9AA0AC', '#1f2430']
+const MARKER_COLORS = ['#3d1f8f', '#5b34c9', '#5b34c9', '#7c5ce0', '#8b6cf0', '#9AA0AC', 'var(--c-text)']
 const randomColor = () => MARKER_COLORS[Math.floor(Math.random() * MARKER_COLORS.length)]
 
 const TIPOS_NECESIDAD_GRUPOS: { group: string; items: string[] }[] = [
-  { group: '🍞 Alimentación', items: ['Comida y agua'] },
-  { group: '🩺 Salud y bienestar', items: ['Servicios médicos', 'Atención psicosocial'] },
-  { group: '🏠 Hogar y reconstrucción', items: ['Refugio y abrigo', 'Escombros', 'Maquinaria y rescate'] },
-  { group: '🚗 Movilidad', items: ['Transporte'] },
-  { group: '🤝 Apoyo comunitario', items: ['Voluntariado'] },
-  { group: '🐾 Mascotas', items: ['Mascotas'] },
+  { group: 'Alimentación', items: ['Comida y agua'] },
+  { group: 'Salud y bienestar', items: ['Servicios médicos', 'Atención psicosocial'] },
+  { group: 'Hogar y reconstrucción', items: ['Refugio y abrigo', 'Escombros', 'Maquinaria y rescate'] },
+  { group: 'Movilidad', items: ['Transporte'] },
+  { group: 'Apoyo comunitario', items: ['Voluntariado'] },
+  { group: 'Mascotas', items: ['Mascotas'] },
   { group: 'Otros', items: ['Otro'] },
 ]
 
@@ -180,7 +182,7 @@ function ImpactoMedido() {
   return (
     <div className="card admin-section">
       <div className="section-head">
-        <h2><span className="section-icon">📈</span>Impacto medido (en vivo)</h2>
+        <h2><span className="section-icon"><TrendingUpIcon className="ico" size="1em" aria-hidden /></span>Impacto medido (en vivo)</h2>
         <span style={{ fontSize: 12, color: 'var(--c-muted)' }}>Calculado desde la base de datos · {new Date(m.generado_en).toLocaleTimeString()}</span>
       </div>
       <div className="kpi-grid" style={{ padding: '4px 8px 12px' }}>
@@ -207,10 +209,10 @@ function KpiCard({ icon, label, value, tone = 'blue', sub, onClick }: { icon: st
       onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } } : undefined}
       title={clickable ? 'Ver estos reportes' : undefined}
       style={clickable ? { cursor: 'pointer', transition: 'box-shadow .15s, transform .15s' } : undefined}
-      onMouseEnter={clickable ? (e) => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(95,122,26,0.18)'; e.currentTarget.style.transform = 'translateY(-1px)' } : undefined}
+      onMouseEnter={clickable ? (e) => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(91, 52, 201,0.18)'; e.currentTarget.style.transform = 'translateY(-1px)' } : undefined}
       onMouseLeave={clickable ? (e) => { e.currentTarget.style.boxShadow = ''; e.currentTarget.style.transform = '' } : undefined}
     >
-      <div className="kpi-icon" style={{ background: `var(--kpi-${tone})` }}>{icon}</div>
+      <div className="kpi-icon" style={{ background: `var(--kpi-${tone})`, color: `var(--kpi-${tone}-text)` }}><Emo e={icon} size={20} /></div>
       <div>
         <div className="kpi-value">{value}</div>
         <div className="kpi-label">{label}</div>
@@ -255,7 +257,7 @@ function Toolbar(props: {
         <span className="date-sep">→</span>
         <input className="form-input" type="date" value={props.dateTo} onChange={e => props.setDateTo(e.target.value)} title="Hasta" aria-label="Hasta" />
         {(props.dateFrom || props.dateTo) && (
-          <button className="btn btn-xs btn-outline" onClick={() => { props.setDateFrom(''); props.setDateTo('') }}>✕ Limpiar</button>
+          <button className="btn btn-xs btn-outline" onClick={() => { props.setDateFrom(''); props.setDateTo('') }}><XIcon className="ico" size="1em" aria-hidden /> Limpiar</button>
         )}
       </div>
       {props.extra}
@@ -270,7 +272,7 @@ function Section({ title, icon, count, onExport, toolbar, children }: {
   return (
     <div className="card admin-section">
       <div className="section-head">
-        <h2><span className="section-icon">{icon}</span>{title}</h2>
+        <h2><span className="section-icon"><Emo e={icon} /></span>{title}</h2>
         <span className="count-pill">{count}</span>
         {onExport && <button className="btn btn-outline btn-xs" onClick={onExport}>⬇ Exportar CSV</button>}
       </div>
@@ -601,13 +603,13 @@ export default function AdminPage({ store }: Props) {
     const items: { key: string; icon: string; titulo: string; detalle: string; fecha: string }[] = []
     cNecesidades.forEach(n => {
       const s = sectorOf(n.sector_id)
-      items.push({ key: `n${n.id}`, icon: '🆘', titulo: `${n.tipo}${n.cantidad ? ` — ${n.cantidad}` : ''}`, detalle: `📍 ${s?.nombre ?? 'Sector'} · ${n.reportado_por}`, fecha: n.fecha })
+      items.push({ key: `n${n.id}`, icon: '🆘', titulo: `${n.tipo}${n.cantidad ? ` — ${n.cantidad}` : ''}`, detalle: `${s?.nombre ?? 'Sector'} · ${n.reportado_por}`, fecha: n.fecha })
     })
     cOfrecimientos.forEach(o => items.push({ key: `o${o.id}`, icon: '🤝', titulo: o.tipo, detalle: `Ofrece: ${o.nombre_ofrece}`, fecha: o.fecha }))
-    cMascotas.forEach(m => items.push({ key: `m${m.id}`, icon: '🐾', titulo: `${m.nombre || m.tipo_animal}`, detalle: `📍 ${m.lugar_visto || 'Sin lugar'}`, fecha: m.fecha_visto }))
+    cMascotas.forEach(m => items.push({ key: `m${m.id}`, icon: '🐾', titulo: `${m.nombre || m.tipo_animal}`, detalle: `${m.lugar_visto || 'Sin lugar'}`, fecha: m.fecha_visto }))
     cViviendas.forEach(v => items.push({ key: `v${v.id}`, icon: '🏠', titulo: v.sector_referencia || 'Vivienda', detalle: `Ofrece: ${v.nombre_ofrece}`, fecha: (v as any).fecha ?? '' }))
     cDanos.forEach(d => items.push({ key: `d${d.id}`, icon: '🏚️', titulo: `${d.tipo_inmueble} — ${d.direccion}`, detalle: `Radicado ${d.radicado}`, fecha: d.fecha }))
-    cNoticias.forEach(n => items.push({ key: `i${n.id}`, icon: '📰', titulo: n.titulo, detalle: `✍️ ${n.autor || 'Equipo'}`, fecha: n.fecha }))
+    cNoticias.forEach(n => items.push({ key: `i${n.id}`, icon: '📰', titulo: n.titulo, detalle: `${n.autor || 'Equipo'}`, fecha: n.fecha }))
     return items.sort((a, b) => dateTs(b.fecha) - dateTs(a.fecha)).slice(0, 15)
   }, [cNecesidades, cOfrecimientos, cMascotas, cViviendas, cDanos, cNoticias, sectores])
 
@@ -818,7 +820,7 @@ export default function AdminPage({ store }: Props) {
       return (
         <Section title={section === 'auditoria' ? 'Auditoría' : 'Visitas'} icon="🔒" count={0}>
           <p style={{ fontSize: 13, color: 'var(--c-muted)' }}>
-            🔒 Esta sección solo está disponible para el rol <strong>owner</strong>.
+            <LockIcon className="ico" size="1em" aria-hidden /> Esta sección solo está disponible para el rol <strong>owner</strong>.
           </p>
         </Section>
       )
@@ -828,9 +830,9 @@ export default function AdminPage({ store }: Props) {
         <Section title="Necesidades reportadas" icon="🆘" count={needsRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por tipo, descripción, sector o teléfono…"
             chips={[
-              { id: 'urgentes', label: '⚪ Urgentes' },
-              { id: 'en_proceso', label: '🟢 En proceso' },
-              { id: 'atendidas', label: '✅ Atendidas' },
+              { id: 'urgentes', label: 'Urgentes' },
+              { id: 'en_proceso', label: 'En proceso' },
+              { id: 'atendidas', label: 'Atendidas' },
               { id: 'todos', label: 'Todas' },
             ]} chip={nChip} setChip={setNChip}
             dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} />
@@ -857,13 +859,13 @@ export default function AdminPage({ store }: Props) {
                       {n.responsable ? (
                         <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { responsable: null })}>Liberar</button>
                       ) : n.estado !== 'atendida' ? (
-                        <button className="btn btn-xs btn-green" onClick={() => updateNecesidad(n.id, { estado: 'atendida' })}>✓ Atendida</button>
+                        <button className="btn btn-xs btn-green" onClick={() => updateNecesidad(n.id, { estado: 'atendida' })}><CheckIcon className="ico" size="1em" aria-hidden /> Atendida</button>
                       ) : (
                         <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { estado: 'requiere' })}>Reabrir</button>
                       )}
-                      {n.responsable && <span style={{ fontSize: 11, color: 'var(--c-brand-text)' }}>🙋 {n.responsable.nombre}</span>}
-                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑 PIN</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}>✕</button>
+                      {n.responsable && <span style={{ fontSize: 11, color: 'var(--c-brand-text)' }}><HandIcon className="ico" size="1em" aria-hidden /> {n.responsable.nombre}</span>}
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}><KeyRoundIcon className="ico" size="1em" aria-hidden /> PIN</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -879,9 +881,9 @@ export default function AdminPage({ store }: Props) {
         <Section title="Ofrecimientos de ayuda" icon="🤝" count={ofsRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por tipo, descripción o nombre…"
             chips={[
-              { id: 'disponibles', label: '🟢 Disponibles' },
-              { id: 'reservados', label: '🟢 Reservados' },
-              { id: 'entregados', label: '✅ Entregados' },
+              { id: 'disponibles', label: 'Disponibles' },
+              { id: 'reservados', label: 'Reservados' },
+              { id: 'entregados', label: 'Entregados' },
               { id: 'todos', label: 'Todos' },
             ]} chip={oChip} setChip={setOChip}
             dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} />
@@ -905,10 +907,10 @@ export default function AdminPage({ store }: Props) {
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {o.reservado_por && <button className="btn btn-xs btn-outline" onClick={() => updateOfrecimiento(o.id, { reservado_por: null })}>Liberar</button>}
                       {o.estado === 'disponible' && !o.reservado_por && (
-                        <button className="btn btn-xs btn-green" onClick={() => updateOfrecimiento(o.id, { estado: 'entregado' })}>✓ Entregado</button>
+                        <button className="btn btn-xs btn-green" onClick={() => updateOfrecimiento(o.id, { estado: 'entregado' })}><CheckIcon className="ico" size="1em" aria-hidden /> Entregado</button>
                       )}
-                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(o.pin, o.id, 'ofrecimiento')}>🔑 PIN</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este ofrecimiento? Esta acción no se puede deshacer.', () => deleteOfrecimiento(o.id))}>✕</button>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(o.pin, o.id, 'ofrecimiento')}><KeyRoundIcon className="ico" size="1em" aria-hidden /> PIN</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este ofrecimiento? Esta acción no se puede deshacer.', () => deleteOfrecimiento(o.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -954,9 +956,9 @@ export default function AdminPage({ store }: Props) {
                               <input type="checkbox" checked={n.estado === 'atendida'} onChange={e => updateNecesidad(n.id, { estado: e.target.checked ? 'atendida' : 'requiere' })} />
                               atendida
                             </label>
-                            <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}>🔑</button>
+                            <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(n.pin, n.id, 'necesidad')}><KeyRoundIcon className="ico" size="1em" aria-hidden /></button>
                             {n.responsable && <button className="btn btn-xs btn-outline" onClick={() => updateNecesidad(n.id, { responsable: null })}>Liberar</button>}
-                            <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}>✕</button>
+                            <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta necesidad? Esta acción no se puede deshacer.', () => deleteNecesidad(n.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                           </div>
                         ))}
                         <button className="btn btn-xs btn-outline" style={{ marginTop: 4, width: 'fit-content' }} onClick={() => setShowAddNeed(s.id)}>+ Agregar necesidad</button>
@@ -967,11 +969,11 @@ export default function AdminPage({ store }: Props) {
                         <button className="btn btn-xs btn-outline" onClick={() => {
                           const name = prompt('Nuevo nombre del sector:', s.nombre)
                           if (name) updateSector(s.id, { nombre: name })
-                        }}>✎ Nombre</button>
+                        }}><PencilIcon className="ico" size="1em" aria-hidden /> Nombre</button>
                         <button className="btn btn-xs" style={{ background: 'var(--c-tint-2)', color: 'var(--c-brand-text)' }} onClick={() => updateSector(s.id, { estado: s.estado === 'activo' ? 'cerrado' : 'activo' })}>
                           {s.estado === 'activo' ? 'Cerrar' : 'Reactivar'}
                         </button>
-                        <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este sector y sus necesidades? Esta acción no se puede deshacer.', () => deleteSector(s.id))}>✕</button>
+                        <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este sector y sus necesidades? Esta acción no se puede deshacer.', () => deleteSector(s.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                       </div>
                     </Td>
                   </tr>
@@ -998,9 +1000,9 @@ export default function AdminPage({ store }: Props) {
           toolbar={
             <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por radicado, dirección o reportante…"
               chips={[
-                { id: 'pendientes', label: '⚪ Pendientes' },
-                { id: 'visita', label: '🟢 Con visita' },
-                { id: 'visitados', label: '✅ Visitados' },
+                { id: 'pendientes', label: 'Pendientes' },
+                { id: 'visita', label: 'Con visita' },
+                { id: 'visitados', label: 'Visitados' },
                 { id: 'todos', label: 'Todos' },
               ]} chip={dChip} setChip={setDChip}
               dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} />
@@ -1025,8 +1027,8 @@ export default function AdminPage({ store }: Props) {
                       <button className="btn btn-xs btn-outline" onClick={() => {
                         setDanoForm({ estado: d.estado, fecha_visita: d.fecha_visita || '', resultado_visita: d.resultado_visita || '', notas_admin: d.notas_admin || '' })
                         setShowDanoGestionar(d)
-                      }}>✎ Gestionar</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este reporte de daños? Esta acción no se puede deshacer.', () => deleteDano(d.id))}>✕</button>
+                      }}><PencilIcon className="ico" size="1em" aria-hidden /> Gestionar</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este reporte de daños? Esta acción no se puede deshacer.', () => deleteDano(d.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1042,8 +1044,8 @@ export default function AdminPage({ store }: Props) {
         <Section title="Mascotas reportadas" icon="🐾" count={petsRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por nombre, raza o señas…"
             chips={[
-              { id: 'perdidas', label: '⚪ Perdidas' },
-              { id: 'encontradas', label: '✅ Encontradas' },
+              { id: 'perdidas', label: 'Perdidas' },
+              { id: 'encontradas', label: 'Encontradas' },
               { id: 'todos', label: 'Todas' },
             ]} chip={mChip} setChip={setMChip}
             dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} />
@@ -1065,10 +1067,10 @@ export default function AdminPage({ store }: Props) {
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {m.estado === 'perdido' && (
-                        <button className="btn btn-xs btn-green" onClick={() => { if (confirm('¿Marcar como encontrada?')) updateMascota(m.id, { estado: 'encontrado' }) }}>✓ Encontrada</button>
+                        <button className="btn btn-xs btn-green" onClick={() => { if (confirm('¿Marcar como encontrada?')) updateMascota(m.id, { estado: 'encontrado' }) }}><CheckIcon className="ico" size="1em" aria-hidden /> Encontrada</button>
                       )}
-                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(m.pin, m.id, 'mascota')}>🔑 PIN</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este registro de mascota? Esta acción no se puede deshacer.', () => deleteMascota(m.id))}>✕</button>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(m.pin, m.id, 'mascota')}><KeyRoundIcon className="ico" size="1em" aria-hidden /> PIN</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este registro de mascota? Esta acción no se puede deshacer.', () => deleteMascota(m.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1084,8 +1086,8 @@ export default function AdminPage({ store }: Props) {
         <Section title="Ofertas de vivienda" icon="🏠" count={viviendasRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por sector o nombre…"
             chips={[
-              { id: 'disponibles', label: '🟢 Disponibles' },
-              { id: 'ocupadas', label: '⚪ Ocupadas' },
+              { id: 'disponibles', label: 'Disponibles' },
+              { id: 'ocupadas', label: 'Ocupadas' },
               { id: 'todos', label: 'Todas' },
             ]} chip={vChip} setChip={setVChip}
             dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} />
@@ -1098,14 +1100,14 @@ export default function AdminPage({ store }: Props) {
                 <tr key={v.id} className="row-hover">
                   <Td style={{ whiteSpace: 'nowrap', color: 'var(--c-muted)' }}>{fmtFecha((v as any).fecha)}</Td>
                   <Td><StatusTag v={v.estado} /></Td>
-                  <Td>{v.tipo === 'alquiler' ? `💰 ${v.precio}` : '🏠 Gratis'}</Td>
+                  <Td>{v.tipo === 'alquiler' ? `${v.precio}` : 'Gratis'}</Td>
                   <Td>{v.sector_referencia}</Td>
                   <Td>{v.nombre_ofrece}<br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{v.telefono_ofrece}</span></Td>
                   <Td>{v.interesado ? `${v.interesado.nombre}` : '—'}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(v.pin, v.id, 'vivienda')}>🔑 PIN</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta vivienda? Esta acción no se puede deshacer.', () => deleteVivienda(v.id))}>✕</button>
+                      <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(v.pin, v.id, 'vivienda')}><KeyRoundIcon className="ico" size="1em" aria-hidden /> PIN</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta vivienda? Esta acción no se puede deshacer.', () => deleteVivienda(v.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1121,8 +1123,8 @@ export default function AdminPage({ store }: Props) {
         <Section title="Centros de acopio" icon="📦" count={centrosRows.length} toolbar={
           <Toolbar search={search} setSearch={setSearch} placeholder="Buscar por nombre, dirección o qué recibe…"
             chips={[
-              { id: 'abiertos', label: '🟢 Abiertos' },
-              { id: 'cerrados', label: '⚪ Cerrados' },
+              { id: 'abiertos', label: 'Abiertos' },
+              { id: 'cerrados', label: 'Cerrados' },
               { id: 'todos', label: 'Todos' },
             ]} chip={cChip} setChip={setCChip}
             dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo}
@@ -1139,16 +1141,16 @@ export default function AdminPage({ store }: Props) {
                 <tr key={c.id} className="row-hover">
                   <Td><StatusTag v={c.estado} /></Td>
                   <Td><span style={{ fontWeight: 600 }}>{c.nombre}</span><br /><span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{c.organizacion}</span></Td>
-                  <Td>{[c.es_acopio && '📦', c.es_sangre && '🩸', c.es_alojamiento && '🏠'].filter(Boolean).join(' ')}</Td>
+                  <Td><span style={{ display: 'inline-flex', gap: 6, color: 'var(--c-brand-text)' }}>{c.es_acopio && <Emo e="📦" />}{c.es_sangre && <Emo e="🩸" />}{c.es_alojamiento && <Emo e="🏠" />}</span></Td>
                   <Td style={{ maxWidth: 160 }}><span style={{ fontSize: 12 }}>{c.que_recibe.slice(0, 50)}</span></Td>
                   <Td style={{ fontSize: 12 }}>{c.direccion}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs btn-outline" onClick={() => { setCentroForm({ ...c }); setShowCentroForm(c) }}>✎ Editar</button>
+                      <button className="btn btn-xs btn-outline" onClick={() => { setCentroForm({ ...c }); setShowCentroForm(c) }}><PencilIcon className="ico" size="1em" aria-hidden /> Editar</button>
                       <button className="btn btn-xs" style={{ background: 'var(--c-tint-2)', color: 'var(--c-brand-text)' }} onClick={() => updateCentro(c.id, { estado: c.estado === 'abierto' ? 'cerrado' : 'abierto' })}>
                         {c.estado === 'abierto' ? 'Cerrar' : 'Abrir'}
                       </button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este centro? Esta acción no se puede deshacer.', () => deleteCentro(c.id))}>✕</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este centro? Esta acción no se puede deshacer.', () => deleteCentro(c.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1182,7 +1184,7 @@ export default function AdminPage({ store }: Props) {
                   <Td>
                     {p.imagen
                       ? <img src={p.imagen} alt={p.nombre} style={{ width: 64, height: 48, objectFit: 'cover', borderRadius: 8 }} />
-                      : <span style={{ fontSize: 22 }}>🏪</span>}
+                      : <span style={{ fontSize: 22 }}><StoreIcon className="ico" size="1em" aria-hidden /></span>}
                   </Td>
                   <Td><span style={{ fontWeight: 600 }}>{p.nombre}</span></Td>
                   <Td>
@@ -1191,13 +1193,13 @@ export default function AdminPage({ store }: Props) {
                   <Td style={{ fontSize: 12.5 }}>{p.direccion}</Td>
                   <Td style={{ fontSize: 12.5 }}>{p.telefono || '—'}</Td>
                   <Td>
-                    <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(p.pin, p.id, 'punto')}>🔑 PIN</button>
+                    <button className="btn btn-xs" style={{ background: 'var(--c-tint-1)', color: 'var(--c-brand-text)' }} onClick={() => showPin(p.pin, p.id, 'punto')}><KeyRoundIcon className="ico" size="1em" aria-hidden /> PIN</button>
                   </Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs btn-outline" onClick={() => { setPuntoForm({ nombre: p.nombre, tipo: p.tipo || 'Otro', direccion: p.direccion, telefono: p.telefono, imagen: p.imagen, color: p.color || randomColor(), lat: p.lat, lng: p.lng }); setShowPuntoForm(p) }}>✎ Editar</button>
+                      <button className="btn btn-xs btn-outline" onClick={() => { setPuntoForm({ nombre: p.nombre, tipo: p.tipo || 'Otro', direccion: p.direccion, telefono: p.telefono, imagen: p.imagen, color: p.color || randomColor(), lat: p.lat, lng: p.lng }); setShowPuntoForm(p) }}><PencilIcon className="ico" size="1em" aria-hidden /> Editar</button>
                       <button className="btn btn-xs btn-outline" onClick={() => downloadInforme(p.id, p.nombre)} title="Descargar informe del punto">⬇️ Informe</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este punto de apoyo? Esta acción no se puede deshacer.', () => deletePuntoApoyo(p.id))}>✕</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este punto de apoyo? Esta acción no se puede deshacer.', () => deletePuntoApoyo(p.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1227,7 +1229,7 @@ export default function AdminPage({ store }: Props) {
                 <tr key={e.id} className="row-hover">
                   <Td>
                     <span className={`tag ${e.activo ? (e.vigente ? 'tag-green' : 'tag-orange') : 'tag-gray'}`} style={{ fontSize: 11 }}>
-                      {e.activo ? (e.vigente ? '🟢 Vigente' : '🟢 Activo (fuera de período)') : '⚪ Inactivo'}
+                      {e.activo ? (e.vigente ? 'Vigente' : 'Activo (fuera de período)') : 'Inactivo'}
                     </span>
                   </Td>
                   <Td>
@@ -1236,7 +1238,7 @@ export default function AdminPage({ store }: Props) {
                   </Td>
                   <Td>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: e.punto?.color ?? '#5f7a1a', border: '1px solid var(--c-border)', flexShrink: 0 }} />
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: e.punto?.color ?? '#5b34c9', border: '1px solid var(--c-border)', flexShrink: 0 }} />
                       {e.punto?.nombre ?? '—'}
                     </span>
                     {e.punto?.tipo && <div style={{ fontSize: 11.5, color: 'var(--c-muted)' }}>{e.punto.tipo}</div>}
@@ -1246,9 +1248,9 @@ export default function AdminPage({ store }: Props) {
                   </Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs btn-outline" onClick={() => openEventoEdit(e)}>✎ Editar</button>
-                      <button className="btn btn-xs btn-outline" onClick={() => updateEvento(e.id, { activo: !e.activo })}>{e.activo ? '⏸ Desactivar' : '▶ Activar'}</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este evento? Esta acción no se puede deshacer.', () => deleteEvento(e.id))}>✕</button>
+                      <button className="btn btn-xs btn-outline" onClick={() => openEventoEdit(e)}><PencilIcon className="ico" size="1em" aria-hidden /> Editar</button>
+                      <button className="btn btn-xs btn-outline" onClick={() => updateEvento(e.id, { activo: !e.activo })}>{e.activo ? 'Desactivar' : '▶ Activar'}</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar este evento? Esta acción no se puede deshacer.', () => deleteEvento(e.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1281,8 +1283,8 @@ export default function AdminPage({ store }: Props) {
                   <Td>{n.autor}</Td>
                   <Td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <button className="btn btn-xs btn-outline" onClick={() => { setNoticiaForm({ titulo: n.titulo, contenido: n.contenido, autor: n.autor, ciudad_noticia: n.ciudad }); setShowNoticiaForm(n) }}>✎ Editar</button>
-                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta noticia? Esta acción no se puede deshacer.', () => deleteNoticia(n.id))}>✕</button>
+                      <button className="btn btn-xs btn-outline" onClick={() => { setNoticiaForm({ titulo: n.titulo, contenido: n.contenido, autor: n.autor, ciudad_noticia: n.ciudad }); setShowNoticiaForm(n) }}><PencilIcon className="ico" size="1em" aria-hidden /> Editar</button>
+                      <button className="btn btn-xs btn-red" onClick={() => requireAdmin('¿Eliminar esta noticia? Esta acción no se puede deshacer.', () => deleteNoticia(n.id))}><XIcon className="ico" size="1em" aria-hidden /></button>
                     </div>
                   </Td>
                 </tr>
@@ -1297,14 +1299,14 @@ export default function AdminPage({ store }: Props) {
       return (
         <Section title="Visitas al sitio" icon="👥" count={visitas.length} toolbar={
           <div className="admin-toolbar" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn btn-outline btn-sm" onClick={loadVisitas} disabled={visitasLoading}>↻ Actualizar</button>
+            <button className="btn btn-outline btn-sm" onClick={loadVisitas} disabled={visitasLoading}><RotateCwIcon className="ico" size="1em" aria-hidden /> Actualizar</button>
           </div>
         }>
           {/* 👇 Clics en enlaces (ej. DSI) dentro del módulo de visitas */}
           <div style={{ background: 'var(--c-gray-bg-2)', border: '1px solid var(--c-border)', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: 'var(--c-text)' }}>🔗 Clics en enlaces</h3>
-              <button className="btn btn-outline btn-sm" onClick={loadClics}>↻</button>
+              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: 'var(--c-text)' }}><LinkIcon className="ico" size="1em" aria-hidden /> Clics en enlaces</h3>
+              <button className="btn btn-outline btn-sm" onClick={loadClics}><RotateCwIcon className="ico" size="1em" aria-hidden /></button>
             </div>
             {clics.porEnlace.length === 0 ? (
               <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '8px 0 0' }}>Sin clics registrados todavía.</p>
@@ -1318,11 +1320,11 @@ export default function AdminPage({ store }: Props) {
                   <div key={c.enlace} style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                     background: 'var(--c-surface)',
-                    border: c.enlace === 'dsi' || c.enlace === 'water' ? '1.5px solid #5f7a1a' : '1px solid var(--c-border)',
+                    border: c.enlace === 'dsi' || c.enlace === 'water' ? '1.5px solid #5b34c9' : '1px solid var(--c-border)',
                     borderRadius: 10, padding: '8px 12px',
                   }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-text)' }}>
-                      {c.enlace === 'dsi' ? '🏢 DSI' : c.enlace === 'water' ? '💧 Pure Water' : c.enlace}
+                      {c.enlace === 'dsi' ? 'DSI' : c.enlace === 'water' ? 'Pure Water' : c.enlace}
                     </span>
                     <span style={{ fontSize: 18, fontWeight: 800, color: c.enlace === 'dsi' ? 'var(--c-brand-text)' : c.enlace === 'water' ? 'var(--c-brand-text)' : 'var(--c-text)' }}>{c.total}</span>
                   </div>
@@ -1354,7 +1356,7 @@ export default function AdminPage({ store }: Props) {
       return (
         <Section title="Auditoría (rastro de modificaciones)" icon="🧾" count={auditoria.length} toolbar={
           <div className="admin-toolbar" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn btn-outline btn-sm" onClick={loadAuditoria} disabled={auditLoading}>↻ Actualizar</button>
+            <button className="btn btn-outline btn-sm" onClick={loadAuditoria} disabled={auditLoading}><RotateCwIcon className="ico" size="1em" aria-hidden /> Actualizar</button>
           </div>
         }>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -1371,7 +1373,7 @@ export default function AdminPage({ store }: Props) {
                       {a.accion === 'create' ? 'creado' : a.accion === 'update' ? 'editado' : 'borrado'}
                     </span>
                   </Td>
-                  <Td>{a.autor === 'admin' ? '🔐 Admin' : a.autor === 'usuario' ? '👤 Usuario' : '⚙️ Sistema'}</Td>
+                  <Td>{a.autor === 'admin' ? 'Admin' : a.autor === 'usuario' ? 'Usuario' : 'Sistema'}</Td>
                   <Td><code style={{ fontSize: 12 }}>{a.codigo ?? '—'}</code></Td>
                   <Td>
                     <button className="btn btn-xs btn-outline" onClick={() => setAuditDetail(a)}>Ver cambios</button>
@@ -1390,7 +1392,7 @@ export default function AdminPage({ store }: Props) {
           <div style={{ padding: 16, maxWidth: 760 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: 'var(--c-text)' }}>API key de DeepSeek</h3>
             <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 16px' }}>
-              La clave se guarda en la base de datos y la usan el bot <strong>Anay</strong> y la
+              La clave se guarda en la base de datos y la usan el bot <strong>Sísmico</strong> y la
               clasificación automática de reportes. Si se deja vacía, se usa la que esté en el <code>.env</code>.
             </p>
 
@@ -1403,7 +1405,7 @@ export default function AdminPage({ store }: Props) {
                 <>
                   <p style={{ margin: 0, fontSize: 13, color: 'var(--c-text)' }}>
                     {iaCfg.configurada
-                      ? <span className="tag tag-green">✓ Configurada</span>
+                      ? <span className="tag tag-green"><CheckIcon className="ico" size="1em" aria-hidden /> Configurada</span>
                       : <span className="tag tag-gray">Sin clave en el panel</span>}
                     {iaCfg.configurada && (
                       <span style={{ marginLeft: 10 }}>
@@ -1440,7 +1442,7 @@ export default function AdminPage({ store }: Props) {
               <button className="btn btn-primary" disabled={iaLoading || !iaKeyInput.trim()} onClick={handleSaveIaKey}>
                 {iaLoading ? 'Guardando…' : 'Guardar clave'}
               </button>
-              <button className="btn btn-outline" disabled={iaLoading} onClick={loadIaConfig}>↻ Actualizar</button>
+              <button className="btn btn-outline" disabled={iaLoading} onClick={loadIaConfig}><RotateCwIcon className="ico" size="1em" aria-hidden /> Actualizar</button>
               {iaCfg?.origen === 'db' && (
                 <button className="btn btn-red" disabled={iaLoading} onClick={handleClearIaKey}>
                   Quitar (volver al .env)
@@ -1460,8 +1462,8 @@ export default function AdminPage({ store }: Props) {
     return (
       <>
         <div className="kpi-grid">
-          <KpiCard icon="⚪" label="Urgentes (sin ayuda)" value={kpis.urgentes} tone="red" onClick={() => { setSearch(''); setNChip('urgentes'); setSection('necesidades') }} />
-          <KpiCard icon="🟢" label="En proceso" value={kpis.enProceso} tone="orange" onClick={() => { setSearch(''); setNChip('en_proceso'); setSection('necesidades') }} />
+          <KpiCard icon="🚨" label="Urgentes (sin ayuda)" value={kpis.urgentes} tone="red" onClick={() => { setSearch(''); setNChip('urgentes'); setSection('necesidades') }} />
+          <KpiCard icon="⏳" label="En proceso" value={kpis.enProceso} tone="orange" onClick={() => { setSearch(''); setNChip('en_proceso'); setSection('necesidades') }} />
           <KpiCard icon="✅" label="Atendidas" value={kpis.atendidas} tone="green" onClick={() => { setSearch(''); setNChip('atendidas'); setSection('necesidades') }} />
           <KpiCard icon="🤝" label="Ofrecimientos libres" value={kpis.disponibles} tone="blue" onClick={() => { setSearch(''); setOChip('disponibles'); setSection('ofrecimientos') }} />
           <KpiCard icon="🏚️" label="Daños pendientes" value={kpis.danosPendientes} tone="red" onClick={() => { setSearch(''); setDChip('pendientes'); setSection('danos') }} />
@@ -1475,14 +1477,14 @@ export default function AdminPage({ store }: Props) {
 
         <div className="card admin-section">
           <div className="section-head">
-            <h2><span className="section-icon">🔥</span>Últimos reportes (más recientes primero)</h2>
+            <h2><span className="section-icon"><FlameIcon className="ico" size="1em" aria-hidden /></span>Últimos reportes (más recientes primero)</h2>
             <span className="count-pill">{actividad.length}</span>
           </div>
           <div style={{ padding: '4px 8px 12px' }}>
             {actividad.length === 0 && <div className="empty-state" style={{ padding: '24px 12px' }}><p>Sin actividad todavía.</p></div>}
             {actividad.map(a => (
               <div key={a.key} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: 18 }}>{a.icon}</span>
+                <span style={{ fontSize: 18, display: 'inline-flex', color: 'var(--c-brand-text)' }}><Emo e={a.icon} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)' }}>{a.titulo}</p>
                   <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--c-muted)' }}>{a.detalle}</p>
@@ -1495,21 +1497,21 @@ export default function AdminPage({ store }: Props) {
 
         <div className="card admin-section">
           <div className="section-head">
-            <h2><span className="section-icon">🆘</span>Necesidades urgentes</h2>
+            <h2><span className="section-icon"><LifeBuoyIcon className="ico" size="1em" aria-hidden /></span>Necesidades urgentes</h2>
             <span className="count-pill">{kpis.urgentes}</span>
           </div>
           <div style={{ padding: '4px 8px 12px' }}>
             {byDateDesc(cNecesidades.filter(n => n.estado === 'requiere' && !n.responsable), n => n.fecha).slice(0, 8).map(n => (
               <div key={n.id} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'center' }}>
-                <span style={{ fontSize: 18 }}>🆘</span>
+                <span style={{ fontSize: 18 }}><LifeBuoyIcon className="ico" size="1em" aria-hidden /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)' }}>{n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--c-muted)' }}>📍 {sectorOf(n.sector_id)?.nombre ?? 'Sector'} · {n.reportado_por} · {n.telefono_reporta}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--c-muted)' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {sectorOf(n.sector_id)?.nombre ?? 'Sector'} · {n.reportado_por} · {n.telefono_reporta}</p>
                 </div>
-                <button className="btn btn-xs btn-green" onClick={() => updateNecesidad(n.id, { estado: 'atendida' })}>✓ Atendida</button>
+                <button className="btn btn-xs btn-green" onClick={() => updateNecesidad(n.id, { estado: 'atendida' })}><CheckIcon className="ico" size="1em" aria-hidden /> Atendida</button>
               </div>
             ))}
-            {kpis.urgentes === 0 && <div className="empty-state" style={{ padding: '24px 12px' }}><p>¡Sin necesidades urgentes pendientes! 🎉</p></div>}
+            {kpis.urgentes === 0 && <div className="empty-state" style={{ padding: '24px 12px' }}><p>¡Sin necesidades urgentes pendientes! <PartyPopperIcon className="ico" size="1em" aria-hidden /></p></div>}
           </div>
         </div>
       </>
@@ -1523,8 +1525,8 @@ export default function AdminPage({ store }: Props) {
         <div className="card login-card">
           <img
             src={logoUn}
-            alt="Universidad Nacional de Colombia"
-            style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8 }}
+            alt=""
+            style={{ width: 104, height: 104, objectFit: 'contain', margin: '0 auto 8px', display: 'block' }}
           />
           <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>Acceso administrador</h2>
           <p style={{ fontSize: 13, color: 'var(--c-muted)', marginBottom: 20 }}>Ingresa la contraseña de administración</p>
@@ -1553,8 +1555,8 @@ export default function AdminPage({ store }: Props) {
         <div className="admin-sidebar-title">
           <img
             src={logoUn}
-            alt="Universidad Nacional de Colombia"
-            style={{ width: 26, height: 26, objectFit: 'contain' }}
+            alt=""
+            style={{ width: 34, height: 34, objectFit: 'contain' }}
           />
           <div>
             <strong>Administración</strong>
@@ -1564,7 +1566,7 @@ export default function AdminPage({ store }: Props) {
         <nav className="admin-nav">
           {NAV.map(item => (
             <button key={item.id} className={`admin-nav-btn ${section === item.id ? 'active' : ''}`} onClick={() => setSection(item.id)}>
-              <span>{item.icon}</span>{item.label}
+              <Emo e={item.icon} size={17} />{item.label}
             </button>
           ))}
         </nav>
@@ -1576,7 +1578,7 @@ export default function AdminPage({ store }: Props) {
       <main className="admin-main">
         <div className="admin-topbar">
           <div>
-            <h1>{NAV.find(n => n.id === section)?.icon} {NAV.find(n => n.id === section)?.label}</h1>
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ display: 'inline-flex', color: 'var(--c-brand-text)' }}><Emo e={NAV.find(n => n.id === section)?.icon} size={22} /></span>{NAV.find(n => n.id === section)?.label}</h1>
             <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '2px 0 0' }}>Ciudad: <strong>{ciudad}</strong></p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1592,10 +1594,10 @@ export default function AdminPage({ store }: Props) {
 
       {/* Detalle de auditoría */}
       {auditDetail && (
-        <Modal title={`🧾 Cambios — ${auditDetail.tabla} #${auditDetail.registro_id}`} onClose={() => setAuditDetail(null)} hideCancel wide>
+        <Modal title={`Cambios — ${auditDetail.tabla} #${auditDetail.registro_id}`} onClose={() => setAuditDetail(null)} hideCancel wide>
           <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '0 0 10px' }}>
             {auditDetail.accion === 'create' ? 'Creado' : auditDetail.accion === 'update' ? 'Editado' : 'Borrado'} ·{' '}
-            {auditDetail.autor === 'admin' ? '🔐 Admin' : auditDetail.autor === 'usuario' ? '👤 Usuario' : '⚙️ Sistema'} ·{' '}
+            {auditDetail.autor === 'admin' ? 'Admin' : auditDetail.autor === 'usuario' ? 'Usuario' : 'Sistema'} ·{' '}
             {fmtDateTime(auditDetail.createdAt)}
           </p>
           {auditDetail.datos_previos && (
@@ -1619,23 +1621,23 @@ export default function AdminPage({ store }: Props) {
 
       {/* PIN modal */}
       {showPinModal && (
-        <Modal title="🔑 Código de edición" onClose={() => setShowPinModal(null)}>
+        <Modal title="Código de edición" onClose={() => setShowPinModal(null)}>
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
-            <div style={{ background: 'var(--c-tint-1)', border: '2px dashed #5f7a1a', borderRadius: 10, padding: '16px 24px', marginBottom: 16 }}>
+            <div style={{ background: 'var(--c-tint-1)', border: '2px dashed #5b34c9', borderRadius: 10, padding: '16px 24px', marginBottom: 16 }}>
               <p style={{ fontSize: 11, color: 'var(--c-brand-text)', fontWeight: 700, textTransform: 'uppercase', margin: '0 0 6px' }}>Código actual</p>
               <p style={{ fontSize: 36, fontWeight: 800, color: 'var(--c-brand-text)', letterSpacing: 10, margin: 0 }}>
                 {pinLoading ? '···' : (showPinModal.pin ?? '(sin código)')}
               </p>
             </div>
             <p style={{ fontSize: 12, color: 'var(--c-muted)', marginBottom: 12 }}>Restablecer genera un código nuevo — el anterior deja de funcionar.</p>
-            <button className="btn btn-outline btn-sm" onClick={() => resetPin(showPinModal.id, showPinModal.type)}>🔄 Restablecer código</button>
+            <button className="btn btn-outline btn-sm" onClick={() => resetPin(showPinModal.id, showPinModal.type)}><RefreshCwIcon className="ico" size="1em" aria-hidden /> Restablecer código</button>
           </div>
         </Modal>
       )}
 
       {/* Centro form */}
       {showCentroForm !== null && (
-        <Modal title={showCentroForm.id ? '✎ Editar centro' : '+ Agregar centro de acopio'} onClose={() => setShowCentroForm(null)} onConfirm={submitCentro} confirmLabel="Guardar" wide>
+        <Modal title={showCentroForm.id ? 'Editar centro' : '+ Agregar centro de acopio'} onClose={() => setShowCentroForm(null)} onConfirm={submitCentro} confirmLabel="Guardar" wide>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
             <div className="form-group" style={{ gridColumn: '1/-1' }}>
               <label className="form-label">Nombre <span className="req">*</span></label>
@@ -1655,7 +1657,7 @@ export default function AdminPage({ store }: Props) {
             <div className="form-group" style={{ gridColumn: '1/-1' }}>
               <label className="form-label">Tipo</label>
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                {[{ field: 'es_acopio', label: '📦 Acopio' }, { field: 'es_sangre', label: '🩸 Sangre' }, { field: 'es_alojamiento', label: '🏠 Alojamiento' }].map(t => (
+                {[{ field: 'es_acopio', label: 'Acopio' }, { field: 'es_sangre', label: 'Sangre' }, { field: 'es_alojamiento', label: 'Alojamiento' }].map(t => (
                   <label key={t.field} style={{ display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer', fontSize: 14 }}>
                     <input type="checkbox" checked={(centroForm as any)[t.field]} onChange={e => setCentroForm(p => ({ ...p, [t.field]: e.target.checked }))} />
                     {t.label}
@@ -1693,7 +1695,7 @@ export default function AdminPage({ store }: Props) {
 
       {/* Punto de apoyo form */}
       {showPuntoForm !== null && (
-        <Modal title={showPuntoForm.id ? '✎ Editar punto de apoyo' : '+ Agregar punto de apoyo'} onClose={() => setShowPuntoForm(null)} onConfirm={submitPunto} confirmLabel="Guardar" wide>
+        <Modal title={showPuntoForm.id ? 'Editar punto de apoyo' : '+ Agregar punto de apoyo'} onClose={() => setShowPuntoForm(null)} onConfirm={submitPunto} confirmLabel="Guardar" wide>
           <div className="form-group">
             <label className="form-label">Nombre <span className="req">*</span></label>
             <input className="form-input" value={puntoForm.nombre} onChange={e => setPuntoForm(p => ({ ...p, nombre: e.target.value }))} placeholder="Ej. Punto solidario La Linda" />
@@ -1726,13 +1728,13 @@ export default function AdminPage({ store }: Props) {
               <input className="form-input" type="number" step="any" value={puntoForm.lng} onChange={e => setPuntoForm(p => ({ ...p, lng: parseFloat(e.target.value) }))} />
             </div>
           </div>
-          <button type="button" className="btn btn-outline btn-sm" onClick={geocodePunto}>📍 Buscar coordenadas por la dirección</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={geocodePunto}><MapPinIcon className="ico" size="1em" aria-hidden /> Buscar coordenadas por la dirección</button>
         </Modal>
       )}
 
       {/* Evento form (edición con la llave de admin) */}
       {showEventoForm !== null && (
-        <Modal title={showEventoForm.id ? '✎ Editar evento' : '+ Crear evento'} onClose={() => setShowEventoForm(null)} onConfirm={submitEvento} confirmLabel="Guardar" wide>
+        <Modal title={showEventoForm.id ? 'Editar evento' : '+ Crear evento'} onClose={() => setShowEventoForm(null)} onConfirm={submitEvento} confirmLabel="Guardar" wide>
           <div className="form-group">
             <label className="form-label">Punto de apoyo <span className="req">*</span></label>
             <select className="form-select" value={eventoForm.punto_id} onChange={e => setEventoForm(p => ({ ...p, punto_id: Number(e.target.value) }))} disabled={!!showEventoForm.id}>
@@ -1762,7 +1764,7 @@ export default function AdminPage({ store }: Props) {
               <input className="form-input" type="number" step="any" value={eventoForm.lng} onChange={e => setEventoForm(p => ({ ...p, lng: parseFloat(e.target.value) }))} />
             </div>
           </div>
-          <button type="button" className="btn btn-outline btn-sm" onClick={geocodeEvento}>📍 Buscar coordenadas por la dirección</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={geocodeEvento}><MapPinIcon className="ico" size="1em" aria-hidden /> Buscar coordenadas por la dirección</button>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px', marginTop: 14 }}>
             <div className="form-group">
               <label className="form-label">Inicio <span className="req">*</span></label>
@@ -1782,7 +1784,7 @@ export default function AdminPage({ store }: Props) {
 
       {/* Noticia form */}
       {showNoticiaForm !== null && (
-        <Modal title={showNoticiaForm.id ? '✎ Editar noticia' : '+ Publicar noticia'} onClose={() => setShowNoticiaForm(null)} onConfirm={submitNoticia} confirmLabel="Publicar" wide>
+        <Modal title={showNoticiaForm.id ? 'Editar noticia' : '+ Publicar noticia'} onClose={() => setShowNoticiaForm(null)} onConfirm={submitNoticia} confirmLabel="Publicar" wide>
           <div className="form-group">
             <label className="form-label">Título <span className="req">*</span></label>
             <input className="form-input" value={noticiaForm.titulo} onChange={e => setNoticiaForm(p => ({ ...p, titulo: e.target.value }))} />
@@ -1790,7 +1792,7 @@ export default function AdminPage({ store }: Props) {
           <div className="form-group">
             <label className="form-label">Visible en</label>
             <select className="form-select" value={noticiaForm.ciudad_noticia ?? ''} onChange={e => setNoticiaForm(p => ({ ...p, ciudad_noticia: e.target.value || null }))}>
-              <option value="">📢 Todas las ciudades</option>
+              <option value="">Todas las ciudades</option>
               {CITIES.map(c => <option key={c.id} value={c.label}>{c.label}</option>)}
             </select>
           </div>
@@ -1807,13 +1809,13 @@ export default function AdminPage({ store }: Props) {
 
       {/* Gestionar daño */}
       {showDanoGestionar && (
-        <Modal title={`✎ Gestionar reporte ${showDanoGestionar.radicado}`} onClose={() => setShowDanoGestionar(null)} onConfirm={submitDanoGestionar} confirmLabel="Guardar">
+        <Modal title={`Gestionar reporte ${showDanoGestionar.radicado}`} onClose={() => setShowDanoGestionar(null)} onConfirm={submitDanoGestionar} confirmLabel="Guardar">
           <div className="form-group">
             <label className="form-label">Estado</label>
             <select className="form-select" value={danoForm.estado} onChange={e => setDanoForm(p => ({ ...p, estado: e.target.value as any }))}>
-              <option value="pendiente">⚪ Pendiente</option>
-              <option value="visita_programada">🟢 Visita programada</option>
-              <option value="visitado">✅ Visitado</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="visita_programada">Visita programada</option>
+              <option value="visitado">Visitado</option>
             </select>
           </div>
           <div className="form-group">
@@ -1862,7 +1864,7 @@ export default function AdminPage({ store }: Props) {
       {/* Confirmar eliminación: pide la contraseña de admin */}
       {confirmDel && (
         <Modal
-          title="🗑 Confirmar eliminación"
+          title="Confirmar eliminación"
           onClose={() => setConfirmDel(null)}
           onConfirm={confirmDelExecute}
           confirmLabel={confirmLoading ? 'Verificando...' : 'Eliminar'}

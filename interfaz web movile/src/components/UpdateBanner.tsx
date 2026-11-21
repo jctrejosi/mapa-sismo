@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import { checkForUpdate, installUpdate, type UpdateInfo } from '../services/appUpdate'
+import { PartyPopperIcon } from 'lucide-react'
 
 /**
  * Aviso de nueva versión de la APK.
@@ -74,7 +75,7 @@ export default function UpdateBanner() {
   return (
     <div className="update-banner" role="status" aria-live="polite">
       <div className="update-banner-text">
-        <strong>🎉 Nueva versión {info.versionName} disponible</strong>
+        <strong><PartyPopperIcon className="ico" size="1em" aria-hidden /> Nueva versión {info.versionName} disponible</strong>
         <span>{message ?? info.notes ?? 'Actualiza para recibir las últimas mejoras.'}</span>
       </div>
       <div className="update-banner-actions">

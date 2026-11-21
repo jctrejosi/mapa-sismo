@@ -1,4 +1,4 @@
-"""Pruebas de la confirmación «sí / no» de los registros de Anay.
+"""Pruebas de la confirmación «sí / no» de los registros de Sísmico.
 
 Se ejecutan sin red: el modelo y el backend se sustituyen por dobles.
     cd bot && .venv/Scripts/python -m pytest -q
@@ -49,7 +49,7 @@ def backend_falso(monkeypatch):
 # ── Interpretación de «sí» / «no» ─────────────────────────────────────
 
 @pytest.mark.parametrize("texto", ["Sí", "si", "Sí.", "Sí, guárdalo", "Claro que sí", "Dale", "Correcto",
-                                   "Está bien", "Ok, listo", "Sí señor", "De acuerdo", "Sí, por favor Anay"])
+                                   "Está bien", "Ok, listo", "Sí señor", "De acuerdo", "Sí, por favor Sísmico"])
 def test_reconoce_afirmaciones(texto):
     assert confirmacion.classify_reply(texto) == "si"
 

@@ -1,15 +1,19 @@
+import { WifiOffIcon } from 'lucide-react'
+
 /** Franja bajo el header: sin red se ve la última copia y los reportes esperan en el teléfono. */
 export default function OfflineBanner({ sinConexion, pendientes }: { sinConexion: boolean; pendientes: number }) {
   if (!sinConexion && !pendientes) return null
   const partes = [
-    sinConexion ? '📡 Sin conexión: ves lo último que se guardó' : null,
+    sinConexion ? 'Sin conexión: ves lo último que se guardó' : null,
     pendientes ? `${pendientes} reporte${pendientes > 1 ? 's' : ''} esperando señal para enviarse` : null,
   ].filter(Boolean)
   return (
     <div role="status" style={{
-      background: 'var(--c-alert-bg, #fff4d6)', color: 'var(--c-alert-text, #6b4e00)',
-      fontSize: 13, fontWeight: 600, padding: '6px 16px', textAlign: 'center',
+      background: 'var(--c-warn-bg)', color: 'var(--c-warn-text)',
+      fontSize: 13, fontWeight: 700, padding: '6px 16px', textAlign: 'center',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     }}>
+      <WifiOffIcon size={15} aria-hidden />
       {partes.join(' · ')}
     </div>
   )

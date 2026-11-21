@@ -1,4 +1,4 @@
-"""Presupuesto del bot Anay.
+"""Presupuesto del bot Sísmico.
 
 Delega en `shared.llm_budget`, que lleva una sola cuenta por **API key**. De
 este modo el bot y cualquier otro servicio que use la misma clave (por ejemplo

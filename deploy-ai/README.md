@@ -1,7 +1,7 @@
-# deploy-ai — Bot Anay + ia-service en un solo servicio de Render
+# deploy-ai — Bot Sísmico + ia-service en un solo servicio de Render
 
 Despliegue combinado para Render: **un solo Web Service** sirve el bot de chat
-Anay (`/`) y el servicio de IA de clasificación (`/ia`). Render expone un solo
+Sísmico (`/`) y el servicio de IA de clasificación (`/ia`). Render expone un solo
 puerto por servicio, así que ambas apps FastAPI se montan en una app ASGI
 (`app.py`); el código de cada proyecto sigue viviendo en `bot/` e `ia-service/`.
 
@@ -10,7 +10,7 @@ puerto por servicio, así que ambas apps FastAPI se montan en una app ASGI
 | Ruta | App | Descripción |
 |---|---|---|
 | `GET /health` | bot | Estado del bot |
-| `POST /chat` | bot | Chat de Anay (DeepSeek function calling) |
+| `POST /chat` | bot | Chat de Sísmico (DeepSeek function calling) |
 | `GET /ia/health` | ia-service | Estado del clasificador |
 | `POST /ia/clasificar` | ia-service | Clasifica/valida el tipo de un reporte |
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import { addBaseLayer } from '../mapTiles'
 import 'leaflet/dist/leaflet.css'
 import type { Store } from '../store'
 import { fmtFecha } from '../store'
@@ -9,6 +10,8 @@ import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { reverseGeocode } from '../api/geo'
 import SaverImg from '../components/SaverImg'
+import { HandIcon, MapIcon, MapPinIcon, PawPrintIcon, PencilIcon, PhoneIcon } from 'lucide-react'
+import { svg } from '../icons'
 
 interface Props { store: Store }
 
@@ -28,9 +31,9 @@ function MapaMascotas({ mascotas }: { mascotas: any[] }) {
     const m0 = mascotas.find(m => m.lat != null)
     const map = L.map(mapRef.current, { zoomControl: true })
       .setView(m0 ? [Number(m0.lat), Number(m0.lng)] : [5.0703, -75.5138], m0 ? 13 : 12)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    addBaseLayer(map, {
       attribution: '© OpenStreetMap contributors',
-    }).addTo(map)
+    })
 
     const bounds: [number, number][] = []
     mascotas.forEach(m => {
@@ -40,18 +43,18 @@ function MapaMascotas({ mascotas }: { mascotas: any[] }) {
       const encontrada = m.estado === 'encontrado'
       const icon = L.divIcon({
         className: '',
-        html: `<div style="width:28px;height:28px;border-radius:50%;background:${encontrada ? '#647e1e' : '#647e1e'};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px">🐾</div>`,
+        html: `<div style="width:28px;height:28px;border-radius:50%;background:${encontrada ? '#5b34c9' : '#5b34c9'};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px">${svg(PawPrintIcon)}</div>`,
         iconSize: [28, 28], iconAnchor: [14, 14],
       })
       const nombre = m.nombre || m.tipo_animal
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
-          <span style="background:${encontrada ? '#eef3df' : '#eef3df'};color:${encontrada ? '#647e1e' : '#647e1e'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${encontrada ? '✅ ENCONTRADA' : '🐾 PERDIDA'}</span>
+          <span style="background:${encontrada ? '#eee8fd' : '#eee8fd'};color:${encontrada ? '#5b34c9' : '#5b34c9'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${encontrada ? 'ENCONTRADA' : 'PERDIDA'}</span>
           <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${nombre}</h4>
           ${m.senas ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${m.senas}</p>` : ''}
-          ${m.lugar_visto ? `<p style="font-size:12px;margin:0 0 4px">📍 ${m.lugar_visto}</p>` : ''}
-          ${m.nombre_reporta ? `<p style="font-size:12px;margin:0 0 8px">📞 ${m.nombre_reporta}${m.telefono_reporta ? ' · ' + m.telefono_reporta : ''}</p>` : ''}
-          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          ${m.lugar_visto ? `<p style="font-size:12px;margin:0 0 4px">${svg(MapPinIcon)} ${m.lugar_visto}</p>` : ''}
+          ${m.nombre_reporta ? `<p style="font-size:12px;margin:0 0 8px">${svg(PhoneIcon)} ${m.nombre_reporta}${m.telefono_reporta ? ' · ' + m.telefono_reporta : ''}</p>` : ''}
+          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">${svg(MapIcon)} Cómo llegar</a>
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -150,7 +153,7 @@ export default function MascotasPage({ store }: Props) {
     })
     if (!r) return
     setShowUpdateModal(null)
-    alert('✅ Reporte actualizado.')
+    alert('Reporte actualizado.')
   }
 
   return (
@@ -158,28 +161,28 @@ export default function MascotasPage({ store }: Props) {
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🐾 Mascotas perdidas</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><PawPrintIcon className="ico" size="1em" aria-hidden /> Mascotas perdidas</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>Reportes en {ciudad} · Los marcadores aparecen en el Mapa principal</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-outline" onClick={() => setShowMapaMascotas(true)}>🗺️ Ver mascotas en el mapa</button>
-            <button className="btn btn-primary" onClick={() => setShowReportarModal(true)}>🐾 Reportar mascota</button>
+            <button className="btn btn-outline" onClick={() => setShowMapaMascotas(true)}><MapIcon className="ico" size="1em" aria-hidden /> Ver mascotas en el mapa</button>
+            <button className="btn btn-primary" onClick={() => setShowReportarModal(true)}><PawPrintIcon className="ico" size="1em" aria-hidden /> Reportar mascota</button>
           </div>
         </div>
 
         <div style={{ marginBottom: 14 }}>
-          <input className="form-input" placeholder="🔍 Buscar por nombre, tipo, señas o lugar..." value={search} onChange={e => setSearch(e.target.value)} />
+          <input className="form-input" placeholder="Buscar por nombre, tipo, señas o lugar..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
-          {[{ id: 'todos', label: 'Todas' }, { id: 'perdido', label: '⚪ Perdidas' }, { id: 'encontrado', label: '✅ Encontradas' }].map(f => (
+          {[{ id: 'todos', label: 'Todas' }, { id: 'perdido', label: 'Perdidas' }, { id: 'encontrado', label: 'Encontradas' }].map(f => (
             <button key={f.id} className={`chip ${filter === f.id ? 'active' : ''}`} onClick={() => setFilter(f.id)}>{f.label}</button>
           ))}
         </div>
 
         {filtered.length === 0 && (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 36 }}>🐾</p>
+            <p style={{ fontSize: 36 }}><PawPrintIcon className="ico" size="1em" aria-hidden /></p>
             <p>No hay mascotas con este filtro en {ciudad}.</p>
           </div>
         )}
@@ -195,7 +198,7 @@ export default function MascotasPage({ store }: Props) {
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <span className={`tag ${m.estado === 'perdido' ? 'tag-red' : 'tag-green'}`}>
-                    {m.estado === 'perdido' ? '⚪ Perdida' : '✅ Encontrada'}
+                    {m.estado === 'perdido' ? 'Perdida' : 'Encontrada'}
                   </span>
                   <span style={{ fontSize: 12, color: 'var(--c-subtle)' }}>{fmtFecha(m.fecha_visto + 'T00:00:00Z')}</span>
                 </div>
@@ -203,13 +206,13 @@ export default function MascotasPage({ store }: Props) {
                   {m.tipo_animal}{m.nombre ? ` — ${m.nombre}` : ''}
                 </h3>
                 <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>{m.senas}</p>
-                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}>📍 {m.lugar_visto}</p>
+                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {m.lugar_visto}</p>
                 <p style={{ fontSize: 12, color: 'var(--c-text-2)', margin: '0 0 10px' }}>
-                  📞 <strong>{m.nombre_reporta}</strong> · {m.telefono_reporta}
+                  <PhoneIcon className="ico" size="1em" aria-hidden /> <strong>{m.nombre_reporta}</strong> · {m.telefono_reporta}
                 </p>
                 {m.avistado_por && (
                   <div className="alert-yellow" style={{ marginBottom: 10, fontSize: 12 }}>
-                    🙋 Avistada por: <strong>{m.avistado_por.nombre}</strong> · {m.avistado_por.telefono}
+                    <HandIcon className="ico" size="1em" aria-hidden /> Avistada por: <strong>{m.avistado_por.nombre}</strong> · {m.avistado_por.telefono}
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -219,7 +222,7 @@ export default function MascotasPage({ store }: Props) {
                   <button className="btn btn-outline btn-sm" onClick={() => {
                     setUForm({ nombre: m.nombre, senas: m.senas, estado: m.estado, pin: '', imagen: null })
                     setShowUpdateModal(m.id)
-                  }}>✎ Actualizar</button>
+                  }}><PencilIcon className="ico" size="1em" aria-hidden /> Actualizar</button>
                 </div>
               </div>
             </div>
@@ -228,10 +231,10 @@ export default function MascotasPage({ store }: Props) {
       </div>
 
       {showReportarModal && (
-        <Modal title="🐾 Reportar mascota perdida" onClose={() => setShowReportarModal(false)} onConfirm={submitReportar} confirmLabel="Publicar"
+        <Modal title="Reportar mascota perdida" onClose={() => setShowReportarModal(false)} onConfirm={submitReportar} confirmLabel="Publicar"
           footerExtra={
             <button type="button" className={`btn btn-sm ${showMap ? 'btn-primary' : 'btn-outline'}`} onClick={() => setShowMap(v => !v)}>
-              {showMap ? '🗺️ Ocultar mapa' : '🗺️ Ubicación'}
+              {showMap ? 'Ocultar mapa' : 'Ubicación'}
             </button>
           }>
           <div className="alert-yellow" style={{ marginBottom: 12, fontSize: 12 }}>
@@ -291,7 +294,7 @@ export default function MascotasPage({ store }: Props) {
       )}
 
       {showAvistarModal && (
-        <Modal title="🙋 Yo la vi / la tengo" onClose={() => setShowAvistarModal(null)} onConfirm={submitAvistar} confirmLabel="Registrar avistamiento">
+        <Modal title="Yo la vi / la tengo" onClose={() => setShowAvistarModal(null)} onConfirm={submitAvistar} confirmLabel="Registrar avistamiento">
           <div className="alert-yellow" style={{ marginBottom: 12 }}>
             Tu nombre y teléfono quedarán visibles para que el dueño pueda contactarte.
           </div>
@@ -307,7 +310,7 @@ export default function MascotasPage({ store }: Props) {
       )}
 
       {showUpdateModal && (
-        <Modal title="✎ Actualizar mascota" onClose={() => setShowUpdateModal(null)} onConfirm={submitUpdate} confirmLabel="Guardar">
+        <Modal title="Actualizar mascota" onClose={() => setShowUpdateModal(null)} onConfirm={submitUpdate} confirmLabel="Guardar">
           <div className="form-group">
             <label className="form-label">Nombre</label>
             <input className="form-input" value={uForm.nombre} onChange={e => setUForm(p => ({ ...p, nombre: e.target.value }))} />
@@ -334,7 +337,7 @@ export default function MascotasPage({ store }: Props) {
 
       {/* Mapa con las mascotas de la ciudad (respeta filtros y búsqueda) */}
       {showMapaMascotas && (
-        <Modal title={`🗺️ Mascotas — ${ciudad}`} onClose={() => setShowMapaMascotas(false)} hideCancel wide>
+        <Modal title={`Mascotas — ${ciudad}`} onClose={() => setShowMapaMascotas(false)} hideCancel wide>
           {filtered.length === 0 ? (
             <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay mascotas para mostrar con el filtro actual.</p>
           ) : (

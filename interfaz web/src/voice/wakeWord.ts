@@ -43,25 +43,25 @@ export function isNoise(text: string): boolean {
 export type LocalCommand = 'cerrar' | 'repetir' | 'apagar_voz' | 'abrir_chat' | 'callar' | 'detener'
 
 /**
- * «Detente» (también «detén» o «deténgase»): Anay deja de hablar y se APAGA el micrófono.
- * Se busca en cualquier parte de la frase porque, al interrumpir a Anay, la grabación puede
- * traer el final de lo que ella decía ("…en la sección. Detente."). Solo cuentan esas formas
+ * «Detente» (también «detén» o «deténgase»): Sísmico deja de hablar y se APAGA el micrófono.
+ * Se busca en cualquier parte de la frase porque, al interrumpir a Sísmico, la grabación puede
+ * traer el final de lo que él decía ("…en la sección. Detente."). Solo cuentan esas formas
  * del imperativo: "no se detiene" o "hay que detener" son parte de un mensaje normal.
  */
 const DETENER = /\b(detente|deten|detengase)\b|\bde tente\b/
 
 /**
- * Órdenes cortas que se resuelven en el navegador sin consultar a Anay. Solo se
+ * Órdenes cortas que se resuelven en el navegador sin consultar a Sísmico. Solo se
  * aceptan frases BREVES (≤ 5 palabras) para no confundir peticiones normales
  * ("necesito cerrar la llave del gas") con órdenes.
  */
 const LOCAL_COMMANDS: { command: LocalCommand; pattern: RegExp }[] = [
   { command: 'apagar_voz', pattern: /\b(apaga|apagar|desactiva|desactivar|quita|quitar)\b.*\b(voz|microfono|escucha)\b/ },
-  { command: 'cerrar', pattern: /^(anay )?(cierra|cerrar|cierre)( el)?( chat)?$|^(adios|chao|hasta luego|eso es todo|gracias eso es todo)( anay)?$/ },
-  { command: 'repetir', pattern: /^(anay )?(repite|repitelo|repetir|otra vez|no te entendi|como dijiste|que dijiste)( por favor)?$/ },
-  { command: 'abrir_chat', pattern: /^(anay )?(abre|abrir|muestra|mostrar)( el)? chat$/ },
-  // Interrumpir a Anay mientras habla, SIN apagar el micrófono (para eso está «detente»).
-  { command: 'callar', pattern: /^(anay )?(para|pare|alto|silencio|callate|calla|espera|un momento|stop)( anay)?( por favor)?$/ },
+  { command: 'cerrar', pattern: /^(sismico )?(cierra|cerrar|cierre)( el)?( chat)?$|^(adios|chao|hasta luego|eso es todo|gracias eso es todo)( sismico)?$/ },
+  { command: 'repetir', pattern: /^(sismico )?(repite|repitelo|repetir|otra vez|no te entendi|como dijiste|que dijiste)( por favor)?$/ },
+  { command: 'abrir_chat', pattern: /^(sismico )?(abre|abrir|muestra|mostrar)( el)? chat$/ },
+  // Interrumpir a Sísmico mientras habla, SIN apagar el micrófono (para eso está «detente»).
+  { command: 'callar', pattern: /^(sismico )?(para|pare|alto|silencio|callate|calla|espera|un momento|stop)( sismico)?( por favor)?$/ },
 ]
 
 export function detectLocalCommand(text: string): LocalCommand | null {
@@ -76,14 +76,14 @@ export function detectLocalCommand(text: string): LocalCommand | null {
 export function detectWakeWord(text: string): WakeWordResult {
   const norm = normalizeSpeech(text)
   if (!WAKE_WORD.test(norm)) return { detected: false, hasRequest: false }
-  const rest = norm.replace(WAKE_WORD, ' ').replace(/\b(por favor|anay|hola|oye)\b/g, ' ').trim()
+  const rest = norm.replace(WAKE_WORD, ' ').replace(/\b(por favor|sismico|hola|oye)\b/g, ' ').trim()
   return { detected: true, hasRequest: rest.split(' ').filter(Boolean).length >= 2 }
 }
 
 /**
- * ¿Lo transcrito es el eco de la propia voz de Anay? (sus altavoces llegando al micrófono
+ * ¿Lo transcrito es el eco de la propia voz de Sísmico? (sus altavoces llegando al micrófono
  * durante una interrupción). Se considera eco si casi todas sus palabras están en lo que
- * Anay estaba diciendo.
+ * Sísmico estaba diciendo.
  */
 export function isEchoOf(heard: string, spoken: string): boolean {
   const words = normalizeSpeech(heard).split(' ').filter(w => w.length > 2)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import { addBaseLayer } from '../mapTiles'
 import 'leaflet/dist/leaflet.css'
 import type { Store } from '../store'
 import { TIPOS_PUNTO_APOYO, ICONO_PUNTO_APOYO } from '../data/mock'
@@ -7,11 +8,13 @@ import Modal from '../components/Modal'
 import ImageInput from '../components/ImageInput'
 import PinModal from '../components/PinModal'
 import SaverImg from '../components/SaverImg'
+import { MapIcon, MapPinIcon, PencilIcon, PhoneIcon, StoreIcon, Trash2Icon } from 'lucide-react'
+import { Emo, svg, svgOf } from '../icons'
 
 // Marcador UN (verde institucional) en lugar del pin azul por defecto de Leaflet.
 const UN_MARKER = L.divIcon({
   className: '',
-  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5F7A1A;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)"></div>',
+  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5b34c9;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)"></div>',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 })
@@ -30,9 +33,9 @@ function MiniMap({ lat, lng, onChange }: { lat: number; lng: number; onChange: (
   useEffect(() => {
     if (!mapRef.current || mapInst.current) return
     const map = L.map(mapRef.current, { zoomControl: true }).setView([lat, lng], 14)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    addBaseLayer(map, {
       attribution: '© OpenStreetMap contributors'
-    }).addTo(map)
+    })
     const mk = L.marker([lat, lng], { draggable: true, icon: UN_MARKER }).addTo(map)
     mk.on('dragend', () => { const p = mk.getLatLng(); onChange(p.lat, p.lng) })
     map.on('click', (e: L.LeafletMouseEvent) => { mk.setLatLng(e.latlng); onChange(e.latlng.lat, e.latlng.lng) })
@@ -66,9 +69,9 @@ function MapaPuntos({ puntos }: { puntos: any[] }) {
     const p0 = puntos[0]
     const map = L.map(mapRef.current, { zoomControl: true })
       .setView(p0 ? [Number(p0.lat), Number(p0.lng)] : [5.0703, -75.5138], p0 ? 13 : 12)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    addBaseLayer(map, {
       attribution: '© OpenStreetMap contributors'
-    }).addTo(map)
+    })
 
     const bounds: [number, number][] = []
     puntos.forEach(p => {
@@ -79,15 +82,15 @@ function MapaPuntos({ puntos }: { puntos: any[] }) {
       const emoji = ICONO_PUNTO_APOYO[p.tipo] ?? '🏪'
       const icon = L.divIcon({
         className: '',
-        html: `<div style="width:38px;height:38px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);background:${p.color || '#5f7a1a'} url('${img}') center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:16px">${img ? '' : emoji}</div>`,
+        html: `<div style="width:38px;height:38px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);background:${p.color || '#5b34c9'} url('${img}') center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:16px">${img ? '' : svgOf(emoji, 18, '#fff')}</div>`,
         iconSize: [38, 38], iconAnchor: [19, 19],
       })
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
-          <h4 style="margin:0 0 4px;font-size:14px;font-weight:700">${emoji} ${p.nombre}</h4>
+          <h4 style="margin:0 0 4px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px">${svgOf(emoji)} ${p.nombre}</h4>
           <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${p.tipo}</p>
-          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${p.direccion}</p>
-          ${p.telefono ? `<p style="font-size:12px;margin:0">📞 ${p.telefono}</p>` : ''}
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${svg(MapPinIcon)} ${p.direccion}</p>
+          ${p.telefono ? `<p style="font-size:12px;margin:0">${svg(PhoneIcon)} ${p.telefono}</p>` : ''}
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -119,9 +122,9 @@ const CITY_CENTER: Record<string, [number, number]> = {
 
 /** Paleta de colores agradables para los marcadores; se elige uno al azar por defecto. */
 const MARKER_COLORS = [
-  '#5f7a1a', '#5f7a1a', '#647e1e', '#647e1e', '#647e1e',
-  '#5f7a1a', '#647e1e', '#7e9a2f', '#647e1e', '#5f7a1a',
-  '#5f7a1a', '#5f7a1a',
+  '#5b34c9', '#5b34c9', '#5b34c9', '#5b34c9', '#5b34c9',
+  '#5b34c9', '#5b34c9', '#7c5ce0', '#5b34c9', '#5b34c9',
+  '#5b34c9', '#5b34c9',
 ]
 const randomColor = () => MARKER_COLORS[Math.floor(Math.random() * MARKER_COLORS.length)]
 
@@ -232,7 +235,7 @@ export default function PuntosApoyoPage({ store }: Props) {
       const r = await updatePuntoApoyo(showForm.id, { ...pForm, pin: pForm.pin.trim() })
       if (!r) return
       setShowForm(null)
-      alert('✅ Punto de apoyo actualizado.')
+      alert('Punto de apoyo actualizado.')
     } else {
       const pin = await addPuntoApoyo({ ...pForm, ciudad })
       if (!pin) return
@@ -249,7 +252,7 @@ export default function PuntosApoyoPage({ store }: Props) {
     if (!r) return
     setDeleteTarget(null)
     setDeletePin('')
-    alert('🗑 Punto de apoyo eliminado.')
+    alert('Punto de apoyo eliminado.')
   }
 
   return (
@@ -257,13 +260,13 @@ export default function PuntosApoyoPage({ store }: Props) {
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🏪 Puntos de apoyo</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}><StoreIcon className="ico" size="1em" aria-hidden /> Puntos de apoyo</h1>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>
               Lugares de la red de Monitor sísmico donde puedes recibir o entregar ayuda en {ciudad}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-outline" onClick={() => setShowMapa(true)}>🗺️ Ver puntos de apoyo</button>
+            <button className="btn btn-outline" onClick={() => setShowMapa(true)}><MapIcon className="ico" size="1em" aria-hidden /> Ver puntos de apoyo</button>
             <button className="btn btn-primary" onClick={openAdd}>+ Agregar punto de apoyo</button>
           </div>
         </div>
@@ -271,7 +274,7 @@ export default function PuntosApoyoPage({ store }: Props) {
         <div style={{ marginBottom: 16 }}>
           <input
             className="form-input"
-            placeholder="🔍 Buscar por nombre, dirección o teléfono..."
+            placeholder="Buscar por nombre, dirección o teléfono..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -280,7 +283,7 @@ export default function PuntosApoyoPage({ store }: Props) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}>
           {['Todas', ...TIPOS_PUNTO_APOYO].map(t => (
             <button key={t} className={`chip ${tipoFilter === t ? 'active' : ''}`} onClick={() => setTipoFilter(t)}>
-              {t !== 'Todas' && <span style={{ marginRight: 4 }}>{ICONO_PUNTO_APOYO[t] ?? '🏪'}</span>}
+              {t !== 'Todas' && <span style={{ marginRight: 4 }}><Emo e={ICONO_PUNTO_APOYO[t]} /></span>}
               {t}
             </button>
           ))}
@@ -288,7 +291,7 @@ export default function PuntosApoyoPage({ store }: Props) {
 
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
-            <p style={{ fontSize: 36 }}>🏪</p>
+            <p style={{ fontSize: 36 }}><StoreIcon className="ico" size="1em" aria-hidden /></p>
             <p>No hay puntos de apoyo registrados en {ciudad} todavía.</p>
           </div>
         )}
@@ -300,21 +303,21 @@ export default function PuntosApoyoPage({ store }: Props) {
                 <SaverImg src={p.imagen} alt={p.nombre} style={{ width: '100%', height: 170, objectFit: 'cover' }} />
               ) : (
                 <div style={{ width: '100%', height: 170, background: 'var(--c-tint-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 42 }}>
-                  {ICONO_PUNTO_APOYO[p.tipo] ?? '🏪'}
+                  <Emo e={ICONO_PUNTO_APOYO[p.tipo]} />
                 </div>
               )}
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                   <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: 'var(--c-text)' }}>{p.nombre}</h3>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 12, height: 12, borderRadius: '50%', background: p.color || '#5f7a1a', border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)', flexShrink: 0 }} />
+                    <span style={{ width: 12, height: 12, borderRadius: '50%', background: p.color || '#5b34c9', border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)', flexShrink: 0 }} />
                     <span className="tag tag-blue" style={{ fontSize: 10.5 }}>
-                      {ICONO_PUNTO_APOYO[p.tipo] ?? '🏪'} {p.tipo}
+                      <Emo e={ICONO_PUNTO_APOYO[p.tipo]} /> {p.tipo}
                     </span>
                   </span>
                 </div>
-                <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>📍 {p.direccion}</p>
-                {p.telefono && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 10px' }}>📞 {p.telefono}</p>}
+                <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}><MapPinIcon className="ico" size="1em" aria-hidden /> {p.direccion}</p>
+                {p.telefono && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 10px' }}><PhoneIcon className="ico" size="1em" aria-hidden /> {p.telefono}</p>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <a
                     className="btn btn-outline btn-sm"
@@ -323,7 +326,7 @@ export default function PuntosApoyoPage({ store }: Props) {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    🗺️ Cómo llegar
+                    <MapIcon className="ico" size="1em" aria-hidden /> Cómo llegar
                   </a>
                   {p.telefono && (
                     <a
@@ -333,11 +336,11 @@ export default function PuntosApoyoPage({ store }: Props) {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      📞 WhatsApp
+                      <PhoneIcon className="ico" size="1em" aria-hidden /> WhatsApp
                     </a>
                   )}
-                  <button className="btn btn-outline btn-sm" onClick={() => { setEditTarget(p); setEditPin('') }}>✎ Editar</button>
-                  <button className="btn btn-red btn-sm" onClick={() => { setDeleteTarget(p); setDeletePin('') }}>🗑</button>
+                  <button className="btn btn-outline btn-sm" onClick={() => { setEditTarget(p); setEditPin('') }}><PencilIcon className="ico" size="1em" aria-hidden /> Editar</button>
+                  <button className="btn btn-red btn-sm" onClick={() => { setDeleteTarget(p); setDeletePin('') }}><Trash2Icon className="ico" size="1em" aria-hidden /></button>
                 </div>
               </div>
             </div>
@@ -347,7 +350,7 @@ export default function PuntosApoyoPage({ store }: Props) {
 
       {/* Formulario con mini-mapa para verificar la ubicación exacta */}
       {showForm !== null && (
-        <Modal title={showForm.id ? '✎ Editar punto de apoyo' : '+ Agregar punto de apoyo'} onClose={() => setShowForm(null)} onConfirm={submit} confirmLabel="Guardar" wide>
+        <Modal title={showForm.id ? 'Editar punto de apoyo' : '+ Agregar punto de apoyo'} onClose={() => setShowForm(null)} onConfirm={submit} confirmLabel="Guardar" wide>
           <div className="form-group">
             <label className="form-label">Nombre <span className="req">*</span></label>
             <input className="form-input" value={pForm.nombre} onChange={e => setPForm(p => ({ ...p, nombre: e.target.value }))} placeholder="Ej. Punto solidario La Linda" />
@@ -355,7 +358,7 @@ export default function PuntosApoyoPage({ store }: Props) {
           <div className="form-group">
             <label className="form-label">Tipo <span className="req">*</span></label>
             <select className="form-select" value={pForm.tipo} onChange={e => setPForm(p => ({ ...p, tipo: e.target.value }))}>
-              {TIPOS_PUNTO_APOYO.map(t => <option key={t} value={t}>{ICONO_PUNTO_APOYO[t] ?? '🏪'} {t}</option>)}
+              {TIPOS_PUNTO_APOYO.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div className="form-group">
@@ -388,7 +391,7 @@ export default function PuntosApoyoPage({ store }: Props) {
             <label className="form-label">Ubicación exacta <span className="req">*</span></label>
             <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-outline btn-sm" onClick={geocode} disabled={geocoding}>
-                {geocoding ? 'Buscando…' : '📍 Ubicar por la dirección'}
+                {geocoding ? 'Buscando…' : 'Ubicar por la dirección'}
               </button>
               <span style={{ fontSize: 11.5, color: 'var(--c-muted)', alignSelf: 'center' }}>
                 También puedes arrastrar el marcador o hacer clic en el mapa.
@@ -411,7 +414,7 @@ export default function PuntosApoyoPage({ store }: Props) {
 
       {/* Paso previo a la edición: pedir el PIN */}
       {editTarget && (
-        <Modal title={`✎ Editar: ${editTarget.nombre}`} onClose={() => setEditTarget(null)} onConfirm={confirmEditPin} confirmLabel="Continuar">
+        <Modal title={`Editar: ${editTarget.nombre}`} onClose={() => setEditTarget(null)} onConfirm={confirmEditPin} confirmLabel="Continuar">
           <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Ingresa el código de 4 dígitos que se te dio al publicar para poder editar este punto.
           </p>
@@ -433,7 +436,7 @@ export default function PuntosApoyoPage({ store }: Props) {
 
       {/* Eliminar con PIN */}
       {deleteTarget && (
-        <Modal title={`🗑 Eliminar: ${deleteTarget.nombre}`} onClose={() => setDeleteTarget(null)} onConfirm={submitDelete} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
+        <Modal title={`Eliminar: ${deleteTarget.nombre}`} onClose={() => setDeleteTarget(null)} onConfirm={submitDelete} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
           <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Ingresa el código de 4 dígitos que se te dio al publicar para eliminar este punto.
           </p>
@@ -446,7 +449,7 @@ export default function PuntosApoyoPage({ store }: Props) {
 
       {/* Mapa con los marcadores de los puntos de apoyo */}
       {showMapa && (
-        <Modal title={`🗺️ Puntos de apoyo — ${ciudad}`} onClose={() => setShowMapa(false)} hideCancel wide>
+        <Modal title={`Puntos de apoyo — ${ciudad}`} onClose={() => setShowMapa(false)} hideCancel wide>
           {items.length === 0 ? (
             <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay puntos de apoyo para mostrar con el filtro actual.</p>
           ) : (

@@ -29,7 +29,7 @@ Seis componentes; el pitch debe cubrirlos todos. Escala: excelente 100 %, sólid
 - **Backend** NestJS + Drizzle sobre Postgres 16 (`backend/`). Tablas: sectores, contactos, necesidades, ofrecimientos, mascotas, centros de acopio, noticias, viviendas, reportes de daños, puntos de apoyo, eventos, voluntarios, visitas, auditoría y clics.
 - **Tiempo real**: SSE en `GET /api/events` (`backend/src/events/events.module.ts`); cada creación relevante emite un evento.
 - **Notificaciones por WhatsApp** (`backend/src/common/whatsapp.ts`, WhatsApp Business Cloud API): confirma cada reporte con su radicado/PIN. Sin credenciales se omite sin romper nada.
-- **Bot Anay** (`bot/`, FastAPI + DeepSeek): `POST /chat` con las herramientas `realizar_reporte` y `buscar_ayuda`. Tope diario de gasto por API key (`LLM_DAILY_BUDGET_USD`).
+- **Bot Sísmico** (`bot/`, FastAPI + DeepSeek): `POST /chat` con las herramientas `realizar_reporte` y `buscar_ayuda`. Tope diario de gasto por API key (`LLM_DAILY_BUDGET_USD`).
 - **Clasificador de reportes** (`ia-service/`, DeepSeek): normaliza el tipo de necesidad.
 - **Deduplicación de reportes** (`backend/src/duplicados/`): puntaje con señales explicables (teléfono, tipo, zona, trigramas de texto, números/dirección) y umbral configurable; el reporte queda marcado para que el operador confirme o descarte. KPI medido sobre conjunto sintético en `VERIFICACION.md` §4.
 - **Verificación de fotos** (`backend/src/imagenes/`): huella sha256 (foto repetida), metadatos de IA (IPTC/C2PA) y coherencia con un modelo de visión. Solo deja marcas: nunca bloquea ni borra un reporte.

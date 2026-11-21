@@ -16,6 +16,7 @@ import {
 } from '../services/sosBeacon'
 import { installBleTransport } from '../services/bleTransport'
 import { installNodeSos } from '../services/nodeSos'
+import { FlaskConicalIcon, LifeBuoyIcon, MapPinIcon, PhoneIcon, RadioTowerIcon, SignalIcon, Trash2Icon, UserIcon } from 'lucide-react'
 
 function fmtTime(iso: string): string {
   try {
@@ -91,7 +92,7 @@ export default function BuscadorPage() {
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 16px 80px', width: '100%' }}>
         <div className="page-header">
           <div>
-            <h1 className="page-title">🆘 Modo buscador</h1>
+            <h1 className="page-title"><LifeBuoyIcon className="ico" size="1em" aria-hidden /> Modo buscador</h1>
             <p className="page-subtitle">
               Escucha señales de auxilio de personas cercanas que no tienen conexión.
             </p>
@@ -115,32 +116,32 @@ export default function BuscadorPage() {
             <strong style={{ fontSize: 15 }}>
               {status.scanning ? 'Buscando señales…' : 'Búsqueda detenida'}
             </strong>
-            <span style={{ fontSize: 13, color: '#6b7280' }}>Transporte: {status.transport}</span>
+            <span style={{ fontSize: 13, color: 'var(--c-muted)' }}>Transporte: {status.transport}</span>
           </div>
 
           {status.error && (
             <p style={{ color: '#b91c1c', fontSize: 13, marginTop: 8 }}>{status.error}</p>
           )}
           {emitMsg && (
-            <p style={{ color: '#6b7280', fontSize: 13, marginTop: 8 }}>{emitMsg}</p>
+            <p style={{ color: 'var(--c-muted)', fontSize: 13, marginTop: 8 }}>{emitMsg}</p>
           )}
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
             <button className="btn btn-primary" onClick={toggle} disabled={busy}>
-              {status.scanning ? '⏹ Detener búsqueda' : '▶️ Iniciar búsqueda'}
+              {status.scanning ? 'Detener búsqueda' : '▶️ Iniciar búsqueda'}
             </button>
             <button className="btn btn-outline" onClick={() => simulateIncoming()}>
-              🧪 Simular señal
+              <FlaskConicalIcon className="ico" size="1em" aria-hidden /> Simular señal
             </button>
             <button className="btn btn-outline" onClick={toggleEmit}>
-              {emitting ? '📴 Detener baliza' : '📡 Activar baliza (prueba)'}
+              {emitting ? 'Detener baliza' : 'Activar baliza (prueba)'}
             </button>
             {items.length > 0 && (
               <button
                 className="btn btn-outline"
                 onClick={() => { clearCaptured(); setItems([]) }}
               >
-                🗑 Limpiar
+                <Trash2Icon className="ico" size="1em" aria-hidden /> Limpiar
               </button>
             )}
           </div>
@@ -163,16 +164,16 @@ export default function BuscadorPage() {
                   <span style={{ fontSize: 12, color: '#9AA0AC' }}>{fmtTime(m.receivedAt)}</span>
                 </div>
                 {m.descripcion && (
-                  <p style={{ margin: '6px 0 0', fontSize: 14, color: '#1f2430' }}>{m.descripcion}</p>
+                  <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--c-text)' }}>{m.descripcion}</p>
                 )}
-                <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 12.5, color: '#6b7280' }}>
-                  <span>📡 {m.source}</span>
-                  {m.name && <span>👤 {m.name}</span>}
-                  {m.phone && <span>📞 {m.phone}</span>}
+                <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 12.5, color: 'var(--c-muted)' }}>
+                  <span><RadioTowerIcon className="ico" size="1em" aria-hidden /> {m.source}</span>
+                  {m.name && <span><UserIcon className="ico" size="1em" aria-hidden /> {m.name}</span>}
+                  {m.phone && <span><PhoneIcon className="ico" size="1em" aria-hidden /> {m.phone}</span>}
                   {typeof m.lat === 'number' && typeof m.lng === 'number' && (
-                    <span>📍 {m.lat.toFixed(5)}, {m.lng.toFixed(5)}</span>
+                    <span><MapPinIcon className="ico" size="1em" aria-hidden /> {m.lat.toFixed(5)}, {m.lng.toFixed(5)}</span>
                   )}
-                  {typeof m.rssi === 'number' && <span>📶 {m.rssi} dBm</span>}
+                  {typeof m.rssi === 'number' && <span><SignalIcon className="ico" size="1em" aria-hidden /> {m.rssi} dBm</span>}
                 </div>
               </div>
             ))}

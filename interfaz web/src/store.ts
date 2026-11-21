@@ -274,10 +274,10 @@ async function enviarCola(): Promise<void> {
           offline.resolverId(p.tempId!, s.id)
         } else if (p.tipo === 'necesidad') {
           const { pin } = await api.createNecesidad({ ...b, sector_id: offline.idReal(b.sector_id), imagen: await withImage(b.imagen) })
-          avisar(`✅ Se envió tu solicitud guardada sin conexión. Tu código de edición: ${pin}`)
+          avisar(`Se envió tu solicitud guardada sin conexión. Tu código de edición: ${pin}`)
         } else {
           const { radicado } = await api.createDano({ ...b, imagen: await withImage(b.imagen) })
-          avisar(`✅ Se envió tu reporte de daños guardado sin conexión. Radicado: ${radicado}`)
+          avisar(`Se envió tu reporte de daños guardado sin conexión. Radicado: ${radicado}`)
         }
         offline.quitar(p.id)
         enviados++
@@ -285,7 +285,7 @@ async function enviarCola(): Promise<void> {
         if (offline.esSinRed(e)) break
         // El servidor lo rechazó: reintentar no lo arregla, así que se descarta avisando.
         offline.quitar(p.id)
-        avisar(`⚠️ No se pudo enviar un reporte guardado: ${e instanceof Error ? e.message : String(e)}`)
+        avisar(`No se pudo enviar un reporte guardado: ${e instanceof Error ? e.message : String(e)}`)
       }
     }
   } finally {

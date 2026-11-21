@@ -93,7 +93,7 @@ services:
     ports:
       - "8081:80"
 
-  # ── Chatbot Anay (FastAPI + DeepSeek) — lo usa el frontend vía /bot/* ──
+  # ── Chatbot Sísmico (FastAPI + DeepSeek) — lo usa el frontend vía /bot/* ──
   bot:
     build: ../bot
     container_name: monitor-bot

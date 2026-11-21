@@ -97,7 +97,7 @@ def test_menos_tokens_que_antes():
 # ── Atajos sin modelo ────────────────────────────────────────────────
 
 def test_saludo_sin_modelo(sin_modelo):
-    assert "Anay" in chat("Hola")["reply"]
+    assert "Sísmico" in chat("Hola")["reply"]
 
 
 def test_listado_sin_modelo_con_datos_reales(sin_modelo, backend_falso):

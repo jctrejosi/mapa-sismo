@@ -1,4 +1,4 @@
-"""Modo degradado: qué responde Anay cuando el modelo está saturado.
+"""Modo degradado: qué responde Sísmico cuando el modelo está saturado.
 
 En vez de un error, una respuesta útil sin modelo: en emergencias, el 123; en
 registros, abrir el formulario de la web para hacerlo directamente; y siempre,

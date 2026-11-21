@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ensurePermissions, openAppSettings, type PermissionsResult } from '../services/permissions'
 import { autoJoinSismico } from '../services/wifiNetwork'
+import { LockKeyholeIcon, MapPinIcon, SignalIcon } from 'lucide-react'
 
 type State = 'checking' | 'granted' | 'denied'
 
@@ -41,20 +42,20 @@ export default function PermissionGate({ children }: { children: ReactNode }) {
       }}
     >
       <div className="card" style={{ maxWidth: 420, width: '100%', padding: 24 }}>
-        <div style={{ fontSize: 40 }}>🔐</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: '#1f2430', margin: '8px 0' }}>
+        <div style={{ fontSize: 40 }}><LockKeyholeIcon className="ico" size="1em" aria-hidden /></div>
+        <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--c-text)', margin: '8px 0' }}>
           Permisos necesarios
         </h2>
-        <p style={{ fontSize: 14, color: '#6b7280', margin: '0 0 12px', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 12px', lineHeight: 1.5 }}>
           Para mostrar el mapa, enviar tu reporte y usar el SOS con Bluetooth, la app necesita:
         </p>
-        <ul style={{ fontSize: 14, color: '#1f2430', margin: '0 0 16px 18px', padding: 0, lineHeight: 1.8 }}>
-          <li>📍 Ubicación</li>
-          <li>📶 Bluetooth activado</li>
+        <ul style={{ fontSize: 14, color: 'var(--c-text)', margin: '0 0 16px 18px', padding: 0, lineHeight: 1.8 }}>
+          <li><MapPinIcon className="ico" size="1em" aria-hidden /> Ubicación</li>
+          <li><SignalIcon className="ico" size="1em" aria-hidden /> Bluetooth activado</li>
         </ul>
 
         {state === 'checking' ? (
-          <p style={{ fontSize: 14, color: '#6b7280' }}>Comprobando permisos…</p>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Comprobando permisos…</p>
         ) : (
           <>
             {result && (!result.location || !result.bluetooth) && (
