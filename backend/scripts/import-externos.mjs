@@ -202,12 +202,24 @@ if (existsSync(GEO_CACHE)) {
     geoCache = {};
   }
 }
+const GEO_REV_CACHE = resolve(CACHE, 'geocode-reverse.json');
+let geoRevCache = {};
+if (existsSync(GEO_REV_CACHE)) {
+  try {
+    geoRevCache = JSON.parse(readFileSync(GEO_REV_CACHE, 'utf8'));
+  } catch {
+    geoRevCache = {};
+  }
+}
 let geoLlamadas = 0;
 let geoFallos = 0;
+let revLlamadas = 0;
+const REV_MAX = val('rev-max') ? Number(val('rev-max')) : 800;
 
 function guardarGeo() {
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(GEO_CACHE, JSON.stringify(geoCache, null, 0));
+  writeFileSync(GEO_REV_CACHE, JSON.stringify(geoRevCache, null, 0));
 }
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -251,6 +263,44 @@ async function geocodificar(consulta, ciudad) {
 }
 
 const GEO_INUTIL = /ubicaci[oó]n por coordinar|donde se requiera|cualquiera|donde sea|escribir|virtual|sin direcci[oó]n/i;
+
+/** Geocodificación inversa: coordenada → calle/barrio/comuna/municipio. */
+async function reversa(lat, lng) {
+  const clave = `${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
+  if (clave in geoRevCache) return geoRevCache[clave];
+  if (revLlamadas >= REV_MAX) return null;
+  revLlamadas++;
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=es&lat=${lat}&lon=${lng}`,
+      { headers: { 'User-Agent': process.env.NOMINATIM_UA ?? 'Mozilla/5.0 (mapa-sismo import)' } },
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const j = await res.json();
+    const a = j.address ?? {};
+    const via = [a.road, a.house_number].filter(Boolean).join(' ');
+    geoRevCache[clave] = {
+      via,
+      barrio: a.neighbourhood || a.suburb || a.quarter || null,
+      comuna: /comuna|corregimiento/i.test(a.city_district ?? '') ? a.city_district : a.borough || null,
+      municipio: a.municipality || a.city || a.town || a.village || null,
+      display: j.display_name ?? null,
+    };
+  } catch (e) {
+    geoFallos++;
+    console.warn(`  ! reversa ${clave}: ${e.message}`);
+    geoRevCache[clave] = null;
+  }
+  if (revLlamadas % 20 === 0) guardarGeo();
+  await dormir(1100);
+  return geoRevCache[clave];
+}
+
+function etiquetaUbicacion(rev) {
+  if (!rev) return null;
+  const partes = [rev.via, rev.barrio, rev.comuna && rev.comuna !== rev.barrio ? rev.comuna : null].filter(Boolean);
+  return trunc(partes.join(' · ') || rev.display, 200);
+}
 
 async function ubicar(item) {
   if (item.lat != null && item.lng != null) return true;
@@ -1064,11 +1114,12 @@ function imprimirPlan(fuentes) {
 }
 
 async function main() {
-  if (!['plan', 'apply', 'estado'].includes(MODO)) {
-    console.error(`Modo desconocido: ${MODO}. Usa plan | apply | estado`);
+  if (!['plan', 'apply', 'estado', 'deconstruir'].includes(MODO)) {
+    console.error(`Modo desconocido: ${MODO}. Usa plan | apply | estado | deconstruir`);
     process.exit(1);
   }
   if (MODO === 'estado') return estado();
+  if (MODO === 'deconstruir') return deconstruir();
 
   const { fuentes } = construir();
   if (!LIMITE || LIMITE !== Infinity) {
@@ -1128,6 +1179,94 @@ async function main() {
     guardarGeo();
     await client.end();
     console.log(`\ngeocodificación: ${geoLlamadas} consultas nuevas, ${geoFallos} fallos`);
+  }
+}
+
+async function deconstruir() {
+  const client = new Client({ connectionString: databaseUrl() });
+  await client.connect();
+  let danos = 0;
+  let barrios = 0;
+  let nombres = 0;
+  let sinResultado = 0;
+
+  try {
+    await client.query('BEGIN');
+
+    // 1) Daños cuya dirección es genérica ("Ubicación registrada").
+    const { rows: ds } = await client.query(`
+      SELECT id, lat, lng, direccion FROM reportes_danos
+      WHERE visitor_id LIKE 'ext:%'
+        AND (direccion IS NULL OR direccion = ''
+          OR translate(lower(direccion),'áéíóúñ','aeioun') LIKE 'ubicacion registrada%')`);
+    for (const d of ds) {
+      const rev = await reversa(d.lat, d.lng);
+      const etiqueta = etiquetaUbicacion(rev);
+      if (!etiqueta) {
+        sinResultado++;
+        continue;
+      }
+      if (etiqueta === d.direccion) continue;
+      await client.query('UPDATE reportes_danos SET direccion=$1 WHERE id=$2', [etiqueta, d.id]);
+      danos++;
+    }
+
+    // 2) Sectores importados sin barrio o con nombre genérico.
+    const { rows: ss } = await client.query(`
+      SELECT id, ciudad, nombre, barrio, lat, lng FROM sectores
+      WHERE visitor_id LIKE 'ext:sec:%'
+        AND (barrio IS NULL OR barrio = ''
+          OR translate(lower(nombre),'áéíóúñ','aeioun') LIKE 'ubicacion registrada%')`);
+    const { rows: todos } = await client.query('SELECT ciudad, lower(nombre) nombre FROM sectores');
+    const ocupados = new Map();
+    for (const u of todos) {
+      if (!ocupados.has(u.ciudad)) ocupados.set(u.ciudad, new Set());
+      ocupados.get(u.ciudad).add(u.nombre);
+    }
+
+    for (const s of ss) {
+      const rev = await reversa(s.lat, s.lng);
+      if (!rev) {
+        sinResultado++;
+        continue;
+      }
+      const barrio = rev.barrio || rev.comuna || null;
+      let nombre = s.nombre;
+      if (/ubicaci[oó]n registrada/i.test(s.nombre)) {
+        const base = barrio || rev.via || rev.comuna || rev.municipio;
+        if (base) {
+          nombre = trunc(base, 150);
+          const set = ocupados.get(s.ciudad) ?? new Set();
+          let i = 2;
+          while (set.has(nombre.toLowerCase()) && nombre.toLowerCase() !== s.nombre.toLowerCase()) {
+            nombre = `${trunc(base, 140)} (${i++})`;
+          }
+          set.add(nombre.toLowerCase());
+          ocupados.set(s.ciudad, set);
+        }
+      }
+      const nuevoBarrio = !s.barrio && barrio ? barrio : s.barrio;
+      if (nombre !== s.nombre || nuevoBarrio !== s.barrio) {
+        await client.query('UPDATE sectores SET nombre=$1, barrio=$2 WHERE id=$3', [
+          nombre,
+          trunc(nuevoBarrio, 150),
+          s.id,
+        ]);
+        if (nuevoBarrio !== s.barrio) barrios++;
+        if (nombre !== s.nombre) nombres++;
+      }
+    }
+
+    await client.query('COMMIT');
+    console.log(`\ndaños con dirección reconstruida: ${danos}`);
+    console.log(`sectores con barrio completado: ${barrios} · renombrados: ${nombres} · sin resultado: ${sinResultado}`);
+    console.log(`geocodificación inversa: ${revLlamadas} consultas nuevas`);
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    guardarGeo();
+    await client.end();
   }
 }
 

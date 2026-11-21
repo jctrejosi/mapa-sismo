@@ -67,15 +67,22 @@ interface Props {
   onCiudad?: (ciudad: string) => void
   /** Datos y cola del store: sin conexión, Sísmico responde con reglas y guarda reportes en la cola. */
   store?: Store
+  /**
+   * Muestra los botones flotantes (chat y voz). Se apagan fuera del mapa para que no
+   * queden superpuestos sobre las demás secciones; el panel abierto sigue funcionando.
+   */
+  showTriggers?: boolean
 }
 
 /**
- * Chatbot "Sísmico" de Monitor sísmico, disponible en todas las secciones.
- * - Botón flotante con el ícono del bot; en escritorio abre un panel, en móvil ocupa la pantalla.
+ * Chatbot "Sísmico" de Monitor sísmico.
+ * - Botones flotantes (chat y voz) solo en el mapa; con el panel abierto sigue respondiendo
+ *   aunque Sísmico navegue a otra sección.
+ * - En escritorio abre un panel; en móvil el chat ocupa la pantalla.
  * - Por chat o por voz (di «ayuda»), Sísmico registra, consulta y navega por toda la plataforma
  *   (ver bot/app/tools). Las acciones de interfaz llegan en `payload.accion`.
  */
-export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: Props) {
+export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store, showTriggers = true }: Props) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
@@ -359,8 +366,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
 
   return (
     <>
-      {/* ── Botón flotante del bot ── */}
-      {!open && (
+      {/* ── Botón flotante del bot (solo en el mapa) ── */}
+      {showTriggers && !open && (
         <button
           onClick={openWidget}
           className="bot-fab"
@@ -370,8 +377,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
         </button>
       )}
 
-      {/* ── Modo voz: escucha la palabra «ayuda» ── */}
-      {!open && (
+      {/* ── Modo voz: escucha la palabra «ayuda» (solo en el mapa) ── */}
+      {showTriggers && !open && (
         <button
           type="button"
           onClick={toggleVoice}
@@ -383,6 +390,8 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
           <MicIcon className="ico" size="1em" aria-hidden />
         </button>
       )}
+      {/* Aviso del modo voz: se mantiene visible aunque se navegue fuera del mapa,
+          porque indica que el micrófono sigue escuchando. */}
       {voiceOn && !open && (listenerError || voiceStatus) && (
         <div className={`voice-status${listenerError ? ' voice-status-error' : ''}`} role="status" aria-live="polite">
           {listenerError ?? voiceStatus}
@@ -393,7 +402,7 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
       )}
 
       {/* ── Burbuja de atención ── */}
-      {showHint && !open && !voiceOn && (
+      {showTriggers && showHint && !open && !voiceOn && (
         <div className="bot-hint" onClick={openWidget}>
           ¡Hola! Soy Sísmico <SmileIcon className="ico" size="1em" aria-hidden /> ¿Necesitas ayuda?
         </div>

@@ -14,7 +14,7 @@
  *
  * Al cambiar la lógica, sube VERSION para limpiar las cachés viejas.
  */
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL_CACHE = `monitor-shell-${VERSION}`
 const STATIC_CACHE = `monitor-static-${VERSION}`
 const API_CACHE = `monitor-api-${VERSION}`

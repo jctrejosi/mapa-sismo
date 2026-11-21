@@ -8,9 +8,13 @@ import SosAlert from './components/SosAlert'
 import EmergencyBanner from './components/EmergencyBanner'
 import EmergencySosButton from './components/EmergencySosButton'
 import PermissionGate from './components/PermissionGate'
-import UpdateBanner from './components/UpdateBanner'
+import UpdateNotice from './components/UpdateNotice'
 import OfflineBanner from './components/OfflineBanner'
 import { installSosEmitter } from './services/bleTransport'
+import { installNodeSos, startNodeSync } from './services/nodeSos'
+import { checkForUpdate, installedVersion } from './services/appUpdate'
+import { autoJoinSismico } from './services/wifiNetwork'
+import { SosBeacon } from './services/sosNative'
 import MapPage from './pages/MapPage'
 import SaverToggle from './components/SaverToggle'
 import EmergencyBadge from './components/EmergencyBadge'
@@ -55,9 +59,63 @@ export default function App() {
   const store = useStore()
   const isMapPage = MAP_PAGES.has(page)
 
+  // Versión instalada + comprobación manual de actualización (menú «Más»).
+  const [appVersion, setAppVersion] = useState<string | null>(null)
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    void installedVersion().then(v => { if (v) setAppVersion(`${v.versionName} (${v.versionCode})`) })
+  }, [])
+
+  const onCheckUpdate = async () => {
+    setCheckingUpdate(true)
+    setUpdateMsg(null)
+    try {
+      const found = await checkForUpdate()
+      if (found) {
+        // El diálogo escucha este evento y se muestra aunque se hubiera pospuesto.
+        window.dispatchEvent(new Event('monitor:check-update'))
+        setDrawerOpen(false)
+      } else {
+        setUpdateMsg('Ya tienes la última versión.')
+        window.setTimeout(() => setUpdateMsg(null), 4000)
+      }
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
+
   // Emisor SOS + gesto de triple apagado de pantalla (no pide permiso de escaneo).
   useEffect(() => {
     void installSosEmitter()
+  }, [])
+
+  // Nodo de emergencia: canal WiFi para emitir/recibir SOS y cartero que sube
+  // la cola del nodo al backend cuando hay internet.
+  useEffect(() => {
+    installNodeSos()
+    startNodeSync()
+  }, [])
+
+  // Red local de emergencia: al volver a primer plano reintenta la unión al
+  // nodo "sismico" (si ya está unido, la comprobación es instantánea).
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    const cleanups: Array<() => void> = []
+
+    CapacitorApp.addListener('resume', () => {
+      void autoJoinSismico()
+      // La app está visible: el servicio nativo no debe duplicar la notificación.
+      void SosBeacon.setSeekForeground({ foreground: true }).catch(() => {})
+    }).then(handle => { cleanups.push(() => handle.remove()) })
+
+    CapacitorApp.addListener('pause', () => {
+      void SosBeacon.setSeekForeground({ foreground: false }).catch(() => {})
+    }).then(handle => { cleanups.push(() => handle.remove()) })
+
+    return () => cleanups.forEach((c) => c())
   }, [])
 
   // Botón "atrás" de Android: cierra el menú, vuelve al mapa o minimiza la app.
@@ -96,11 +154,11 @@ export default function App() {
   }
 
   return (
+    <>
     <PermissionGate>
     <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: 'var(--c-bg)' }}>
       <EmergencyBanner />
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
-      <UpdateBanner />
       <OfflineBanner sinConexion={store.sinConexion} pendientes={store.pendientes} />
 
       <main style={{
@@ -175,6 +233,15 @@ export default function App() {
                 </button>
               ))}
               <div className="drawer-prefs"><SaverToggle variant="row" /></div>
+              {Capacitor.isNativePlatform() && (
+                <div className="drawer-version">
+                  <span>Versión {appVersion ?? '—'}</span>
+                  <button className="drawer-update-btn" onClick={onCheckUpdate} disabled={checkingUpdate}>
+                    {checkingUpdate ? 'Buscando…' : 'Buscar actualización'}
+                  </button>
+                </div>
+              )}
+              {updateMsg && <div className="drawer-version-msg">{updateMsg}</div>}
             </div>
           </nav>
         </div>
@@ -185,8 +252,11 @@ export default function App() {
       )}
       {/* Alerta global del modo buscador */}
       <SosAlert />
-      <EmergencySosButton />
+      {/* El botón SOS es un flotante más: se oculta cuando el menú "Más" está abierto */}
+      {!drawerOpen && <EmergencySosButton />}
     </div>
     </PermissionGate>
+    <UpdateNotice />
+    </>
   )
 }

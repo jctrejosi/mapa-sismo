@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ensurePermissions, openAppSettings, type PermissionsResult } from '../services/permissions'
+import { autoJoinSismico } from '../services/wifiNetwork'
+import { startAutoSeek } from '../services/autoSeek'
 import { LockKeyholeIcon, MapPinIcon, SignalIcon } from 'lucide-react'
 
 type State = 'checking' | 'granted' | 'denied'
@@ -22,6 +24,14 @@ export default function PermissionGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void check()
   }, [check])
+
+  // Con permisos concedidos: nos unimos a la red local del nodo y quedamos
+  // escuchando señales de auxilio de forma permanente.
+  useEffect(() => {
+    if (state !== 'granted') return
+    void autoJoinSismico()
+    void startAutoSeek()
+  }, [state])
 
   if (state === 'granted') return <>{children}</>
 

@@ -1,8 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import { BleClient } from '@capacitor-community/bluetooth-le'
 import {
-  registerSosTransport,
-  registerSosEmitter,
+  addSosTransport,
+  addSosEmitter,
   markEmergencyAcknowledged,
   startEmergency,
   type SosMessage,
@@ -170,7 +170,8 @@ export async function installSosEmitter(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
   emitterInstalled = true
 
-  registerSosEmitter({
+  // add* para no borrar otros canales ya registrados (p. ej. el nodo WiFi).
+  addSosEmitter({
     name: 'BLE',
     async emit(m) {
       await ensureBluetooth()
@@ -221,7 +222,7 @@ export async function installBleTransport(): Promise<{ ok: boolean; error?: stri
 
     await installSosEmitter()
 
-    registerSosTransport({
+    addSosTransport({
       name: 'BLE',
       async start(emit) {
         await BleClient.requestLEScan(

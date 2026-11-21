@@ -5,6 +5,7 @@ import {
   startEmergency,
   type EmergencyStatus,
 } from '../services/sosBeacon'
+import { posicionActual } from '../services/ubicacion'
 
 /**
  * Disparador in-app del protocolo de emergencia.
@@ -31,7 +32,14 @@ export default function EmergencySosButton() {
 
     taps.current = []
     setMsg('')
-    const res = await startEmergency({ tipo: 'Auxilio', descripcion: 'Necesito ayuda' })
+    // La señal debe salir ya; la ubicación se añade si el GPS responde rápido.
+    const pos = await posicionActual(2500)
+    const res = await startEmergency({
+      tipo: 'Auxilio',
+      descripcion: 'Necesito ayuda',
+      lat: pos?.lat,
+      lng: pos?.lng,
+    })
     if (!res.ok) setMsg(res.error || 'No se pudo activar el SOS')
   }
 

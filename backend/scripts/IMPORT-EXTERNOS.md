@@ -24,6 +24,7 @@ node scripts/import-externos.mjs apply                # importa todo (transacci�
 node scripts/import-externos.mjs apply --solo=corag   # una fuente
 node scripts/import-externos.mjs apply --limite=50    # prueba corta
 node scripts/import-externos.mjs apply --cerrar       # cierra lo que ya no está en la fuente
+node scripts/import-externos.mjs deconstruir          # geocodificación inversa de ubicaciones
 ```
 
 Atajos: `npm run db:plan-externos`, `npm run db:import-externos`,
@@ -81,6 +82,20 @@ que no trae coordenadas (CaliSolidario, 172 puntos de Corag y algunos hospitales
 mascotas). Si una dirección no resuelve, la fila se omite (no se inventa un punto).
 
 Para producción conviene definir `NOMINATIM_UA` con un contacto real.
+
+### Reconstrucción de ubicaciones (`deconstruir`)
+
+Algunas fuentes solo publican “Ubicación registrada” o dejan el barrio vacío.
+`deconstruir` hace geocodificación inversa sobre las coordenadas ya importadas:
+
+- rellena `reportes_danos.direccion` con calle + barrio + zona;
+- rellena `sectores.barrio`;
+- renombra los sectores cuyo nombre era genérico.
+
+No toca nombres ni direcciones que ya eran útiles. Resultado de la corrida
+(2026-11-21): **137 daños** con dirección reconstruida, **119 barrios**
+completados y **13 sectores** renombrados. Quedaron 19 sectores sin barrio
+(Nominatim no devolvió barrio, pero sí tienen nombre y coordenada).
 
 ## Resultado de la corrida (2026-11-21, base local)
 

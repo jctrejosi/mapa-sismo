@@ -1,8 +1,8 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico.apk",
-  "sha256": "8e3a7bd7a97ff47677b2070bc87913b7fce3c23b3d6a0694bdb3ade8396bd513",
-  "size": 5203015,
-  "publishedAt": "2026-11-21T01:00:36Z"
+  "versionCode": 6,
+  "versionName": "1.2.3",
+  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.3.apk",
+  "sha256": "cfcddc655130c4d1d0807ee47d94a23301c2d72c38086decce629a3edc0d5eb1",
+  "size": 5086206,
+  "publishedAt": "2026-11-21T10:28:22Z"
 }

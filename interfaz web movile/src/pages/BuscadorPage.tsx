@@ -15,6 +15,7 @@ import {
   type SosMessage,
 } from '../services/sosBeacon'
 import { installBleTransport } from '../services/bleTransport'
+import { installNodeSos } from '../services/nodeSos'
 import { FlaskConicalIcon, LifeBuoyIcon, MapPinIcon, PhoneIcon, RadioTowerIcon, SignalIcon, Trash2Icon, UserIcon } from 'lucide-react'
 
 function fmtTime(iso: string): string {
@@ -45,6 +46,8 @@ export default function BuscadorPage() {
       if (status.scanning) await stopScan()
       else {
         await installBleTransport()
+        // Segundo canal: el nodo WiFi, si el teléfono está en su red.
+        installNodeSos()
         await startScan({ allowSimulator: !Capacitor.isNativePlatform() })
       }
       setStatus(getScanStatus())
@@ -64,6 +67,7 @@ export default function BuscadorPage() {
     }
 
     const install = await installBleTransport()
+    installNodeSos()
     if (!install.ok) {
       setEmitMsg(install.error || 'Bluetooth no disponible.')
       return

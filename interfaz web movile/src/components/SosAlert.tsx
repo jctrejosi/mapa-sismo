@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { onSosCaptured, type SosMessage } from '../services/sosBeacon'
+import { SosBeacon } from '../services/sosNative'
 import { LifeBuoyIcon } from 'lucide-react'
 
 /** Vibración + pitido para que la alerta sea perceptible aunque el teléfono esté en el bolsillo. */
 function signalAlert() {
+  // Vibración nativa primero: el WebView no siempre expone la API y aquí sí
+  // funciona con la app en primer plano.
+  SosBeacon.vibrate?.().catch(() => { /* iOS/no soportado */ })
+
   try {
     const nav = navigator as Navigator & { vibrate?: (pattern: number[]) => boolean }
-    nav.vibrate?.([200, 100, 200, 100, 400])
+    nav.vibrate?.([250, 120, 250, 120, 500])
   } catch {
     /* noop */
   }
@@ -61,21 +66,25 @@ export default function SosAlert() {
       <div className="card" style={{ maxWidth: 430, width: '100%', padding: 24, border: '2px solid #b91c1c' }}>
         <div style={{ fontSize: 42, lineHeight: 1 }}><LifeBuoyIcon className="ico" size="1em" aria-hidden /></div>
         <h2 style={{ fontSize: 20, fontWeight: 800, color: '#b91c1c', margin: '8px 0 6px' }}>
-          ¡Señal de auxilio captada!
+          ¡Alerta cercana!
         </h2>
         <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 12px' }}>
-          Se recibió un mensaje de una persona que pide ayuda.
+          Un dispositivo cercano pide ayuda. Acércate si puedes.
         </p>
 
         <div style={{ background: '#f8f9fb', borderRadius: 10, padding: 12, fontSize: 14, color: 'var(--c-text)', display: 'grid', gap: 4 }}>
-          {msg.tipo && <div><strong>Tipo:</strong> {msg.tipo}</div>}
-          {msg.descripcion && <div><strong>Mensaje:</strong> {msg.descripcion}</div>}
+          {msg.tipo && <div><strong>Motivo:</strong> {msg.tipo}</div>}
+          {msg.descripcion && <div><strong>Requiere:</strong> {msg.descripcion}</div>}
           {msg.name && <div><strong>Nombre:</strong> {msg.name}</div>}
           {msg.phone && <div><strong>Teléfono:</strong> {msg.phone}</div>}
           {typeof msg.lat === 'number' && typeof msg.lng === 'number' && (
             <div><strong>Ubicación:</strong> {msg.lat.toFixed(5)}, {msg.lng.toFixed(5)}</div>
           )}
           {typeof msg.rssi === 'number' && <div><strong>Señal:</strong> {msg.rssi} dBm</div>}
+          <div>
+            <strong>Recibida por:</strong>{' '}
+            {msg.source === 'wifi' ? 'red local (nodo)' : msg.source === 'ble' ? 'Bluetooth' : 'simulador'}
+          </div>
         </div>
 
         <button

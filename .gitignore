@@ -20,3 +20,7 @@ NC2022-0005468_Descripcion.pdf
 
 # Reporte de cobertura de pytest-cov
 .coverage
+
+# Artefactos de pruebas manuales (capturas y logs de serie en la raíz)
+/*.png
+/*.out

@@ -34,6 +34,10 @@ export interface SosMessage {
   lng?: number
   rssi?: number
   raw?: string
+  /** Ruta del backend a la que reenviar este reporte (cartero del nodo). */
+  path?: string
+  /** Cuerpo original del reporte (sin imágenes) para el reenvío. */
+  payload?: Record<string, unknown>
 }
 
 export interface ScanStatus {
@@ -63,8 +67,9 @@ const changeListeners = new Set<() => void>()
 
 let captured: SosMessage[] = loadCaptured()
 let status: ScanStatus = { scanning: false, transport: '—' }
-let activeTransport: SosTransport | null = null
-let registeredTransport: SosTransport | null = null
+let activeTransports: SosTransport[] = []
+let registeredTransports: SosTransport[] = []
+let registeredEmitters: SosEmitter[] = []
 let registeredEmitter: SosEmitter | null = null
 let simTimer: ReturnType<typeof setInterval> | null = null
 let demoSeq = 0
@@ -120,6 +125,8 @@ function normalize(input: Partial<SosMessage>): SosMessage {
     lng: input.lng,
     rssi: input.rssi,
     raw: input.raw,
+    path: input.path,
+    payload: input.payload,
   }
 }
 
@@ -163,12 +170,29 @@ export function clearCaptured() {
 
 /** Permite enchufar un transporte real (BLE, ESP32, audio…). */
 export function registerSosTransport(t: SosTransport | null) {
-  registeredTransport = t
+  registeredTransports = t ? [t] : []
+}
+
+/**
+ * Suma un transporte sin reemplazar los ya registrados: en el modo buscador
+ * conviven BLE y la red local del nodo.
+ */
+export function addSosTransport(t: SosTransport) {
+  registeredTransports = [...registeredTransports.filter((x) => x.name !== t.name), t]
+}
+
+export function removeSosTransport(name: string) {
+  registeredTransports = registeredTransports.filter((x) => x.name !== name)
 }
 
 /** Permite enchufar un emisor real (para el flujo de reporte offline). */
 export function registerSosEmitter(e: SosEmitter | null) {
-  registeredEmitter = e
+  registeredEmitters = e ? [e] : []
+}
+
+/** Suma un emisor: el SOS sale por BLE y por la red del nodo a la vez. */
+export function addSosEmitter(e: SosEmitter) {
+  registeredEmitters = [...registeredEmitters.filter((x) => x.name !== e.name), e]
 }
 
 // ── Captura ───────────────────────────────────────────────────────────────
@@ -191,8 +215,13 @@ export function pushSosMessage(input: Partial<SosMessage>): SosMessage {
 export async function startScan(opts: { allowSimulator?: boolean } = {}): Promise<ScanStatus> {
   if (status.scanning) return status
 
-  const transport = registeredTransport ?? (opts.allowSimulator ? simulatorTransport : null)
-  if (!transport) {
+  const transports = registeredTransports.length
+    ? registeredTransports
+    : opts.allowSimulator
+      ? [simulatorTransport]
+      : []
+
+  if (transports.length === 0) {
     status = {
       scanning: false,
       transport: '—',
@@ -202,26 +231,37 @@ export async function startScan(opts: { allowSimulator?: boolean } = {}): Promis
     return status
   }
 
-  try {
-    await transport.start(pushSosMessage)
-    activeTransport = transport
-    status = { scanning: true, transport: transport.name }
-  } catch (e) {
-    status = { scanning: false, transport: transport.name, error: String(e) }
+  const started: SosTransport[] = []
+  const errors: string[] = []
+  for (const transport of transports) {
+    try {
+      await transport.start(pushSosMessage)
+      started.push(transport)
+    } catch (e) {
+      errors.push(`${transport.name}: ${String(e)}`)
+    }
+  }
+
+  activeTransports = started
+  status = {
+    // Con al menos un transporte activo la búsqueda sigue siendo válida.
+    scanning: started.length > 0,
+    transport: (started.length ? started : transports).map((t) => t.name).join(' + '),
+    error: errors.length ? errors.join(' · ') : undefined,
   }
   notifyStatus()
   return status
 }
 
 export async function stopScan(): Promise<ScanStatus> {
-  if (activeTransport) {
+  for (const transport of activeTransports) {
     try {
-      await activeTransport.stop()
+      await transport.stop()
     } catch {
       /* noop */
     }
   }
-  activeTransport = null
+  activeTransports = []
   status = { scanning: false, transport: status.transport }
   notifyStatus()
   return status
@@ -234,22 +274,33 @@ export async function stopScan(): Promise<ScanStatus> {
  * reporte quede en espera. Sin transporte real configurado devuelve error.
  */
 export async function emitSos(input: Partial<SosMessage>): Promise<{ ok: boolean; error?: string }> {
-  if (!registeredEmitter) {
+  if (!registeredEmitters.length) {
     return { ok: false, error: 'Sin transporte de emisión (BLE/ESP32) configurado' }
   }
-  try {
-    await registeredEmitter.emit(normalize(input))
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, error: String(e) }
+
+  // Un mismo id para todos los canales: la deduplicación es por id.
+  const msg = normalize(input)
+  const errors: string[] = []
+  let delivered = 0
+
+  for (const emitter of registeredEmitters) {
+    try {
+      await emitter.emit(msg)
+      delivered++
+    } catch (e) {
+      errors.push(`${emitter.name}: ${String(e)}`)
+    }
   }
+
+  return delivered > 0 ? { ok: true } : { ok: false, error: errors.join(' · ') }
 }
 
-/** Detiene la baliza de auxilio si el emisor lo soporta. */
+/** Detiene las balizas de auxilio en todos los emisores. */
 export async function stopEmitSos(): Promise<void> {
-  if (registeredEmitter?.stop) {
+  for (const emitter of registeredEmitters) {
+    if (!emitter.stop) continue
     try {
-      await registeredEmitter.stop()
+      await emitter.stop()
     } catch {
       /* noop */
     }

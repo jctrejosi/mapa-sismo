@@ -3,7 +3,11 @@
  * o vía WhatsApp Business Cloud API de Meta.
  *
  * Configuración por variables de entorno:
- *   VASSAGO_URL               -> URL de Vassago (p. ej. http://127.0.0.1:10000); si existe, tiene prioridad
+ *   VASSAGO_URL               -> URL de Vassago; si existe, tiene prioridad
+ *                               (en el VPS: http://vassago_whatsapp:10000, sin auth)
+ *   VASSAGO_USER / VASSAGO_PASSWORD
+ *                             -> Basic Auth; sólo se envía si VASSAGO_PASSWORD
+ *                                está definida (para la URL pública con Cloudflare)
  *   WHATSAPP_TOKEN            -> token de acceso de la app de Meta
  *   WHATSAPP_PHONE_NUMBER_ID  -> id del número de WhatsApp Business
  *   FRONTEND_URL              -> URL pública del frontend (para incluir en el mensaje)
@@ -17,6 +21,18 @@ export function whatsappConfigured(): boolean {
   return Boolean(
     process.env.VASSAGO_URL || (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
   );
+}
+
+/** Cabeceras para Vassago: sólo añade Basic Auth si hay contraseña configurada. */
+function vassagoHeaders(): Record<string, string> {
+  const base: Record<string, string> = { 'Content-Type': 'application/json' };
+  const password = process.env.VASSAGO_PASSWORD;
+  if (!password) return base; // URL interna en el VPS: sin auth
+  const user = process.env.VASSAGO_USER || 'vassago';
+  return {
+    ...base,
+    Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`,
+  };
 }
 
 /** Normaliza teléfonos colombianos a formato internacional (57XXXXXXXXXX). */
@@ -35,7 +51,7 @@ export async function sendWhatsappText(to: string, body: string): Promise<boolea
     if (process.env.VASSAGO_URL) {
       const res = await fetch(`${process.env.VASSAGO_URL.replace(/\/+$/, '')}/api/send`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: vassagoHeaders(),
         body: JSON.stringify({ phone: to, message: body }),
         // Holgado: si la página de WhatsApp Web se cayó, Vassago reinicia la sesión
         // (hasta 90 s) y reintenta. Los envíos van en segundo plano, no frenan al usuario.

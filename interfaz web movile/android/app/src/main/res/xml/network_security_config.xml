@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Producción: HTTPS obligatorio salvo para el nodo de emergencia, que sólo
+     puede hablar HTTP porque no tiene internet ni certificado. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">192.168.4.1</domain>
+        <domain includeSubdomains="true">sismico.local</domain>
+    </domain-config>
+</network-security-config>

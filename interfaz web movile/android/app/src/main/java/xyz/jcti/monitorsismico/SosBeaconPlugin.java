@@ -19,6 +19,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.ParcelUuid;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 
 import androidx.core.content.ContextCompat;
 
@@ -57,6 +59,14 @@ import java.util.UUID;
                 Manifest.permission.BLUETOOTH_ADVERTISE,
                 Manifest.permission.BLUETOOTH_CONNECT
             }
+        ),
+        @Permission(
+            alias = "wifi",
+            strings = { Manifest.permission.NEARBY_WIFI_DEVICES }
+        ),
+        @Permission(
+            alias = "notif",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
         )
     }
 )
@@ -120,6 +130,102 @@ public class SosBeaconPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("granted", getPermissionState("ble") == PermissionState.GRANTED);
         call.resolve(ret);
+    }
+
+    /**
+     * Android 13+: sin NEARBY_WIFI_DEVICES el sistema no acepta la red del nodo
+     * como sugerencia, y el teléfono sólo puede unirse con un diálogo.
+     */
+    @PluginMethod
+    public void requestWifiPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && getPermissionState("wifi") != PermissionState.GRANTED) {
+            requestPermissionForAlias("wifi", call, "onWifiPermission");
+            return;
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("granted", true);
+        call.resolve(ret);
+    }
+
+    @PermissionCallback
+    private void onWifiPermission(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", getPermissionState("wifi") == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    /** Android 13+: la notificación persistente del servicio en segundo plano. */
+    @PluginMethod
+    public void requestNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && getPermissionState("notif") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notif", call, "onNotifPermission");
+            return;
+        }
+        JSObject ret = new JSObject();
+        ret.put("granted", true);
+        call.resolve(ret);
+    }
+
+    @PermissionCallback
+    private void onNotifPermission(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", getPermissionState("notif") == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    // ── Servicio en primer plano (búsqueda permanente) ─────────────────────
+
+    @PluginMethod
+    public void startSeekService(PluginCall call) {
+        Intent intent = new Intent(getContext(), SosSeekService.class);
+        if (Build.VERSION.SDK_INT >= 26) {
+            getContext().startForegroundService(intent);
+        } else {
+            getContext().startService(intent);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopSeekService(PluginCall call) {
+        getContext().stopService(new Intent(getContext(), SosSeekService.class));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setSeekForeground(PluginCall call) {
+        boolean foreground = call.getBoolean("foreground", true);
+        SosSeekService.setForeground(foreground);
+        call.resolve();
+    }
+
+    /**
+     * Vibración de la alerta. Se hace en nativo porque el WebView no siempre
+     * tiene disponible la API de vibración, y aquí sí funciona con la app en
+     * primer plano aunque la pantalla esté atenuada.
+     */
+    @PluginMethod
+    public void vibrate(PluginCall call) {
+        try {
+            Vibrator vibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                call.resolve();
+                return;
+            }
+
+            long[] pattern = { 0, 250, 120, 250, 120, 500 };
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            } else {
+                vibrator.vibrate(pattern, -1);
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("No se pudo vibrar: " + e.getMessage());
+        }
     }
 
     private void doStart(PluginCall call) {

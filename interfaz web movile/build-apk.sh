@@ -106,18 +106,25 @@ if [ "$PUBLISH" = "1" ]; then
   SHA256="$(sha256sum "$APK" | cut -d' ' -f1)"
   SIZE="$(wc -c < "$APK" | tr -d ' ')"
   mkdir -p "$WEB_APK_DIR"
+
+  # Cloudflare cachea /apk/ varias horas: el manifiesto apunta a un nombre
+  # versionado (clave de caché distinta en cada release) para que el SHA-256
+  # descargado siempre coincida. Se conserva el nombre estable para enlaces viejos.
+  rm -f "$WEB_APK_DIR"/monitor-sismico-*.apk
+  cp "$APK" "$WEB_APK_DIR/monitor-sismico-$VERSION_NAME.apk"
   cp "$APK" "$WEB_APK_DIR/monitor-sismico.apk"
   cat > "$WEB_APK_DIR/version.json" <<JSON
 {
   "versionCode": $VERSION_CODE,
   "versionName": "$VERSION_NAME",
-  "url": "$PUBLIC_ORIGIN/apk/monitor-sismico.apk",
+  "url": "$PUBLIC_ORIGIN/apk/monitor-sismico-$VERSION_NAME.apk",
   "sha256": "$SHA256",
   "size": $SIZE,
   "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 }
 JSON
-  echo "Web:    $WEB_APK_DIR/monitor-sismico.apk"
+  echo "Web:    $WEB_APK_DIR/monitor-sismico-$VERSION_NAME.apk (inmutable)"
+  echo "        $WEB_APK_DIR/monitor-sismico.apk (nombre estable)"
   echo "        $WEB_APK_DIR/version.json (versionCode $VERSION_CODE, $VERSION_NAME)"
 fi
 

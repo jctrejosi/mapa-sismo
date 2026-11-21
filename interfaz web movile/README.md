@@ -170,20 +170,21 @@ Cada plataforma usa un origen de WebView distinto:
 | Android | `https://localhost` |
 | iOS | `capacitor://localhost` |
 
-El backend debe aceptar ambos en `FRONTEND_ORIGIN`, tanto para las peticiones
-normales como para el stream SSE de `/api/events`:
+El backend acepta ambos orígenes **siempre**, para peticiones normales y para
+el stream SSE de `/api/events`: `backend/src/main.ts` los añade a la lista de
+CORS aunque `FRONTEND_ORIGIN` no los incluya (no los puede usar un sitio web
+real, así que es seguro hacerlo). Aun así, los valores por defecto de
+`docker-compose.yml`, `deploy/docker-compose.yml` y `db/docker-compose.yml`
+también los traen.
 
-- ya están incluidos en los valores por defecto de `docker-compose.yml`,
-  `deploy/docker-compose.yml`, `db/docker-compose.yml` y en el fallback de
-  `backend/src/main.ts`;
-- si el servidor define `FRONTEND_ORIGIN` en su `.env` propio (lo normal en
-  producción), **agrégalos allí**:
+Si en el servidor de producción el mapa de la APK sale vacío (sin marcadores) o
+no llegan notificaciones en vivo, revisa los orígenes efectivos del contenedor:
 
-```env
-FRONTEND_ORIGIN=https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz,https://localhost,capacitor://localhost
+```bash
+docker logs monitor_api | grep CORS
 ```
 
-Sin esto la app abre, pero no carga datos ni recibe notificaciones en vivo.
+Debe listar `https://localhost` y `capacitor://localhost`.
 
 ## Qué cambia respecto a `interfaz web`
 

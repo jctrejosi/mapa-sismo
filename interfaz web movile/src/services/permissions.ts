@@ -69,6 +69,14 @@ export async function ensurePermissions(): Promise<PermissionsResult> {
       granted = false
     }
 
+    // Android 13+: permiso para registrar la red del nodo como sugerencia
+    // (unión automática). Best-effort y SIN bloquear el arranque: si sale un
+    // diálogo y el teléfono está bloqueado, la app sigue funcionando.
+    void SosBeacon.requestWifiPermission().catch(() => {})
+
+    // Notificaciones del servicio en segundo plano (best-effort).
+    void SosBeacon.requestNotificationPermission().catch(() => {})
+
     bluetooth = enabled && granted
   } catch {
     bluetooth = false

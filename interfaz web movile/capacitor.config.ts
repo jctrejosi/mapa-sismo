@@ -16,8 +16,12 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   android: {
     backgroundColor: '#f4f5f7',
-    // Las imágenes y la API viajan por HTTPS; no se necesita tráfico mixto.
-    allowMixedContent: false,
+    // El nodo de emergencia ESP32 sólo habla HTTP (no tiene internet ni
+    // certificado) y el WebView vive en https://localhost. Sin esto, las
+    // peticiones a http://192.168.4.1 quedan bloqueadas como tráfico mixto.
+    // El APK de producción limita el HTTP en claro al nodo vía
+    // android/app/src/main/res/xml/network_security_config.xml.
+    allowMixedContent: true,
   },
   server: {
     androidScheme: 'https',

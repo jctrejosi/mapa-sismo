@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sólo builds de depuración: permite HTTP en claro contra el backend local
+     (p. ej. http://10.204.176.226:3000) durante las pruebas en la red del
+     celular. El APK de producción usa el archivo de res/xml de main/. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

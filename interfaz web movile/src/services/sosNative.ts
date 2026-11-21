@@ -13,7 +13,18 @@ export interface SosBeaconPlugin {
   startAdvertising(options: { payload: string }): Promise<{ ok: boolean }>
   stopAdvertising(): Promise<{ ok: boolean }>
   requestPermissions(): Promise<{ granted: boolean }>
+  /** Android 13+: NEARBY_WIFI_DEVICES, necesario para registrar la red del
+   *  nodo como sugerencia (unión automática sin diálogos). */
+  requestWifiPermission(): Promise<{ granted: boolean }>
   startPowerGesture(): Promise<{ ok: boolean }>
+  /** Vibración de la alerta (nativa, no depende de la API del WebView). */
+  vibrate(): Promise<void>
+  /** Servicio en primer plano: búsqueda permanente en segundo plano. */
+  startSeekService(): Promise<void>
+  stopSeekService(): Promise<void>
+  setSeekForeground(options: { foreground: boolean }): Promise<void>
+  /** Android 13+: permiso de notificación para el servicio en segundo plano. */
+  requestNotificationPermission(): Promise<{ granted: boolean }>
   stopPowerGesture(): Promise<{ ok: boolean }>
   addListener(
     eventName: 'acknowledged' | 'powerTriple',
