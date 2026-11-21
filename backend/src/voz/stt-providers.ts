@@ -50,9 +50,13 @@ const GROQ_TIMEOUT_MS = Number(env('GROQ_TIMEOUT_MS')) || 15_000;
 // ── Paimon (local) ──────────────────────────────────────────
 // 127.0.0.1 y no "localhost": el backend desactiva la selección automática
 // IPv4/IPv6 (ver db/connection.ts) y "localhost" resolvería a ::1.
+// En el VPS Paimon corre en su propio contenedor y comparte la red
+// `shared_edge`: PAIMON_URL=http://paimon-audio-processing:8000.
 const PAIMON_URL = trimSlash(env('PAIMON_URL', 'http://127.0.0.1:8000'));
 const PAIMON_MODEL = env('PAIMON_MODEL', 'small');
 const PAIMON_TIMEOUT_MS = Number(env('PAIMON_TIMEOUT_MS')) || 60_000;
+// Paimon exige `x-api-key` cuando API_AUTH_REQUIRED=1 (es su caso en el VPS).
+const PAIMON_API_KEY = env('PAIMON_API_KEY');
 
 function audioForm(audio: AudioInput): FormData {
   const form = new FormData();
@@ -99,7 +103,12 @@ const PROVIDERS: Record<ProviderName, SttProvider> = {
       const form = audioForm(audio);
       form.append('model', PAIMON_MODEL);
       form.append('vad', 'true');
-      return postForText(`${PAIMON_URL}/transcribe`, form, PAIMON_TIMEOUT_MS);
+      return postForText(
+        `${PAIMON_URL}/transcribe`,
+        form,
+        PAIMON_TIMEOUT_MS,
+        PAIMON_API_KEY ? { 'x-api-key': PAIMON_API_KEY } : {},
+      );
     },
   },
 };

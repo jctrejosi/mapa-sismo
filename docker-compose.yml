@@ -90,6 +90,12 @@ services:
       VOZ_PROVIDERS: ${VOZ_PROVIDERS:-groq}
       GROQ_STT_MODEL: ${GROQ_STT_MODEL:-whisper-large-v3-turbo}
       GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-qwen/qwen3.8-27b}
+      # ── Voz: respaldo local (Paimon). En el VPS corre en su propio
+      #    contenedor `paimon-audio-processing` sobre la red shared_edge.
+      #    PAIMON_API_KEY es la clave x-api-key de Paimon (API_KEYS).
+      PAIMON_URL: ${PAIMON_URL:-http://paimon-audio-processing:8000}
+      PAIMON_API_KEY: ${PAIMON_API_KEY:-}
+      PAIMON_MODEL: ${PAIMON_MODEL:-small}
       # ── Duplicados y seguimiento por WhatsApp (Vassago) ──
       DUPLICADOS_VENTANA_HORAS: ${DUPLICADOS_VENTANA_HORAS:-72}
       DUPLICADOS_UMBRAL: ${DUPLICADOS_UMBRAL:-0.6}
