@@ -68,12 +68,21 @@ export function encodeWav(chunks: Float32Array[], inputRate: number): Blob {
   view.setUint16(32, 2, true); view.setUint16(34, 16, true)
   writeStr(36, 'data'); view.setUint32(40, outLen * 2, true)
 
+  // Normalización de pico segura: en micrófonos de portátil (Linux/Firefox) el nivel
+  // digital suele llegar muy bajo y Whisper lo confunde con silencio/ruido.
+  let peak = 0
+  for (let i = 0; i < total; i++) {
+    const a = Math.abs(merged[i])
+    if (a > peak) peak = a
+  }
+  const gain = peak > 0.015 && peak < 0.75 ? Math.min(10, 0.85 / peak) : 1
+
   for (let i = 0; i < outLen; i++) {
     const start = Math.floor(i * ratio)
     const end = Math.min(Math.floor((i + 1) * ratio), total)
     let acc = 0
     for (let j = start; j < end; j++) acc += merged[j]
-    const s = Math.max(-1, Math.min(1, acc / Math.max(1, end - start)))
+    const s = Math.max(-1, Math.min(1, (acc / Math.max(1, end - start)) * gain))
     view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true)
   }
   return new Blob([view], { type: 'audio/wav' })
@@ -119,6 +128,7 @@ export function useVoiceListener({ enabled, paused, interruptible = false, onBar
 
     function startProcessing(stream: MediaStream): () => void {
       const ctx = new AudioContext()
+      if (ctx.state === 'suspended') void ctx.resume()
       const source = ctx.createMediaStreamSource(stream)
       const processor = ctx.createScriptProcessor(4096, 1, 1)
       const mute = ctx.createGain()

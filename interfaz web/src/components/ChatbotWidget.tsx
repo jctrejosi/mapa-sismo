@@ -326,8 +326,13 @@ export default function ChatbotWidget({ ciudad, onNavigate, onCiudad, store }: P
   })
 
   const toggleVoice = () => {
-    if (voiceOn) turnOffVoice()
-    else setVoiceOn(true)
+    if (voiceOn) {
+      turnOffVoice()
+    } else {
+      setVoiceOn(true)
+      // Si el chat ya está abierto, empieza a conversar directo sin exigir decir «ayuda».
+      if (open) keepConversation()
+    }
   }
 
   // Al cerrar el chat se termina la conversación por voz (vuelve a esperar "ayuda"),

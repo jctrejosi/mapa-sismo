@@ -5,11 +5,11 @@ import './index.css'
 import './sismico.css'
 import favicon from '../assets/favicon.png'
 
-// Favicon del sitio (desde assets/favicon.png)
+// Favicon del sitio (desde assets/favicon.png con versión para romper caché de Firefox)
 const favLink = document.querySelector<HTMLLinkElement>("link[rel='icon']") ?? document.createElement('link')
 favLink.rel = 'icon'
 favLink.type = 'image/png'
-favLink.href = favicon
+favLink.href = favicon.startsWith('data:') ? favicon : `${favicon}${favicon.includes('?') ? '&' : '?'}v=sismico3`
 document.head.appendChild(favLink)
 
 /**

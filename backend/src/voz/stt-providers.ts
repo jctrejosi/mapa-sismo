@@ -88,6 +88,10 @@ const PROVIDERS: Record<ProviderName, SttProvider> = {
       form.append('model', GROQ_MODEL);
       form.append('response_format', 'json');
       form.append('temperature', '0');
+      form.append(
+        'prompt',
+        'Ayuda, ayúdame, Sísmico, emergencia, necesito ayuda, agua, comida, daños, Manizales, detente, sí, no.',
+      );
       return postForText(`${GROQ_URL}/audio/transcriptions`, form, GROQ_TIMEOUT_MS, {
         Authorization: `Bearer ${env('GROQ_API_KEY')}`,
       });

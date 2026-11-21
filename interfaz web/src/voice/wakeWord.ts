@@ -6,14 +6,16 @@
  * `hasRequest` es true y la frase completa se puede enviar como mensaje.
  */
 
-const WAKE_WORD = /\bayud(a|ame|enme|eme)\b/
+const WAKE_WORD = /\b(ayud(a|ame|enme|eme|anos|ar)|alluda|sismico)\b/
 
 /** Frases que Whisper "alucina" con ruido o silencio; se descartan. */
 const HALLUCINATIONS = [
   'gracias por ver',
   'subtitulos realizados por',
+  'subtitulos por',
   'suscribete',
   'amara org',
+  'comunidad de amara',
 ]
 
 export interface WakeWordResult {
