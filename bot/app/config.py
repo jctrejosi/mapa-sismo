@@ -52,7 +52,9 @@ CORS_ORIGINS = [
     if o.strip()
 ]
 
-MAX_HISTORY = int(os.getenv("BOT_MAX_HISTORY", "12"))
+# Historial que ve el modelo: los últimos N mensajes, y los largos (listados) recortados.
+MAX_HISTORY = int(os.getenv("BOT_MAX_HISTORY", "8"))
+MAX_HISTORY_CHARS = int(os.getenv("BOT_MAX_HISTORY_CHARS", "500"))
 MAX_TOKENS = int(os.getenv("BOT_MAX_TOKENS", "2000"))
 MAX_TOOL_ROUNDS = int(os.getenv("BOT_MAX_TOOL_ROUNDS", "6"))
 
@@ -69,7 +71,16 @@ GROQ_API_URL = os.getenv("GROQ_API_URL", "https://api.groq.com/openai/v1").rstri
 GROQ_API_KEYS = _csv("GROQ_API_KEYS_BOT")
 GROQ_LLM_MODELS = _csv("GROQ_LLM_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b")
 # Groq descuenta max_tokens del límite por minuto: las respuestas de Anay son cortas.
-GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "1200"))
+GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "900"))
+# Cupo de tokens por minuto de cada combinación clave × modelo antes de conocer el real
+# (Groq lo informa en las cabeceras x-ratelimit-* de cada respuesta y se actualiza solo).
+GROQ_TPM_DEFAULT = int(os.getenv("GROQ_TPM_DEFAULT", "8000"))
+# Temperatura baja: con herramientas, menos creatividad = menos datos inventados.
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
+# Espera máxima en la cola del modelo según prioridad (segundos): emergencias, registros, consultas.
+LLM_WAIT_EMERGENCIA_S = float(os.getenv("LLM_WAIT_EMERGENCIA_S", "25"))
+LLM_WAIT_REGISTRO_S = float(os.getenv("LLM_WAIT_REGISTRO_S", "15"))
+LLM_WAIT_CONSULTA_S = float(os.getenv("LLM_WAIT_CONSULTA_S", "10"))
 
 # El presupuesto diario (shared/llm_budget) se lleva por clave; si no hay clave de
 # OpenRouter se usa la primera de Groq.

@@ -5,9 +5,15 @@ import { useEffect, useRef, useState } from 'react'
  *
  * Detección de voz por energía (VAD simple): cuando el volumen supera el ruido
  * de fondo empieza a grabar (con ~0,4 s previos para no cortar la primera
- * sílaba) y termina tras ~0,9 s de silencio. Mientras `paused` es true (Anay
- * está hablando o se procesa una frase) el audio se ignora, para que el
- * asistente no se escuche a sí mismo.
+ * sílaba) y termina tras ~0,9 s de silencio. Mientras `paused` es true (se
+ * procesa una frase) el audio se ignora, para que el asistente no se escuche a
+ * sí mismo.
+ *
+ * Interrupción («barge-in»): si además `interruptible` es true (Anay está
+ * HABLANDO), se sigue escuchando con un umbral más alto que el eco de su propia
+ * voz. Si la persona habla de forma sostenida (~0,35 s) se llama `onBargeIn`
+ * (el widget corta la voz de Anay) y la frase se graba completa: la persona
+ * tiene prioridad sobre Anay.
  */
 
 export type ListenerState = 'apagado' | 'iniciando' | 'escuchando' | 'grabando' | 'error'
@@ -15,6 +21,9 @@ export type ListenerState = 'apagado' | 'iniciando' | 'escuchando' | 'grabando' 
 interface Options {
   enabled: boolean
   paused: boolean
+  /** Con `paused`, permite que la persona interrumpa (Anay está hablando). */
+  interruptible?: boolean
+  onBargeIn?: () => void
   onUtterance: (wav: Blob) => void
 }
 
@@ -26,6 +35,15 @@ const SILENCE_END_MS = 900
 // Bajo a propósito: un «sí» o «no» dicho rápido dura ~200 ms y debe llegar para confirmar registros.
 const MIN_SPEECH_MS = 180
 const MAX_UTTERANCE_MS = 15_000
+// Interrupción: la voz de la persona debe superar claramente el eco de Anay y durar lo suficiente
+// para no cortarla por un golpe o una tos.
+const BARGE_MIN_THRESHOLD = 0.03
+const BARGE_ECHO_FACTOR = 3
+// 300 ms = 4 bloques de audio (≈ 0,34 s a 48 kHz, ≈ 0,37 s a 44,1 kHz): alcanza para una palabra
+// corta como «detente» (≈ 0,5 s) y sigue descartando golpes o toses.
+const BARGE_MS = 300
+// Al empezar a hablar Anay, primero se mide el eco de su voz (sin permitir interrupciones).
+const BARGE_CALIBRATION_MS = 700
 
 function rms(buf: Float32Array): number {
   let sum = 0
@@ -61,13 +79,17 @@ export function encodeWav(chunks: Float32Array[], inputRate: number): Blob {
   return new Blob([view], { type: 'audio/wav' })
 }
 
-export function useVoiceListener({ enabled, paused, onUtterance }: Options) {
+export function useVoiceListener({ enabled, paused, interruptible = false, onBargeIn, onUtterance }: Options) {
   const [state, setState] = useState<ListenerState>('apagado')
   const [error, setError] = useState<string | null>(null)
   const pausedRef = useRef(paused)
+  const interruptibleRef = useRef(interruptible)
   const onUtteranceRef = useRef(onUtterance)
+  const onBargeInRef = useRef(onBargeIn)
   pausedRef.current = paused
+  interruptibleRef.current = interruptible
   onUtteranceRef.current = onUtterance
+  onBargeInRef.current = onBargeIn
 
   useEffect(() => {
     if (!enabled) { setState('apagado'); return }
@@ -109,6 +131,12 @@ export function useVoiceListener({ enabled, paused, onUtterance }: Options) {
       let speech: Float32Array[] | null = null
       let speechMs = 0
       let silenceMs = 0
+      // Nivel del eco de Anay mientras habla y tiempo seguido por encima del umbral de interrupción.
+      let echoFloor = MIN_THRESHOLD
+      let bargeMs = 0
+      // Tiempo que lleva hablando Anay (para la calibración del eco) y suma de niveles medidos.
+      let speakingMs = 0
+      let echoSum = 0
 
       const finish = () => {
         const chunks = speech
@@ -120,13 +148,47 @@ export function useVoiceListener({ enabled, paused, onUtterance }: Options) {
         if (chunks && voicedMs >= MIN_SPEECH_MS) onUtteranceRef.current(encodeWav(chunks, ctx.sampleRate))
       }
 
+      /** Anay está hablando: solo se detecta si la persona la interrumpe. */
+      const listenForBargeIn = (buf: Float32Array, level: number) => {
+        preroll = [...preroll, buf].slice(-prerollMax)
+        speakingMs += bufferMs
+        if (speakingMs <= BARGE_CALIBRATION_MS) {
+          // Calibración: nivel medio del eco de Anay en los primeros instantes de su respuesta.
+          echoSum += level
+          echoFloor = Math.max(MIN_THRESHOLD, echoSum / Math.max(1, Math.round(speakingMs / bufferMs)))
+          return
+        }
+        const threshold = Math.max(BARGE_MIN_THRESHOLD, echoFloor * BARGE_ECHO_FACTOR, noiseFloor * NOISE_FACTOR * 1.5)
+        if (level <= threshold) {
+          echoFloor = echoFloor * 0.9 + level * 0.1
+          bargeMs = 0
+          return
+        }
+        bargeMs += bufferMs
+        if (bargeMs < BARGE_MS) return
+        bargeMs = 0
+        speech = [...preroll]
+        speechMs = BARGE_MS
+        silenceMs = 0
+        setState('grabando')
+        onBargeInRef.current?.()
+      }
+
       processor.onaudioprocess = e => {
-        if (pausedRef.current) { if (speech) { speech = null; setState('escuchando') } preroll = []; return }
+        const bargeInMode = pausedRef.current && interruptibleRef.current
+        if (!bargeInMode) { speakingMs = 0; echoSum = 0 }
+        if (pausedRef.current && !bargeInMode) {
+          if (speech) { speech = null; setState('escuchando') }
+          preroll = []
+          bargeMs = 0
+          return
+        }
         const buf = new Float32Array(e.inputBuffer.getChannelData(0))
         const level = rms(buf)
         const threshold = Math.max(MIN_THRESHOLD, noiseFloor * NOISE_FACTOR)
         const loud = level > threshold
 
+        if (!speech && bargeInMode) { listenForBargeIn(buf, level); return }
         if (!speech) {
           noiseFloor = noiseFloor * 0.95 + level * 0.05
           preroll = [...preroll, buf].slice(-prerollMax)

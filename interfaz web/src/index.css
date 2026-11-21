@@ -890,7 +890,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   display: flex;
   gap: 8px;
   padding: 8px 12px 0;
-  background: #fff;
+  background: var(--c-surface);
   flex-shrink: 0;
 }
 .bot-confirm button {
@@ -916,7 +916,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   width: 40px; height: 40px;
   border-radius: 50%;
   border: 2px solid #8b6cf0;
-  background: #fff;
+  background: var(--c-surface);
   font-size: 18px;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(0,0,0,0.18);
@@ -936,7 +936,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   bottom: 172px; right: 342px;
   z-index: 850;
   max-width: 260px;
-  background: #fff;
+  background: var(--c-surface);
   border: 2px solid #8b6cf0;
   border-radius: 14px 14px 4px 14px;
   padding: 8px 12px;
@@ -946,13 +946,28 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   box-shadow: 0 4px 14px rgba(0,0,0,0.15);
 }
 .voice-status-error { border-color: #f04438; color: #b42318; }
+/* Detener la voz de Anay (también se interrumpe hablando) */
+.voice-stop {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--c-brand-text);
+  background: var(--c-surface);
+  color: var(--c-brand-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.voice-stop { display: inline-flex; align-items: center; gap: 4px; }
+.voice-stop:hover { background: var(--c-brand); color: #fff; }
 .voice-toggle {
   margin-left: auto;
   margin-right: 8px;
   width: 34px; height: 34px;
   border-radius: 50%;
   border: 2px solid #8b6cf0;
-  background: #fff;
+  background: var(--c-surface);
   font-size: 16px;
   cursor: pointer;
 }
