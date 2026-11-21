@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App'
+import ConsentGate from './components/ConsentGate'
 import './index.css'
 import './sismico.css'
 import favicon from '../assets/favicon.png'
@@ -39,8 +39,17 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) window.location.reload()
 })
 
+// La app se carga de forma diferida: su código (y el del store, que al cargarse registra la visita y
+// abre la conexión de eventos) NO se ejecuta hasta que la persona acepta los términos.
+const App = React.lazy(() => import('./App'))
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {/* Sin aceptar los términos (Ley 1581) la app no se monta: no se carga nada ni se piden permisos. */}
+    <ConsentGate>
+      <React.Suspense fallback={null}>
+        <App />
+      </React.Suspense>
+    </ConsentGate>
   </React.StrictMode>,
 )

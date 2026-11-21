@@ -18,7 +18,8 @@ const CONTACTO = ''
 const FECHA_LEGIBLE = '21 de noviembre de 2026'
 
 const texto: React.CSSProperties = { fontSize: 14, color: 'var(--c-muted)', margin: '0 0 10px', lineHeight: 1.65 }
-const lista: React.CSSProperties = { fontSize: 14, color: 'var(--c-muted)', margin: '0 0 10px', paddingLeft: 20, lineHeight: 1.65 }
+// `listStyle: disc`: el reset de estilos de la app quita las viñetas de las listas.
+const lista: React.CSSProperties = { fontSize: 14, color: 'var(--c-muted)', margin: '0 0 10px', paddingLeft: 20, listStyle: 'disc', lineHeight: 1.65 }
 
 function Seccion({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
@@ -93,7 +94,7 @@ export default function TerminosPage() {
 
         <Seccion n={4} titulo="Tu autorización">
           <p style={texto}>
-            Al marcar «He leído y acepto…» o pulsar «Aceptar», autorizas de forma <strong>previa, expresa e informada</strong> el tratamiento de tus
+            Al pulsar «Aceptar y entrar» (o «Acepto los términos», o al marcar «He leído y acepto…» en un formulario), autorizas de forma <strong>previa, expresa e informada</strong> el tratamiento de tus
             datos personales para las finalidades descritas, conforme a la <strong>Ley 1581 de 2012</strong> (Habeas Data), el Decreto 1377 de 2013
             (compilado en el Decreto 1074 de 2015) y el artículo 15 de la Constitución Política. Puedes revocar la autorización en cualquier momento.
             En tu teléfono se guarda qué versión de estos términos aceptaste y cuándo.

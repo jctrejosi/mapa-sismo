@@ -27,7 +27,6 @@ import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
 import BuscadorPage from './pages/BuscadorPage'
 import TerminosPage from './pages/TerminosPage'
-import TerminosBanner from './components/TerminosBanner'
 import { EVENTO_IR } from './navegar'
 import { BarChart3Icon, CalendarIcon, CircleHelpIcon, ClipboardListIcon, FileTextIcon, HandHeartIcon, HouseIcon, MapIcon, MenuIcon, RadarIcon, StoreIcon, XIcon } from 'lucide-react'
 import logo from '../assets/logo-sismico.webp'
@@ -189,8 +188,6 @@ export default function App() {
       <EmergencyBanner />
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
       <OfflineBanner sinConexion={store.sinConexion} pendientes={store.pendientes} />
-      {/* Aviso de términos: franja en el flujo (no flota), para no tapar los botones de ayuda del mapa. */}
-      <TerminosBanner ocultar={page === 'terminos'} />
 
       <main style={{
         flex: 1,
