@@ -33,6 +33,7 @@ import { AjustesModule } from './ajustes/ajustes.module';
 import { Co2Module } from './co2/co2.module';
 import { SeguimientoModule } from './seguimiento/seguimiento.module';
 import { DuplicadosModule } from './duplicados/duplicados.module';
+import { RutasModule } from './rutas/rutas.module';
 
 @Module({
   imports: [
@@ -70,6 +71,7 @@ import { DuplicadosModule } from './duplicados/duplicados.module';
     Co2Module,
     SeguimientoModule,
     DuplicadosModule,
+    RutasModule,
   ],
   providers: [
     {
