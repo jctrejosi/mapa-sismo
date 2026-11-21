@@ -67,6 +67,11 @@ $EDITOR .env
   `DEEPSEEK_API_KEY_IA_SERVICE` quedan solo como respaldo (si el panel está
   vacío) y `INTERNAL_TOKEN` es opcional (por defecto se usa `ADMIN_PASSWORD`).
 - Cloudinary/WhatsApp si se usan.
+- `FRONTEND_ORIGIN`: dominios web permitidos en CORS, separados por coma. Los
+  orígenes del WebView de la APK/app (`https://localhost` y
+  `capacitor://localhost`) **no hace falta** listarlos: el backend los añade
+  siempre. Comprueba los orígenes efectivos con
+  `docker logs monitor_api | grep CORS`.
 
 ### 3. Red del edge y arranque
 
@@ -197,5 +202,6 @@ No hay workflows de GitHub: el despliegue lo hace el propio VPS.
 | La API reinicia en bucle | DB no lista o migraciones fallan: `docker logs monitor_api`; revisa `.env`. |
 | 503 en el chat | No hay API key de DeepSeek: configúrala en el panel web (`Configuración → API key`) o define `DEEPSEEK_API_KEY_BOT` en `.env` como respaldo. |
 | 429 en el chat o la clasificación | Se agotó `LLM_DAILY_BUDGET_USD` para esa API key (UTC). Se reinicia solo a medianoche UTC o se ajusta en `.env`. |
+| La APK abre pero el mapa sale vacío | CORS: `docker logs monitor_api | grep CORS` debe listar `https://localhost` y `capacitor://localhost` (el backend los añade siempre). Si aparecen, revisa la red del teléfono. |
 | El deploy no actualiza | Revisa `systemctl list-timers jcti-autodeploy.timer` y `journalctl -u jcti-autodeploy.service`. |
 | `dubious ownership` en git | Ejecuta como `deploy` (el script ya usa `safe.directory`). |

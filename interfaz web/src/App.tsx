@@ -146,8 +146,14 @@ export default function App() {
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
 
-      {/* Sísmico: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
-      <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} store={store} />
+      {/* Sísmico: los botones flotantes (chat y voz) viven en el mapa, igual que en la app móvil. */}
+      <ChatbotWidget
+        ciudad={store.ciudad}
+        onNavigate={navigate}
+        onCiudad={store.setCiudad}
+        store={store}
+        showTriggers={isMapPage}
+      />
     </div>
   )
 }

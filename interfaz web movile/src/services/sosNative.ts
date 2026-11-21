@@ -17,6 +17,8 @@ export interface SosBeaconPlugin {
    *  nodo como sugerencia (unión automática sin diálogos). */
   requestWifiPermission(): Promise<{ granted: boolean }>
   startPowerGesture(): Promise<{ ok: boolean }>
+  /** Vibración de la alerta (nativa, no depende de la API del WebView). */
+  vibrate(): Promise<void>
   stopPowerGesture(): Promise<{ ok: boolean }>
   addListener(
     eventName: 'acknowledged' | 'powerTriple',

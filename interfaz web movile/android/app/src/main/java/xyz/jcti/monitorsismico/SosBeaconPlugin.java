@@ -19,6 +19,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.ParcelUuid;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 
 import androidx.core.content.ContextCompat;
 
@@ -148,6 +150,32 @@ public class SosBeaconPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("granted", getPermissionState("wifi") == PermissionState.GRANTED);
         call.resolve(ret);
+    }
+
+    /**
+     * Vibración de la alerta. Se hace en nativo porque el WebView no siempre
+     * tiene disponible la API de vibración, y aquí sí funciona con la app en
+     * primer plano aunque la pantalla esté atenuada.
+     */
+    @PluginMethod
+    public void vibrate(PluginCall call) {
+        try {
+            Vibrator vibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                call.resolve();
+                return;
+            }
+
+            long[] pattern = { 0, 250, 120, 250, 120, 500 };
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            } else {
+                vibrator.vibrate(pattern, -1);
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("No se pudo vibrar: " + e.getMessage());
+        }
     }
 
     private void doStart(PluginCall call) {

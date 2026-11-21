@@ -1,0 +1,2 @@
+[HTTP] POST /api/sos -> 200
+[HTTP] GET /api/sos -> 200

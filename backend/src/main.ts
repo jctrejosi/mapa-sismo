@@ -29,12 +29,20 @@ async function bootstrap() {
 
   // 3) CORS para los frontends (lista separada por comas; se normaliza
   //    quitando espacios y la barra final para evitar errores de origen).
-  //    `https://localhost` (Android) y `capacitor://localhost` (iOS) son los
-  //    orígenes del WebView dentro de la APK/app (Capacitor).
-  const origins = (process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173,https://localhost,capacitor://localhost')
-    .split(',')
-    .map((o) => o.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
+  //    Los orígenes del WebView de la APK/app se añaden SIEMPRE, se defina o no
+  //    FRONTEND_ORIGIN: `https://localhost` (Android) y `capacitor://localhost`
+  //    (iOS) no los puede usar un sitio web real, y si faltan la app abre pero
+  //    no carga datos (mapa sin marcadores) ni recibe el SSE de /api/events.
+  const ORIGENES_APP = ['https://localhost', 'capacitor://localhost'];
+  const origins = Array.from(
+    new Set(
+      (process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173')
+        .split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+        .concat(ORIGENES_APP),
+    ),
+  );
 
   // La API pública (/api/public/*) es datos abiertos: cualquier origen puede
   // leerla desde el navegador. Debe registrarse ANTES del CORS global para que
@@ -47,7 +55,7 @@ async function bootstrap() {
     next();
   });
 
-  app.enableCors({ origin: origins.length ? origins : true });
+  app.enableCors({ origin: origins });
 
   // 4) Imágenes subidas: /uploads/...
   const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? 'uploads');
@@ -56,6 +64,7 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
+  console.log(`✔ CORS (orígenes permitidos): ${origins.join(', ')}`);
   console.log(`✔ API Monitor sísmico en http://localhost:${port}/api`);
 }
 

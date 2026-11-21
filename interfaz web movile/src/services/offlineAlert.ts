@@ -1,5 +1,6 @@
 import type { TipoPendiente } from '../offline'
 import { emitSos, getEmergency, startEmergency } from './sosBeacon'
+import { posicionActual } from './ubicacion'
 
 /**
  * Un reporte que no se pudo enviar (sin red) activa el protocolo de alerta:
@@ -41,19 +42,28 @@ export function alertarReporteOffline(
   const texto = String(body.descripcion || body.nombre || '').trim()
   const descripcion = (texto || 'Reporte guardado sin conexión').slice(0, 140)
 
-  const mensaje = {
-    // Id estable: el mismo mensaje por BLE y por el nodo se ve una sola vez.
-    id: tempId ? `offline-${tempId}` : undefined,
-    tipo: ETIQUETA[tipo],
-    descripcion,
-    lat: typeof body.lat === 'number' ? body.lat : undefined,
-    lng: typeof body.lng === 'number' ? body.lng : undefined,
-    path: RUTA[tipo],
-    payload: sinImagen(body),
-  }
+  void (async () => {
+    // Si el reporte ya trae coordenadas se usan; si no, se piden al GPS sin
+    // bloquear: la señal debe salir aunque la ubicación no esté lista.
+    const propias =
+      typeof body.lat === 'number' && typeof body.lng === 'number'
+        ? { lat: body.lat, lng: body.lng }
+        : await posicionActual(2500)
 
-  // El primer reporte arranca el protocolo (banner + baliza). Los siguientes
-  // se emiten igual, para que cada uno llegue a los dispositivos cercanos.
-  if (getEmergency().state === 'active') void emitSos(mensaje)
-  else void startEmergency(mensaje)
+    const mensaje = {
+      // Id estable: el mismo mensaje por BLE y por el nodo se ve una sola vez.
+      id: tempId ? `offline-${tempId}` : undefined,
+      tipo: ETIQUETA[tipo],
+      descripcion,
+      lat: propias?.lat,
+      lng: propias?.lng,
+      path: RUTA[tipo],
+      payload: sinImagen(body),
+    }
+
+    // El primer reporte arranca el protocolo (banner + baliza). Los siguientes
+    // se emiten igual, para que cada uno llegue a los dispositivos cercanos.
+    if (getEmergency().state === 'active') void emitSos(mensaje)
+    else void startEmergency(mensaje)
+  })()
 }

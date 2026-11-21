@@ -64,6 +64,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
+    <!-- Alerta del buscador: el teléfono debe vibrar al captar una señal. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- Red local de emergencia "sismico" (nodo ESP32): el plugin de WiFi ya
          declara ACCESS/CHANGE_WIFI_STATE; en Android 13+ la unión a la red
          necesita además NEARBY_WIFI_DEVICES. -->

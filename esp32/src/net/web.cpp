@@ -91,15 +91,21 @@ bool ingest(JsonDocument& doc, String& response, String& error) {
   const bool isSos = strcmp(kind, "sos") == 0;
 
   if (isSos) {
-    if (!doc["lat"].is<double>() || !doc["lng"].is<double>()) {
-      error = "lat/lng requeridos";
+    // Las coordenadas son opcionales: un SOS sin GPS sigue siendo útil (el
+    // buscador lo localiza por RSSI). Si vienen, deben ser válidas.
+    const bool hasLat = doc["lat"].is<double>();
+    const bool hasLng = doc["lng"].is<double>();
+    if (hasLat != hasLng) {
+      error = "lat/lng incompletos";
       return false;
     }
-    const double lat = doc["lat"];
-    const double lng = doc["lng"];
-    if (lat < -90.0 || lat > 90.0 || lng < -180.0 || lng > 180.0) {
-      error = "coordenadas fuera de rango";
-      return false;
+    if (hasLat) {
+      const double lat = doc["lat"];
+      const double lng = doc["lng"];
+      if (lat < -90.0 || lat > 90.0 || lng < -180.0 || lng > 180.0) {
+        error = "coordenadas fuera de rango";
+        return false;
+      }
     }
   }
 
