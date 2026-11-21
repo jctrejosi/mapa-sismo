@@ -1,5 +1,6 @@
 import type { Store } from '../store'
 import { fmtFechaLarga } from '../store'
+import SaverImg from '../components/SaverImg'
 
 interface Props { store: Store }
 
@@ -9,7 +10,7 @@ export default function NoticiasPage({ store }: Props) {
   const filtered = noticias.filter(n => n.ciudad === null || matchesCiudad(n.ciudad))
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 16px 80px', width: '100%' }}>
         <div className="page-header">
           <div>
@@ -30,7 +31,7 @@ export default function NoticiasPage({ store }: Props) {
             <article key={n.id} className="card" style={{ overflow: 'hidden' }}>
               {n.imagen && (
                 <a href={n.imagen} target="_blank" rel="noreferrer">
-                  <img src={n.imagen} alt="Foto" style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                  <SaverImg src={n.imagen} alt="Foto" style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
                 </a>
               )}
               <div style={{ padding: '20px 24px' }}>
@@ -40,13 +41,13 @@ export default function NoticiasPage({ store }: Props) {
                   )}
                   {i === 0 && <span className="tag tag-blue">RECIENTE</span>}
                 </div>
-                <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1f2430', margin: '0 0 8px', lineHeight: 1.4 }}>{n.titulo}</h2>
-                <p style={{ fontSize: 13, color: '#9AA0AC', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--c-text)', margin: '0 0 8px', lineHeight: 1.4 }}>{n.titulo}</h2>
+                <p style={{ fontSize: 13, color: 'var(--c-subtle)', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span>📅 {fmtFechaLarga(n.fecha)}</span>
                   <span style={{ color: '#e1e4e9' }}>·</span>
                   <span>✍️ {n.autor}</span>
                 </p>
-                <div style={{ fontSize: 14, color: '#374151', lineHeight: 1.75, whiteSpace: 'pre-line' }}>
+                <div style={{ fontSize: 14, color: 'var(--c-text-2)', lineHeight: 1.75, whiteSpace: 'pre-line' }}>
                   {n.contenido}
                 </div>
               </div>

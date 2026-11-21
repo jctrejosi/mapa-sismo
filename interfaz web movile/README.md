@@ -67,7 +67,8 @@ Instalación por USB con
 archivo al teléfono y abriéndolo (hay que permitir "instalar apps desconocidas").
 También hay una copia en `apk/monitor-sismico-1.0.0-debug.apk`.
 
-La orientación está fijada en vertical, el tema es claro, y el manifest declara
+La orientación está fijada en vertical, el tema sigue al sistema (claro u
+oscuro, ver «Tema claro y oscuro»), y el manifest declara
 los permisos de **ubicación** que el WebView pide en tiempo de ejecución.
 
 ## iOS
@@ -99,14 +100,53 @@ Notas:
 
 - El `Info.plist` ya trae los textos de permiso de **ubicación**, **cámara** y
   **fotos**; sin ellos iOS cierra la app al pedir esos recursos.
-- `UIUserInterfaceStyle = Light` mantiene la apariencia clara aunque el sistema
-  esté en modo oscuro (la app no tiene tema oscuro).
+- `Info.plist` ya no fuerza `UIUserInterfaceStyle`: la app sigue la apariencia
+  del sistema (ver «Tema claro y oscuro»).
 - Para App Store: *Product → Archive* y distribuir con App Store Connect
   (TestFlight para pruebas internas). La app necesita un certificado y un
   `Provisioning Profile` de tu cuenta.
 
 > El `ios/` de este repo se creó y sincronizó en Linux: está completo, pero el
 > primer build debe hacerse en un Mac (Xcode resuelve los paquetes y compila).
+
+## Tema claro y oscuro
+
+La interfaz sigue el tema del sistema (`prefers-color-scheme`). El botón del
+encabezado alterna **automático → claro → oscuro** y la elección se guarda en
+`localStorage` (`cr_theme`). La lógica está en `src/theme.ts` y
+`src/components/ThemeToggle.tsx`; `index.html` aplica el tema antes de pintar.
+
+- **Colores:** variables `--c-*` al inicio de `src/index.css` (un bloque claro y
+  dos oscuros, uno para el sistema y otro para el modo forzado: si cambias un
+  valor oscuro, cámbialo en los dos). Para fondos, textos y bordes nuevos usa
+  esas variables, no colores hex.
+- **Mapa:** las teselas de OpenStreetMap se oscurecen con un filtro CSS
+  (`--map-tile-filter`), sin tocar el código de cada mapa.
+- **Barras del sistema:** siguen al sistema, no al botón. Si el teléfono está en
+  claro y se fuerza el oscuro (o al revés), los iconos de la barra de estado
+  pueden quedar con poco contraste. Para controlarlos desde la app haría falta
+  `@capacitor/status-bar`; no está instalado.
+- **Pantalla de arranque:** sigue siendo clara.
+- **Sincronía:** estos cambios existen también en `interfaz web`; mantén las
+  dos carpetas iguales.
+
+## Modo ahorro
+
+Reduce el uso de batería y datos. Se activa solo cuando el navegador lo indica
+y también con un botón manual (en el menú lateral «Más» en móvil, y junto al
+botón de tema en el encabezado en PC). Ciclo del botón: automático → activado →
+desactivado; «desactivado» anula la detección. La lógica está en `src/saver.ts`.
+
+- **Detección automática:** ahorro de datos del navegador, red 2G/lenta,
+  `prefers-reduced-data` y batería ≤ 20 % sin cargar. Solo funciona donde el
+  navegador expone esas señales (Chrome en Android). **Safari en iPhone no las
+  expone**: ahí solo sirve el botón manual.
+- **Qué hace:** sin animaciones, transiciones ni desenfoques (`data-saver="on"`
+  en `<html>`, ver `index.css`); las fotos no se descargan hasta tocarlas
+  (`SaverImg`); y el mapa principal carga menos teselas y sin animaciones. Lo
+  del mapa se aplica al volver a abrir la pestaña Mapa.
+- **Preferencia:** `localStorage` clave `cr_saver` (`on` / `off`; sin valor es
+  automático).
 
 ## Configuración de la API
 
@@ -157,8 +197,8 @@ Sin esto la app abre, pero no carga datos ni recibe notificaciones en vivo.
 - `index.html`: `viewport-fit=cover`, `theme-color` y sin metas de caché.
 - `capacitor.config.ts`: `appId` `xyz.jcti.monitorsismico`, nombre
   "Monitor sísmico", `androidScheme: https` (iOS conserva `capacitor://`).
-- `android/`: tema claro fijo, orientación vertical, icono/splash propios y
-  barra de estado con iconos oscuros.
+- `android/`: tema DayNight (`values-night/styles.xml` define las barras en
+  oscuro), orientación vertical e icono/splash propios.
 - `ios/`: `Info.plist` con permisos de ubicación/cámara/fotos, apariencia clara y
   orientación vertical en iPhone; icono/splash propios.
 - `src/components/ImageInput.tsx`: en la app el botón "Tomar foto" abre la

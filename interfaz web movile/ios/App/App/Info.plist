@@ -76,9 +76,8 @@
 	<string>Para dictar tu reporte con la voz.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Para convertir lo que dices en el texto del reporte.</string>
-	<!-- La app está diseñada en claro: evita que el modo oscuro del sistema
-	     vuelva ilegibles la barra de estado y los controles del WebView. -->
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
+	<!-- Sin UIUserInterfaceStyle: la app sigue la apariencia del sistema y el
+	     WebView recibe prefers-color-scheme. El botón de tema del encabezado
+	     puede forzar claro u oscuro dentro de la app. -->
 </dict>
 </plist>
