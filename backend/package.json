@@ -14,7 +14,10 @@
     "db:migrate": "drizzle-kit migrate",
     "db:import-legacy": "node dist/scripts/import-legacy.js",
     "db:seed-bk": "node dist/scripts/merge-bk.js /app/legacy-backups/bk.sql",
-    "db:sync-prod": "node dist/scripts/sync-prod.js"
+    "db:sync-prod": "node dist/scripts/sync-prod.js",
+    "db:plan-externos": "node scripts/import-externos.mjs plan",
+    "db:import-externos": "node scripts/import-externos.mjs apply",
+    "db:estado-externos": "node scripts/import-externos.mjs estado"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.3",

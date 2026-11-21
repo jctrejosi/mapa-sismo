@@ -488,3 +488,33 @@ export const lecturasCo2 = pgTable(
 );
 
 export type LecturaCo2 = typeof lecturasCo2.$inferSelect;
+
+// ── Importación de tableros externos ────────────────────────────────────────
+// Mapa de idempotencia: cada registro de un catálogo externo apunta a la fila
+// que creó/actualizó en las tablas de negocio. Permite re-ejecutar la
+// importación sin duplicar, actualizar cambios y cerrar lo que ya no aparece.
+
+export const importOrigen = pgTable(
+  'import_origen',
+  {
+    id: serial('id').primaryKey(),
+    fuente: varchar('fuente', { length: 40 }).notNull(),
+    origenId: varchar('origen_id', { length: 120 }).notNull(),
+    entidad: varchar('entidad', { length: 30 }).notNull(),
+    destinoTabla: varchar('destino_tabla', { length: 40 }).notNull(),
+    destinoId: integer('destino_id').notNull(),
+    // Fila auxiliar (p. ej. el sector creado para una necesidad).
+    destinoAuxId: integer('destino_aux_id'),
+    origenUrl: varchar('origen_url', { length: 255 }),
+    /** sha256 del payload normalizado: si no cambia, no se vuelve a escribir. */
+    hash: varchar('hash', { length: 64 }).notNull(),
+    importadoEn: timestamp('importado_en', { withTimezone: true }).notNull().defaultNow(),
+    actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('uq_import_origen').on(t.fuente, t.origenId, t.entidad),
+    index('idx_import_origen_destino').on(t.destinoTabla, t.destinoId),
+  ],
+);
+
+export type ImportOrigen = typeof importOrigen.$inferSelect;

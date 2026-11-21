@@ -770,17 +770,16 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 /* Acciones rápidas: las calling functions del bot como botones seleccionables */
 .bot-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   padding: 8px 12px 2px;
   background: var(--c-surface);
   flex-shrink: 0;
-  /* Una sola fila deslizable: no le quita espacio a los mensajes */
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  /* Varias filas y todas las acciones visibles: sin scroll horizontal */
+  flex-wrap: wrap;
 }
 .bot-action {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   white-space: nowrap;
   border: 1.5px solid #5f7a1a;
   background: var(--c-tint-3);
