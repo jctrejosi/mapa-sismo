@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { Geolocation } from '@capacitor/geolocation'
 import { BleClient } from '@capacitor-community/bluetooth-le'
 import { SosBeacon } from './sosNative'
+import { ensureNotificationPermission } from './systemNotifications'
 
 export interface PermissionsResult {
   ok: boolean
@@ -36,7 +37,13 @@ export async function ensurePermissions(): Promise<PermissionsResult> {
     location = false
   }
 
-  // 2) Bluetooth: permisos de escaneo/conexión (plugin oficial) y
+  // 2) Notificaciones (Android 13+ e iOS): para que las alertas salgan también en
+  //    el panel de notificaciones del sistema y no solo dentro de la app. Se pide
+  //    en secuencia para que los diálogos del sistema no se pisen, y si se niega
+  //    no impide usar la app.
+  await ensureNotificationPermission()
+
+  // 3) Bluetooth: permisos de escaneo/conexión (plugin oficial) y
   //    advertise/connect (plugin propio), más el radio encendido.
   try {
     await BleClient.initialize()

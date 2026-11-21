@@ -26,6 +26,13 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    // Icono pequeño y color de las notificaciones del sistema (Android).
+    LocalNotifications: {
+      smallIcon: 'ic_stat_sismico',
+      iconColor: '#5B34C9',
+    },
+  },
 }
 
 export default config

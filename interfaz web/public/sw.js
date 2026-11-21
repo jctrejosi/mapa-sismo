@@ -14,7 +14,7 @@
  *
  * Al cambiar la lógica, sube VERSION para limpiar las cachés viejas.
  */
-const VERSION = 'v3'
+const VERSION = 'v4'
 const SHELL_CACHE = `monitor-shell-${VERSION}`
 const STATIC_CACHE = `monitor-static-${VERSION}`
 const API_CACHE = `monitor-api-${VERSION}`
@@ -117,6 +117,9 @@ async function networkFirstApi(request) {
       await cache.put(request, response.clone())
       await trimCache(cache, API_MAX_ENTRIES)
     }
+    // Un 5xx (proxy o servidor caído) no es un dato: si hay copia guardada se
+    // muestra esa, igual que ante un fallo de red.
+    if (response.status >= 500 && cached) return cached
     return response
   } catch {
     if (cached) return cached

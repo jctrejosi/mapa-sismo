@@ -12,7 +12,7 @@ import UpdateNotice from './components/UpdateNotice'
 import OfflineBanner from './components/OfflineBanner'
 import { installSosEmitter } from './services/bleTransport'
 import { installNodeSos, startNodeSync } from './services/nodeSos'
-import { checkForUpdate, installedVersion } from './services/appUpdate'
+import { checkUpdateStatus, installedVersion } from './services/appUpdate'
 import { autoJoinSismico } from './services/wifiNetwork'
 import { SosBeacon } from './services/sosNative'
 import MapPage from './pages/MapPage'
@@ -75,15 +75,22 @@ export default function App() {
     setCheckingUpdate(true)
     setUpdateMsg(null)
     try {
-      const found = await checkForUpdate()
-      if (found) {
+      const status = await checkUpdateStatus()
+      if (status.state === 'available') {
         // El diálogo escucha este evento y se muestra aunque se hubiera pospuesto.
         window.dispatchEvent(new Event('monitor:check-update'))
         setDrawerOpen(false)
-      } else {
-        setUpdateMsg('Ya tienes la última versión.')
-        window.setTimeout(() => setUpdateMsg(null), 4000)
+        return
       }
+      // Los otros tres casos se explican en el propio menú; «al día» y «no se pudo
+      // comprobar» son cosas distintas y no deben mostrar el mismo mensaje.
+      const messages = {
+        current: `Tu app está actualizada (versión ${status.state === 'current' ? status.installed : ''}).`,
+        unreachable: 'No se pudo comprobar si hay una versión nueva. Revisa tu conexión e inténtalo de nuevo.',
+        unsupported: 'La búsqueda de actualizaciones solo funciona en la app de Android.',
+      } as const
+      setUpdateMsg(messages[status.state])
+      window.setTimeout(() => setUpdateMsg(null), 6000)
     } finally {
       setCheckingUpdate(false)
     }

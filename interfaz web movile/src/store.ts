@@ -6,6 +6,7 @@ import { subscribeEvents, type AppEvent } from './api/events'
 import { conMarcas, marcasDelArchivo } from './marcasIa'
 import * as offline from './offline'
 import { alertarReporteOffline } from './services/offlineAlert'
+import { showSystemNotification } from './services/systemNotifications'
 import type {
   CentroAcopio, Evento, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
   ReporteDano, Sector, Vivienda, ZonaCo2,
@@ -332,6 +333,8 @@ const handleEvent = (e: AppEvent) => {
   }
   persistNotificaciones()
   emit()
+  // Además de la ventanita dentro de la app, aparece en la bandeja del sistema.
+  void showSystemNotification(notif)
   // Actualiza los datos de todas las páginas en tiempo real
   refresh(currentCiudad).catch(() => { /* silencioso */ })
 }
@@ -374,7 +377,10 @@ async function refreshCo2Background(): Promise<void> {
           }
         : {}),
     }
-    if (nuevaAlerta) persistNotificaciones()
+    if (nuevaAlerta) {
+      persistNotificaciones()
+      void showSystemNotification(nuevaAlerta)
+    }
     emit()
   } catch {
     /* silencioso */

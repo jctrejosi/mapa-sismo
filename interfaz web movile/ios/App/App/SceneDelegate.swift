@@ -90,7 +90,7 @@ public class SosBeaconPlugin: CAPPlugin, CAPBridgedPlugin, CBPeripheralManagerDe
     }
 
     /// Inicializa CBPeripheralManager para disparar el permiso de Bluetooth.
-    @objc func requestPermissions(_ call: CAPPluginCall) {
+    @objc override public func requestPermissions(_ call: CAPPluginCall) {
         if manager == nil {
             manager = CBPeripheralManager(delegate: self, queue: nil)
         }

@@ -2516,6 +2516,9 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
             <label className="form-label">Foto (opcional)</label>
             <ImageInput capture value={rForm.imagen ?? undefined} onChange={v => setRForm(p => ({ ...p, imagen: v ?? null }))} />
           </div>
+          <p style={{ fontSize: 11.5, color: 'var(--c-muted)', margin: '4px 0 0', lineHeight: 1.45 }}>
+            <strong>Privacidad (Ley 1581 de 2012):</strong> tu teléfono no se publica en el mapa; se usa únicamente para enviarte tu PIN y conectarte con ayuda. Puedes borrar tu reporte con ese PIN.
+          </p>
         </Modal>
       )}
 
