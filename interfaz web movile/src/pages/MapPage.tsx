@@ -102,7 +102,14 @@ const ESTADOS_OPCIONES: Record<string, { value: string; label: string }[]> = {
   ],
 }
 
-interface Props { store: Store; setPage: (p: string) => void; openReportes?: number; openAyuda?: number }
+interface Props {
+  store: Store
+  setPage: (p: string) => void
+  openReportes?: number
+  openAyuda?: number
+  /** Punto al que debe volar el mapa (p. ej. el SOS de la alerta de cercanía). */
+  focusSos?: { lat: number; lng: number; tick: number } | null
+}
 
 /**
  * Geocodificación inversa: lat/lng → dirección legible (calle/carrera/número,
@@ -258,7 +265,7 @@ function DetailImageCarousel({ images }: { images: string[] }) {
 }
 
 
-export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 0 }: Props) {
+export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 0, focusSos = null }: Props) {
   const { ciudad, sectores, necesidades, puntosApoyo, eventos, mascotas, danos, noticias, ofrecimientos, viviendas, zonasCo2,
     notificaciones, markAllRead,
     addSector, addNecesidad, addMascota, addDano, updateNecesidad, registrarVoluntario, getSectorEstado,
@@ -277,6 +284,7 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
   const puntoMarkersRef = useRef<any[]>([])
   const eventoMarkersRef = useRef<any[]>([])
   const co2MarkersRef = useRef<any[]>([])
+  const sosMarkerRef = useRef<any>(null)
   // Registro de payloads de detalle por clave, para los botones de los popups
   const detailRegistry = useRef<Record<string, any>>({})
   const openDetailRef = useRef<(key: string) => void>(() => {})
@@ -549,6 +557,28 @@ export default function MapPage({ store, setPage, openReportes = 0, openAyuda = 
     mapInstance.current.setView(target, isColombia ? 6 : 13)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ciudad])
+
+  // «Ver en el mapa» de la alerta de cercanía: vuela al otro dispositivo y deja
+  // un marcador rojo con un halo para ubicarlo a simple vista.
+  useEffect(() => {
+    if (!focusSos || !mapInstance.current) return
+    const map = mapInstance.current
+    map.setView([focusSos.lat, focusSos.lng], Math.max(map.getZoom(), 17), { animate: true })
+
+    if (sosMarkerRef.current) {
+      sosMarkerRef.current.remove()
+      sosMarkerRef.current = null
+    }
+    const halo = L.circle([focusSos.lat, focusSos.lng], {
+      radius: 45, color: '#d7263d', weight: 2, opacity: 0.55,
+      fillColor: '#d7263d', fillOpacity: 0.12, interactive: false,
+    })
+    const pin = L.circleMarker([focusSos.lat, focusSos.lng], {
+      radius: 12, color: '#ffffff', weight: 3, fillColor: '#d7263d', fillOpacity: 1,
+    }).bindPopup('<strong>Dispositivo que pide ayuda</strong><br/>Está cerca de este punto.')
+    sosMarkerRef.current = L.layerGroup([halo, pin]).addTo(map)
+    pin.openPopup()
+  }, [focusSos, mapReady])
 
   // Invalidate map size when the bottom sheet changes so tiles fill correctly
   useEffect(() => {
