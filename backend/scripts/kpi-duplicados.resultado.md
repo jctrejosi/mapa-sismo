@@ -29,6 +29,7 @@ Precisión = marcados correctamente / todos los marcados.
 Lectura: con dirección o datos concretos (cantidades) en el texto se supera el 90 %.
 Sin ellos, dos casos del mismo barrio redactados igual son indistinguibles incluso
 para una persona: el sistema los marca como "posible duplicado" y decide el operador.
-Mejora sugerida: pedir la dirección en el formulario de "Necesito ayuda".
+El formulario "Necesito ayuda" ya pide la dirección (opcional si se marca el punto en el mapa)
+y el detector la usa: conviene que sea obligatoria o muy visible.
 
 Reproducir: `npx tsx scripts/kpi-duplicados.ts <semilla> <eventos> <fracción sin dirección>`.
