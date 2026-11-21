@@ -563,8 +563,8 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   transition: background 0.12s, border-color 0.12s;
 }
 
-.header-apk-btn:hover { background: #4d6515; border-color: #4d6515; }
-.header-apk-btn:active { background: #42560f; border-color: #42560f; }
+.header-apk-btn:hover { background: var(--c-brand-hover); border-color: var(--c-brand-hover); }
+.header-apk-btn:active { background: #3d1f8f; border-color: #3d1f8f; }
 
 @media (max-width: 400px) {
   /* En pantallas muy estrechas el logo y la ciudad ya ocupan el ancho */
