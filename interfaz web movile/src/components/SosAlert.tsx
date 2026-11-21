@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { onSosCaptured, type SosMessage } from '../services/sosBeacon'
 import { SosBeacon } from '../services/sosNative'
 import { posicionActual, type Posicion } from '../services/ubicacion'
@@ -52,11 +52,25 @@ export default function SosAlert({ onVerMapa }: { onVerMapa?: (lat: number, lng:
   const [pos, setPos] = useState<Posicion | null>(null)
   /** Rumbo hacia el que apunta la parte de arriba del teléfono (0 = norte). */
   const [heading, setHeading] = useState<number | null>(null)
+  /** Alertas que el buscador ya cerró: no se reabren si llega otra copia. */
+  const cerradasRef = useRef<Set<string>>(new Set())
+  const actualIdRef = useRef<string | null>(null)
 
   useEffect(() => onSosCaptured((m) => {
-    setMsg(m)
-    signalAlert()
+    if (cerradasRef.current.has(m.id)) return
+    const esNueva = actualIdRef.current !== m.id
+    actualIdRef.current = m.id
+    // Misma señal otra vez: puede traer la ubicación que el GPS resolvió tarde.
+    setMsg((prev) => (prev && prev.id === m.id ? { ...prev, ...m } : m))
+    if (esNueva) signalAlert()
   }), [])
+
+  /** Cierra la alerta y no la vuelve a abrir si el emisor sigue repitiendo la señal. */
+  const cerrar = () => {
+    if (msg) cerradasRef.current.add(msg.id)
+    actualIdRef.current = null
+    setMsg(null)
+  }
 
   // Posición propia: sirve para calcular rumbo y distancia. No bloquea la alerta.
   useEffect(() => {
@@ -241,7 +255,7 @@ export default function SosAlert({ onVerMapa }: { onVerMapa?: (lat: number, lng:
             style={{ marginTop: 16, width: '100%', justifyContent: 'center' }}
             onClick={() => {
               const { lat, lng } = msg
-              setMsg(null)
+              cerrar()
               if (typeof lat === 'number' && typeof lng === 'number') onVerMapa(lat, lng)
             }}
           >
@@ -251,7 +265,7 @@ export default function SosAlert({ onVerMapa }: { onVerMapa?: (lat: number, lng:
         <button
           className="btn btn-primary"
           style={{ marginTop: 10, width: '100%', justifyContent: 'center' }}
-          onClick={() => setMsg(null)}
+          onClick={cerrar}
         >
           Entendido
         </button>

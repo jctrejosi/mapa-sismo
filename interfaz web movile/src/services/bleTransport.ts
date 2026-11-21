@@ -175,6 +175,10 @@ export async function installSosEmitter(): Promise<void> {
     name: 'BLE',
     async emit(m) {
       await ensureBluetooth()
+      // Se detiene antes de volver a anunciar: así el anuncio y la característica
+      // GATT quedan con el payload nuevo (p. ej. cuando el GPS resuelve la
+      // posición unos segundos después) y el buscador lo lee al reconectar.
+      await SosBeacon.stopAdvertising().catch(() => { /* no estaba anunciando */ })
       await SosBeacon.startAdvertising({ payload: buildPayload(m) })
     },
     async stop() {
