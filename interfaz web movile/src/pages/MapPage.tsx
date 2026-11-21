@@ -2667,7 +2667,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       )}
 
       {/* Chatbot Anay — popup flotante del bot (pantalla completa en móvil) */}
-      <ChatbotWidget ciudad={ciudad} />
+      <ChatbotWidget ciudad={ciudad} store={store} />
     </div>
   )
 }
