@@ -52,6 +52,20 @@ test('mismo texto pero lejos y de otro tipo: no es duplicado', () => {
   assert.ok(puntajeDuplicado(base, b).puntaje < UMBRAL);
 });
 
+test('mismo texto pero otra dirección: casos distintos del mismo barrio', () => {
+  const a = { ...base, texto: 'Se nos acabó el agua, somos 3 en Calle 48 # 52-10', telefono: null };
+  const b = { ...a, id: 2, texto: 'Se nos acabó el agua, somos 3 en Calle 48 # 10-85' };
+  const r = puntajeDuplicado(a, b);
+  assert.ok(r.senales.some((s) => s.nombre === 'datos_distintos'), JSON.stringify(r.senales));
+  assert.ok(r.puntaje < UMBRAL);
+});
+
+test('si uno no da la dirección, no cuenta como contradicción', () => {
+  const a = { ...base, texto: 'Necesitamos cobijas, somos 6 en Avenida Santander # 94-62', telefono: null };
+  const b = { ...a, id: 2, texto: 'necesitamos cobijas somos 6 en el barrio' };
+  assert.ok(!puntajeDuplicado(a, b).senales.some((s) => s.nombre === 'datos_distintos'));
+});
+
 test('mejorDuplicado elige el más parecido e ignora el mismo reporte', () => {
   const candidatos = [
     base,
