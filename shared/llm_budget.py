@@ -1,7 +1,7 @@
 """Presupuesto diario de DeepSeek compartido por API key.
 
 El objetivo es que una clave de DeepSeek no pueda ser usada sin límite, sin
-importar por dónde entren las peticiones (bot Anay, clasificación de reportes u
+importar por dónde entren las peticiones (bot Sísmico, clasificación de reportes u
 otro servicio). Por eso el contador NO vive en un servicio concreto: vive en un
 archivo JSON indexado por la **huella SHA-256 de la API key**. Cualquier
 servicio que use la misma clave suma al mismo presupuesto.

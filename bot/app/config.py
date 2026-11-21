@@ -70,7 +70,7 @@ LLM_PROVIDERS = _csv("LLM_PROVIDERS", "groq,openrouter")
 GROQ_API_URL = os.getenv("GROQ_API_URL", "https://api.groq.com/openai/v1").rstrip("/")
 GROQ_API_KEYS = _csv("GROQ_API_KEYS_BOT")
 GROQ_LLM_MODELS = _csv("GROQ_LLM_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b")
-# Groq descuenta max_tokens del límite por minuto: las respuestas de Anay son cortas.
+# Groq descuenta max_tokens del límite por minuto: las respuestas de Sísmico son cortas.
 GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "900"))
 # Cupo de tokens por minuto de cada combinación clave × modelo antes de conocer el real
 # (Groq lo informa en las cabeceras x-ratelimit-* de cada respuesta y se actualiza solo).

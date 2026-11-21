@@ -15,7 +15,7 @@ import { Throttle } from '@nestjs/throttler';
 import { estadoVoz, transcribir } from './stt-providers';
 
 /**
- * Voz → texto para el asistente Anay.
+ * Voz → texto para el asistente Sísmico.
  *
  * El navegador graba cada frase y la sube aquí; el backend la transcribe con
  * Groq (nube) y, si no está disponible, con Paimon (local). Ver stt-providers.ts.

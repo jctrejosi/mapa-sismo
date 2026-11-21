@@ -729,7 +729,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   .reportes-modal { border-radius: 16px 16px 0 0; max-height: 88vh; }
 }
 
-/* ── Botón SOS (abajo del bot de Anay) ── */
+/* ── Botón SOS (abajo del bot de Sísmico) ── */
 .sos-fab {
   position: fixed;
   right: 12px; bottom: 190px;
@@ -750,7 +750,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 
-/* ── Chatbot Anay ── */
+/* ── Chatbot Sísmico ── */
 .bot-fab {
   position: fixed;
   bottom: 108px; right: 342px;

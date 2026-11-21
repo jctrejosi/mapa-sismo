@@ -1,4 +1,4 @@
-"""Utilidades compartidas por las herramientas de Anay.
+"""Utilidades compartidas por las herramientas de Sísmico.
 
 El bot NO toca la base de datos: usa la API REST del backend NestJS, que ya
 valida, guarda, genera los PIN y emite los eventos en tiempo real.
@@ -203,7 +203,7 @@ def location_note(precision: str) -> str:
 
 
 def missing(**fields: Any) -> Optional[dict]:
-    """Si falta algún dato obligatorio, devuelve la respuesta para que Anay lo pida."""
+    """Si falta algún dato obligatorio, devuelve la respuesta para que Sísmico lo pida."""
     faltan = [name for name, value in fields.items() if not value]
     if not faltan:
         return None

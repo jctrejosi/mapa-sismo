@@ -14,7 +14,7 @@ Reportar un daño tras un sismo aunque no haya internet: por la app, por SMS o h
 - **[POR CONFIRMAR]** Dos cifras con fuente citada sobre pérdida de cobertura o demora de reportes tras un sismo. Si no hay fuente, no se dice la cifra.
 
 ### 2. Prototipo (25 pts)
-- Ya funciona hoy: app móvil (Android e iOS), mapa en tiempo real, panel de administración, bot Anay para reportar por conversación, confirmación por WhatsApp.
+- Ya funciona hoy: app móvil (Android e iOS), mapa en tiempo real, panel de administración, bot Sísmico para reportar por conversación, confirmación por WhatsApp.
 - Lo que mostramos en la demo: ver guion abajo.
 - **[POR CONFIRMAR]** Qué de offline, SMS y voz estará funcionando en vivo el sábado. Lo que no esté, se presenta como fase siguiente, no como hecho.
 

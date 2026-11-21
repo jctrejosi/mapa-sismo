@@ -82,10 +82,10 @@ export default function AyudaPage({ setPage }: Props) {
           </p>
         </Block>
 
-        <Block icon={BotIcon} title="El bot Anay">
+        <Block icon={BotIcon} title="El bot Sísmico">
           <Step n={1} text="Toca el botón flotante con la imagen del bot (abajo a la derecha) para abrir el chat." />
-          <Step n={2} text="Debajo del chat hay dos botones rápidos: «Reportar una necesidad» y «Buscar ayuda». Son exactamente lo que Anay sabe hacer: crear un reporte de necesidad (te pedirá la descripción y tu teléfono, y al final te da el PIN) o buscar quién puede ayudarte (ofrecimientos y centros de acopio)." />
-          <Step n={3} text="Anay solo responde sobre esas dos funciones: si le preguntas por otra cosa, te lo dirá y te invitará a usar el mapa o las secciones de la plataforma." />
+          <Step n={2} text="Debajo del chat hay dos botones rápidos: «Reportar una necesidad» y «Buscar ayuda». Son exactamente lo que Sísmico sabe hacer: crear un reporte de necesidad (te pedirá la descripción y tu teléfono, y al final te da el PIN) o buscar quién puede ayudarte (ofrecimientos y centros de acopio)." />
+          <Step n={3} text="Sísmico solo responde sobre esas dos funciones: si le preguntas por otra cosa, te lo dirá y te invitará a usar el mapa o las secciones de la plataforma." />
         </Block>
 
         <Block icon={StoreIcon} title="Puntos de apoyo">

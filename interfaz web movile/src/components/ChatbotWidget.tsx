@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import botImg from '../../assets/bot.png'
+import botImg from '../../assets/bot-sismico.webp'
 import { request } from '../api/client'
 import { esSinRed, SIN_RED_BOT } from '../offline'
 import { LIBRE, responder as responderSinRed, type EstadoBot } from '../botOffline'
@@ -22,12 +22,12 @@ function getSessionId(): string {
 
 interface Props {
   ciudad: string
-  /** Datos y cola del store: sin conexión, Anay responde con reglas y guarda reportes en la cola. */
+  /** Datos y cola del store: sin conexión, Sísmico responde con reglas y guarda reportes en la cola. */
   store?: Store
 }
 
 /**
- * Chatbot "Anay" de Monitor sísmico.
+ * Chatbot "Sísmico" de Monitor sísmico.
  * - Botón flotante con el ícono del bot sobre el mapa.
  * - En escritorio abre un panel flotante; en móvil el chat ocupa TODA la pantalla.
  * - El backend del bot tiene 2 funciones: realizar_reporte y buscar_ayuda.
@@ -45,7 +45,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
   // Bienvenida del bot al abrir por primera vez
   useEffect(() => {
     if (open && messages.length === 0) {
-      setMessages([{ role: 'assistant', content: '¡Hola! Soy Anay, tu asistente solidaria ¿Necesitas reportar algo o buscas quién te ayude?' }])
+      setMessages([{ role: 'assistant', content: '¡Hola! Soy Sísmico, tu asistente solidario ¿Necesitas reportar algo o buscas quién te ayude?' }])
       historyRef.current = []
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,7 +55,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, loading, open])
 
-  // ── Anay sin conexión (reglas locales + cola) ──
+  // ── Sísmico sin conexión (reglas locales + cola) ──
   const sinRedRef = useRef<EstadoBot>(LIBRE)
   const gpsRef = useRef<Promise<{ lat: number; lng: number } | null> | null>(null)
   const avisoSinRedRef = useRef(false)
@@ -143,16 +143,16 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
         <button
           onClick={openWidget}
           className="bot-fab"
-          aria-label="Abrir chat con Anay"
+          aria-label="Abrir chat con Sísmico"
         >
-          <img src={botImg} alt="Anay" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+          <img src={botImg} alt="Sísmico" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
         </button>
       )}
 
       {/* ── Burbuja de atención ── */}
       {showHint && !open && (
         <div className="bot-hint" onClick={openWidget}>
-          ¡Hola! Soy Anay <SmileIcon className="ico" size="1em" aria-hidden /> ¿Necesitas ayuda?
+          ¡Hola! Soy Sísmico <SmileIcon className="ico" size="1em" aria-hidden /> ¿Necesitas ayuda?
         </div>
       )}
 
@@ -162,9 +162,9 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
           <div className="bot-panel" onClick={e => e.stopPropagation()}>
             <div className="bot-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <img src={botImg} alt="Anay" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
+                <img src={botImg} alt="Sísmico" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Anay</div>
+                  <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--c-brand-text)' }}>Sísmico</div>
                   <div style={{ fontSize: 11, color: 'var(--c-brand-text)' }}>● En línea — Monitor sísmico</div>
                 </div>
               </div>
@@ -214,7 +214,7 @@ export default function ChatbotWidget({ ciudad, store }: Props) {
                   className="bot-send"
                   onClick={tocarMicrofono}
                   disabled={loading}
-                  aria-label={escuchando ? 'Terminar de escuchar' : 'Hablar con Anay'}
+                  aria-label={escuchando ? 'Terminar de escuchar' : 'Hablar con Sísmico'}
                   aria-pressed={escuchando}
                   style={escuchando ? { background: '#c0392b', color: '#fff' } : undefined}
                 >

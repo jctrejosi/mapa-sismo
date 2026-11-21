@@ -724,7 +724,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   .reportes-modal { border-radius: 16px 16px 0 0; max-height: 88vh; }
 }
 
-/* ── Chatbot Anay ── */
+/* ── Chatbot Sísmico ── */
 .bot-fab {
   position: fixed;
   bottom: 108px; right: 342px;
@@ -908,7 +908,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 .bot-confirm-yes { background: #5b34c9; color: #fff; border: 2px solid #5b34c9; }
 .bot-confirm-no { background: #fff; color: #5b34c9; border: 2px solid #8b6cf0; }
 
-/* ── Modo voz de Anay (palabra de activación «ayuda») ── */
+/* ── Modo voz de Sísmico (palabra de activación «ayuda») ── */
 .voice-fab {
   position: fixed;
   bottom: 116px; right: 406px;
@@ -946,7 +946,7 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   box-shadow: 0 4px 14px rgba(0,0,0,0.15);
 }
 .voice-status-error { border-color: #f04438; color: #b42318; }
-/* Detener la voz de Anay (también se interrumpe hablando) */
+/* Detener la voz de Sísmico (también se interrumpe hablando) */
 .voice-stop {
   margin-left: 8px;
   padding: 2px 8px;

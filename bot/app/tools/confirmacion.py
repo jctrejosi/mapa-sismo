@@ -1,7 +1,7 @@
 """Confirmación de registros con «sí» / «no» antes de subirlos a la plataforma.
 
 Flujo (no depende de que el modelo recuerde los datos):
-1. Cuando Anay llama una función de registro con los datos obligatorios, NO se guarda:
+1. Cuando Sísmico llama una función de registro con los datos obligatorios, NO se guarda:
    queda PENDIENTE para esta sesión con los datos exactos, y se responde con el resumen
    y la pregunta «¿Está bien? Di sí para guardarlo o no para corregir».
 2. En el siguiente mensaje de la persona:
@@ -107,13 +107,13 @@ _SI_INICIO = {
 _SI_FRASES = ("de acuerdo", "esta bien", "por supuesto", "eso es", "asi es", "todo bien", "todo correcto", "de una")
 # Palabras que pueden acompañar a un «sí» sin cambiar su sentido ("sí, guárdalo por favor").
 _SI_RELLENO = _SI_INICIO | {
-    "por", "favor", "porfa", "anay", "gracias", "que", "bien", "esta", "todo", "de", "acuerdo", "una",
+    "por", "favor", "porfa", "sismico", "gracias", "que", "bien", "esta", "todo", "de", "acuerdo", "una",
     "asi", "es", "eso", "ya", "pues", "hazlo", "registra", "senor", "senora", "lo", "el", "reporte",
     "registro", "super", "muchas", "supuesto",
 }
 _NO_INICIO = {"no", "cancela", "cancelar", "cancelalo", "espera", "alto", "detente", "negativo", "incorrecto", "mal"}
 _NO_FRASES = ("esta mal", "no esta bien", "no lo guardes", "no guardes")
-_NO_RELLENO = {"no", "gracias", "por", "favor", "anay", "lo", "guardes", "todavia", "aun", "espera", "mejor", "asi", "esta", "mal"}
+_NO_RELLENO = {"no", "gracias", "por", "favor", "sismico", "lo", "guardes", "todavia", "aun", "espera", "mejor", "asi", "esta", "mal"}
 
 
 def classify_reply(raw: str) -> Optional[str]:
@@ -132,7 +132,7 @@ def classify_reply(raw: str) -> Optional[str]:
 
 
 def asked_confirmation(history: Optional[list[dict]]) -> bool:
-    """¿El último mensaje de Anay pedía confirmar unos datos? (por si el modelo escribió su propio resumen)."""
+    """¿El último mensaje de Sísmico pedía confirmar unos datos? (por si el modelo escribió su propio resumen)."""
     last = next((h.get("content") or "" for h in reversed(history or []) if h.get("role") == "assistant"), "")
     norm = _norm(last)
     keys = ("lo guardo", "guardarlo", "lo registro", "registrarlo", "confirmas", "confirma", "esta bien",
@@ -143,7 +143,7 @@ def asked_confirmation(history: Optional[list[dict]]) -> bool:
 # ── Validación previa y resumen ──────────────────────────────────────
 
 def precheck(name: str, args: dict, ctx: dict) -> Optional[dict]:
-    """Lo mismo que exige cada función, sin guardar nada: si falla, Anay pide el dato."""
+    """Lo mismo que exige cada función, sin guardar nada: si falla, Sísmico pide el dato."""
     faltan = [f for f in SCHEMAS[name].get("required", []) if args.get(f) in (None, "")]
     if faltan:
         return {"ok": False, "faltan": faltan, "mensaje": "Faltan datos; pídeselos al usuario: " + ", ".join(faltan)}
@@ -233,7 +233,7 @@ def _is_city(value: Any) -> bool:
 
 def _enrich(name: str, args: dict) -> dict:
     """Completa datos que vienen dentro del texto (p. ej. el barrio dicho en la descripción)
-    y descarta una ciudad puesta como barrio, para que Anay pregunte el barrio real."""
+    y descarta una ciudad puesta como barrio, para que Sísmico pregunte el barrio real."""
     if name != "realizar_reporte":
         return args
     ubicacion = text(args.get("ubicacion"))

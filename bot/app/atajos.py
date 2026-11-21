@@ -30,7 +30,7 @@ class Atajo:
     payload: dict = field(default_factory=dict)
 
 
-SALUDO = ("¡Hola! Soy Anay, tu asistente solidaria. Puedo reportar una necesidad, buscar quién te ayude, "
+SALUDO = ("¡Hola! Soy Sísmico, tu asistente solidario. Puedo reportar una necesidad, buscar quién te ayude, "
           "registrar mascotas, daños, viviendas o puntos de apoyo, y mostrarte eventos o noticias. ¿Qué necesitas?")
 CAPACIDADES = ("Puedo: reportar una necesidad o una emergencia; buscar quién te ayude; registrar un ofrecimiento, "
                "una mascota perdida, daños en tu vivienda (Manizales), una vivienda o un punto de apoyo; "
@@ -59,8 +59,8 @@ FAQ: tuple[tuple[re.Pattern[str], str], ...] = tuple((re.compile(p), r) for p, r
      "efectivo y ropa abrigada. Revísalo cada seis meses."),
 ))
 
-_SALUDO = re.compile(r"^(hola|ola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)( anay)?$")
-_GRACIAS = re.compile(r"^(muchas )?gracias( anay)?( por todo| por la ayuda)?$|^(ok|listo|vale|perfecto) gracias$")
+_SALUDO = re.compile(r"^(hola|ola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)( sismico)?$")
+_GRACIAS = re.compile(r"^(muchas )?gracias( sismico)?( por todo| por la ayuda)?$|^(ok|listo|vale|perfecto) gracias$")
 _CAPACIDADES = re.compile(r"^(ayuda|menu|opciones)$|\bque (puedes|sabes) hacer\b|\ben que (me )?(puedes )?ayudar\w*\b")
 
 # Pedidos de registro o emergencias: nunca se resuelven con atajos (el modelo extrae los datos).

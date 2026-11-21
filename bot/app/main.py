@@ -1,4 +1,4 @@
-"""API del bot Anay de Monitor sísmico.
+"""API del bot Sísmico de Monitor sísmico.
 
 Endpoints:
 - GET  /health  → estado del servicio
@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 log = logging.getLogger("bot.main")
 
 app = FastAPI(
-    title="Monitor sísmico Bot API (Anay)",
+    title="Monitor sísmico Bot API (Sísmico)",
     description=(
         "Chatbot solidario con function calling: registra, consulta y navega por toda la "
         "plataforma (necesidades, ofrecimientos, mascotas, daños, viviendas, puntos de apoyo, "

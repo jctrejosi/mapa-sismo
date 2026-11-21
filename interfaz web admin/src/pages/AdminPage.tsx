@@ -1392,7 +1392,7 @@ export default function AdminPage({ store }: Props) {
           <div style={{ padding: 16, maxWidth: 760 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: 'var(--c-text)' }}>API key de DeepSeek</h3>
             <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 16px' }}>
-              La clave se guarda en la base de datos y la usan el bot <strong>Anay</strong> y la
+              La clave se guarda en la base de datos y la usan el bot <strong>Sísmico</strong> y la
               clasificación automática de reportes. Si se deja vacía, se usa la que esté en el <code>.env</code>.
             </p>
 

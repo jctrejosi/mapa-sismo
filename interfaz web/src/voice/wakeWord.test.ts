@@ -3,15 +3,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { detectLocalCommand, detectWakeWord, isEchoOf } from './wakeWord'
 
-test('«detente» detiene a Anay y apaga el micrófono, con o sin relleno', () => {
-  for (const frase of ['Detente.', '¡Detente!', 'Anay, detente', 'Detente, Anay, por favor', 'Detente ya',
+test('«detente» detiene a Sísmico y apaga el micrófono, con o sin relleno', () => {
+  for (const frase of ['Detente.', '¡Detente!', 'Sísmico, detente', 'Detente, Sísmico, por favor', 'Detente ya',
     'Detén', 'Deténgase', 'De tente', 'Detente, detente']) {
     assert.equal(detectLocalCommand(frase), 'detener', frase)
   }
 })
 
-test('«detente» se reconoce aunque la transcripción traiga restos de lo que Anay decía', () => {
-  // Al interrumpirla, la grabación puede incluir el final de su frase.
+test('«detente» se reconoce aunque la transcripción traiga restos de lo que Sísmico decía', () => {
+  // Al interrumpirlo, la grabación puede incluir el final de su frase.
   assert.equal(detectLocalCommand('puedes ver los puntos de apoyo en la sección. Detente.'), 'detener')
 })
 
@@ -21,8 +21,8 @@ test('otras formas del verbo no apagan el micrófono (son parte de un mensaje no
   }
 })
 
-test('«para», «silencio» o «espera» solo interrumpen y Anay sigue escuchando', () => {
-  for (const frase of ['Para', 'Silencio, por favor', 'Espera', 'Anay, cállate']) {
+test('«para», «silencio» o «espera» solo interrumpen y Sísmico sigue escuchando', () => {
+  for (const frase of ['Para', 'Silencio, por favor', 'Espera', 'Sísmico, cállate']) {
     assert.equal(detectLocalCommand(frase), 'callar', frase)
   }
 })

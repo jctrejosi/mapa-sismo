@@ -1,6 +1,6 @@
 """Respuestas con DATOS armadas por el sistema (no por el modelo).
 
-Cuando Anay consulta algo (puntos de apoyo, mascotas, estadísticas…) el texto
+Cuando Sísmico consulta algo (puntos de apoyo, mascotas, estadísticas…) el texto
 se arma aquí con los resultados reales. Así el modelo no puede inventar ni
 cambiar nombres, teléfonos o cifras, y además se ahorra la segunda llamada al
 modelo (la que solo redactaba el resultado).

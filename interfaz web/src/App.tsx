@@ -146,7 +146,7 @@ export default function App() {
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
 
-      {/* Anay: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
+      {/* Sísmico: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
       <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} store={store} />
     </div>
   )

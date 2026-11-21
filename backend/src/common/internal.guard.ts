@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 
 /**
- * Token compartido entre el backend y los servicios internos (bot Anay e
+ * Token compartido entre el backend y los servicios internos (bot Sísmico e
  * ia-service). Se usa para que solo ellos puedan leer la API key administrada
  * desde el panel sin exponerla a Internet.
  *
