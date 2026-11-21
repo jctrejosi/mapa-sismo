@@ -7,7 +7,6 @@ import { TIPOS_NECESIDAD, TIPOS_NECESIDAD_GRUPOS, ICONO_PUNTO_APOYO, TIPOS_AYUDA
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
-import ChatbotWidget from '../components/ChatbotWidget'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { uploadImage, listVoluntarios, buscarReportes, validarEdicionNecesidad } from '../api'
 
@@ -2657,8 +2656,6 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         </div>
       )}
 
-      {/* Chatbot Anay — popup flotante del bot (pantalla completa en móvil) */}
-      <ChatbotWidget ciudad={ciudad} />
     </div>
   )
 }

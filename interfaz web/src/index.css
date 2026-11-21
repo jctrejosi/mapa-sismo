@@ -645,14 +645,17 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 .bot-actions {
   display: flex;
   gap: 8px;
-  padding: 8px 12px 0;
+  padding: 8px 12px 2px;
   background: #fff;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  /* Una sola fila deslizable: no le quita espacio a los mensajes */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 .bot-action {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
   border: 1.5px solid #5f7a1a;
   background: #f4f7ec;
   color: #5f7a1a;
@@ -692,6 +695,29 @@ textarea.form-input { resize: vertical; min-height: 80px; }
   cursor: pointer;
 }
 .bot-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Confirmación de un registro (sí / no) ── */
+.bot-confirm {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px 0;
+  background: #fff;
+  flex-shrink: 0;
+}
+.bot-confirm button {
+  flex: 1 1 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.bot-confirm button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.bot-confirm button:focus-visible { outline: 3px solid #94b43b; outline-offset: 2px; }
+.bot-confirm-yes { background: #5f7a1a; color: #fff; border: 2px solid #5f7a1a; }
+.bot-confirm-no { background: #fff; color: #5f7a1a; border: 2px solid #94b43b; }
 
 /* ── Modo voz de Anay (palabra de activación «ayuda») ── */
 .voice-fab {

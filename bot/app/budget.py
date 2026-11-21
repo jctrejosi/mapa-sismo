@@ -29,15 +29,15 @@ BudgetExceeded = _budget.BudgetExceeded
 
 
 def check() -> None:
-    _budget.check(config.DEEPSEEK_API_KEY)
+    _budget.check(config.BUDGET_KEY)
 
 
 def record(usage: dict | None) -> dict:
-    return _budget.record(config.DEEPSEEK_API_KEY, usage)
+    return _budget.record(config.BUDGET_KEY, usage)
 
 
 def status() -> dict:
-    return _budget.status(config.DEEPSEEK_API_KEY)
+    return _budget.status(config.BUDGET_KEY)
 
 
 def token_limit() -> int:
