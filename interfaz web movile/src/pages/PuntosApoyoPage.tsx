@@ -6,6 +6,7 @@ import { TIPOS_PUNTO_APOYO, ICONO_PUNTO_APOYO } from '../data/mock'
 import Modal from '../components/Modal'
 import ImageInput from '../components/ImageInput'
 import PinModal from '../components/PinModal'
+import SaverImg from '../components/SaverImg'
 
 // Marcador UN (verde institucional) en lugar del pin azul por defecto de Leaflet.
 const UN_MARKER = L.divIcon({
@@ -52,7 +53,7 @@ function MiniMap({ lat, lng, onChange }: { lat: number; lng: number; onChange: (
     }
   }, [lat, lng])
 
-  return <div ref={mapRef} style={{ height: 230, width: '100%', borderRadius: 10, border: '1.5px solid #e1e4e9', marginTop: 4 }} />
+  return <div ref={mapRef} style={{ height: 230, width: '100%', borderRadius: 10, border: '1.5px solid var(--c-border)', marginTop: 4 }} />
 }
 
 /** Mapa con los marcadores de todos los puntos de apoyo (imagen, color e info al tocar). */
@@ -84,8 +85,8 @@ function MapaPuntos({ puntos }: { puntos: any[] }) {
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`
         <div style="min-width:200px;max-width:260px">
           <h4 style="margin:0 0 4px;font-size:14px;font-weight:700">${emoji} ${p.nombre}</h4>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">${p.tipo}</p>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 4px">📍 ${p.direccion}</p>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${p.tipo}</p>
+          <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${p.direccion}</p>
           ${p.telefono ? `<p style="font-size:12px;margin:0">📞 ${p.telefono}</p>` : ''}
         </div>
       `, { maxWidth: 280 })
@@ -99,7 +100,7 @@ function MapaPuntos({ puntos }: { puntos: any[] }) {
   }, [])
 
   return (
-    <div style={{ border: '1.5px solid #e1e4e9', borderRadius: 10, overflow: 'hidden' }}>
+    <div style={{ border: '1.5px solid var(--c-border)', borderRadius: 10, overflow: 'hidden' }}>
       <div ref={mapRef} style={{ height: 420, width: '100%' }} />
     </div>
   )
@@ -132,7 +133,7 @@ export default function PuntosApoyoPage({ store }: Props) {
   const [tipoFilter, setTipoFilter] = useState('Todas')
 
   const [showForm, setShowForm] = useState<any>(null)
-  const [pForm, setPForm] = useState({ nombre: '', tipo: 'Centro de acopio', direccion: '', telefono: '', imagen: null as string | null, color: '#5f7a1a', lat: defaultCenter[0], lng: defaultCenter[1], pin: '' })
+  const [pForm, setPForm] = useState({ nombre: '', tipo: 'Centro de acopio', direccion: '', telefono: '', imagen: null as string | null, color: 'var(--c-brand-text)', lat: defaultCenter[0], lng: defaultCenter[1], pin: '' })
   const [geocoding, setGeocoding] = useState(false)
   const geocodeTimer = useRef<number | null>(null)
 
@@ -162,7 +163,7 @@ export default function PuntosApoyoPage({ store }: Props) {
 
   /** Abre el formulario de edición ya con el PIN ingresado en el paso previo. */
   const openEdit = (p: any, pin: string) => {
-    setPForm({ nombre: p.nombre, tipo: p.tipo || 'Otro', direccion: p.direccion, telefono: p.telefono, imagen: p.imagen, color: p.color || '#5f7a1a', lat: p.lat, lng: p.lng, pin })
+    setPForm({ nombre: p.nombre, tipo: p.tipo || 'Otro', direccion: p.direccion, telefono: p.telefono, imagen: p.imagen, color: p.color || 'var(--c-brand-text)', lat: p.lat, lng: p.lng, pin })
     setShowForm(p)
   }
 
@@ -238,7 +239,7 @@ export default function PuntosApoyoPage({ store }: Props) {
       setShowForm(null)
       setPinResult(pin)
     }
-    setPForm({ nombre: '', tipo: 'Centro de acopio', direccion: '', telefono: '', imagen: null, color: '#5f7a1a', lat: defaultCenter[0], lng: defaultCenter[1], pin: '' })
+    setPForm({ nombre: '', tipo: 'Centro de acopio', direccion: '', telefono: '', imagen: null, color: 'var(--c-brand-text)', lat: defaultCenter[0], lng: defaultCenter[1], pin: '' })
   }
 
   const submitDelete = async () => {
@@ -252,12 +253,12 @@ export default function PuntosApoyoPage({ store }: Props) {
   }
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>🏪 Puntos de apoyo</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🏪 Puntos de apoyo</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>
               Lugares de la red de Monitor sísmico donde puedes recibir o entregar ayuda en {ciudad}
             </p>
           </div>
@@ -286,7 +287,7 @@ export default function PuntosApoyoPage({ store }: Props) {
         </div>
 
         {items.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 48, color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
             <p style={{ fontSize: 36 }}>🏪</p>
             <p>No hay puntos de apoyo registrados en {ciudad} todavía.</p>
           </div>
@@ -296,24 +297,24 @@ export default function PuntosApoyoPage({ store }: Props) {
           {items.map(p => (
             <div key={p.id} className="card card-hover">
               {p.imagen ? (
-                <img src={p.imagen} alt={p.nombre} style={{ width: '100%', height: 170, objectFit: 'cover' }} />
+                <SaverImg src={p.imagen} alt={p.nombre} style={{ width: '100%', height: 170, objectFit: 'cover' }} />
               ) : (
-                <div style={{ width: '100%', height: 170, background: '#eef3df', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 42 }}>
+                <div style={{ width: '100%', height: 170, background: 'var(--c-tint-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 42 }}>
                   {ICONO_PUNTO_APOYO[p.tipo] ?? '🏪'}
                 </div>
               )}
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: '#1f2430' }}>{p.nombre}</h3>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: 'var(--c-text)' }}>{p.nombre}</h3>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 12, height: 12, borderRadius: '50%', background: p.color || '#5f7a1a', border: '2px solid #fff', boxShadow: '0 0 0 1px #e1e4e9', flexShrink: 0 }} />
+                    <span style={{ width: 12, height: 12, borderRadius: '50%', background: p.color || '#5f7a1a', border: '2px solid #fff', boxShadow: '0 0 0 1px var(--c-border)', flexShrink: 0 }} />
                     <span className="tag tag-blue" style={{ fontSize: 10.5 }}>
                       {ICONO_PUNTO_APOYO[p.tipo] ?? '🏪'} {p.tipo}
                     </span>
                   </span>
                 </div>
-                <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 4px' }}>📍 {p.direccion}</p>
-                {p.telefono && <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 10px' }}>📞 {p.telefono}</p>}
+                <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>📍 {p.direccion}</p>
+                {p.telefono && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 10px' }}>📞 {p.telefono}</p>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <a
                     className="btn btn-outline btn-sm"
@@ -374,11 +375,11 @@ export default function PuntosApoyoPage({ store }: Props) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <input
                 type="color"
-                value={/^#[0-9a-fA-F]{3,8}$/.test(pForm.color) ? pForm.color : '#5f7a1a'}
+                value={/^#[0-9a-fA-F]{3,8}$/.test(pForm.color) ? pForm.color : 'var(--c-brand-text)'}
                 onChange={e => setPForm(p => ({ ...p, color: e.target.value }))}
-                style={{ width: 46, height: 36, padding: 2, border: '1px solid #e1e4e9', borderRadius: 8, background: '#fff', cursor: 'pointer' }}
+                style={{ width: 46, height: 36, padding: 2, border: '1px solid var(--c-border)', borderRadius: 8, background: 'var(--c-surface)', cursor: 'pointer' }}
               />
-              <span style={{ fontSize: 13, color: '#6b7280' }}>
+              <span style={{ fontSize: 13, color: 'var(--c-muted)' }}>
                 {pForm.color} — los eventos de este punto titilarán con este color en el mapa.
               </span>
             </div>
@@ -389,7 +390,7 @@ export default function PuntosApoyoPage({ store }: Props) {
               <button type="button" className="btn btn-outline btn-sm" onClick={geocode} disabled={geocoding}>
                 {geocoding ? 'Buscando…' : '📍 Ubicar por la dirección'}
               </button>
-              <span style={{ fontSize: 11.5, color: '#6b7280', alignSelf: 'center' }}>
+              <span style={{ fontSize: 11.5, color: 'var(--c-muted)', alignSelf: 'center' }}>
                 También puedes arrastrar el marcador o hacer clic en el mapa.
               </span>
             </div>
@@ -411,7 +412,7 @@ export default function PuntosApoyoPage({ store }: Props) {
       {/* Paso previo a la edición: pedir el PIN */}
       {editTarget && (
         <Modal title={`✎ Editar: ${editTarget.nombre}`} onClose={() => setEditTarget(null)} onConfirm={confirmEditPin} confirmLabel="Continuar">
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Ingresa el código de 4 dígitos que se te dio al publicar para poder editar este punto.
           </p>
           <div className="form-group">
@@ -433,7 +434,7 @@ export default function PuntosApoyoPage({ store }: Props) {
       {/* Eliminar con PIN */}
       {deleteTarget && (
         <Modal title={`🗑 Eliminar: ${deleteTarget.nombre}`} onClose={() => setDeleteTarget(null)} onConfirm={submitDelete} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Ingresa el código de 4 dígitos que se te dio al publicar para eliminar este punto.
           </p>
           <div className="form-group">
@@ -447,11 +448,11 @@ export default function PuntosApoyoPage({ store }: Props) {
       {showMapa && (
         <Modal title={`🗺️ Puntos de apoyo — ${ciudad}`} onClose={() => setShowMapa(false)} hideCancel wide>
           {items.length === 0 ? (
-            <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>No hay puntos de apoyo para mostrar con el filtro actual.</p>
+            <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay puntos de apoyo para mostrar con el filtro actual.</p>
           ) : (
             <>
               <MapaPuntos puntos={items} />
-              <p style={{ fontSize: 11.5, color: '#9AA0AC', margin: '8px 0 0' }}>
+              <p style={{ fontSize: 11.5, color: 'var(--c-subtle)', margin: '8px 0 0' }}>
                 Toca un marcador para ver los datos del punto de apoyo.
               </p>
             </>

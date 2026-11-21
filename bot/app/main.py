@@ -11,14 +11,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import budget, config, deepseek
+from . import budget, config, deepseek, llm
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("bot.main")
 
 app = FastAPI(
     title="Monitor sísmico Bot API (Anay)",
-    description="Chatbot solidario con DeepSeek function calling: realiza reportes y busca ayuda en la plataforma.",
+    description=(
+        "Chatbot solidario con function calling: registra, consulta y navega por toda la "
+        "plataforma (necesidades, ofrecimientos, mascotas, daños, viviendas, puntos de apoyo, "
+        "eventos, voluntariado, impacto y alerta temprana). Se usa por chat o por voz."
+    ),
     version="0.1.0",
 )
 
@@ -37,9 +41,13 @@ class HistoryMessage(BaseModel):
 
 
 class Contexto(BaseModel):
-    ciudad: str | None = None
-    lat: float | None = None
-    lng: float | None = None
+    ciudad: str | None = Field(default=None, max_length=40)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+    # Id anónimo del navegador: los registros hechos por chat aparecen en "Mis reportes".
+    visitor_id: str | None = Field(default=None, max_length=64)
+    # La persona habla y la respuesta se lee en voz alta: respuestas más cortas.
+    modo_voz: bool = False
 
 
 class ChatRequest(BaseModel):
@@ -62,6 +70,8 @@ async def health():
         "status": "ok",
         "model": config.DEEPSEEK_MODEL,
         "api_key_configurada": bool(api_key),
+        # Proveedores del modelo en orden de uso (sin claves: solo sus 4 últimos caracteres).
+        "proveedores": llm.describe(),
         "budget": budget.status(api_key),
     }
 
@@ -69,8 +79,14 @@ async def health():
 @app.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest):
     api_key = await config.get_api_key()
-    if not api_key:
-        raise HTTPException(status_code=503, detail="La API key de DeepSeek no está configurada")
+    if not api_key and not llm.SLOTS:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "No hay proveedor del modelo configurado "
+                "(GROQ_API_KEYS_BOT, DEEPSEEK_API_KEY_BOT o la clave administrada en el panel)"
+            ),
+        )
 
     session_id = req.session_id or str(uuid.uuid4())
     history = [h.model_dump() for h in req.history]
@@ -87,6 +103,13 @@ async def chat(req: ChatRequest):
     except budget.BudgetExceeded as exc:
         # 429: el widget muestra este mensaje tal cual.
         raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except deepseek.LLMBusy as exc:
+        # El proveedor siguió saturado tras los reintentos: mensaje claro (se lee también en voz alta).
+        log.warning("Modelo saturado tras reintentos: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Estoy recibiendo muchas consultas en este momento; inténtalo de nuevo en unos segundos",
+        ) from exc
     except Exception as exc:  # noqa: BLE001
         log.exception("Error procesando chat")
         raise HTTPException(status_code=502, detail=f"Error del proveedor de IA: {exc}") from exc

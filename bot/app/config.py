@@ -55,3 +55,22 @@ CORS_ORIGINS = [
 MAX_HISTORY = int(os.getenv("BOT_MAX_HISTORY", "12"))
 MAX_TOKENS = int(os.getenv("BOT_MAX_TOKENS", "2000"))
 MAX_TOOL_ROUNDS = int(os.getenv("BOT_MAX_TOOL_ROUNDS", "6"))
+
+
+def _csv(name: str, default: str = "") -> list[str]:
+    return [v.strip() for v in os.getenv(name, default).split(",") if v.strip()]
+
+
+# ── Proveedores del modelo (ver app/llm.py) ──────────────────────────
+# Orden de uso; si uno falla (límite, sin saldo, caída) se pasa al siguiente.
+LLM_PROVIDERS = _csv("LLM_PROVIDERS", "groq,openrouter")
+# Groq: varias claves y modelos; cada combinación tiene su propio límite gratuito.
+GROQ_API_URL = os.getenv("GROQ_API_URL", "https://api.groq.com/openai/v1").rstrip("/")
+GROQ_API_KEYS = _csv("GROQ_API_KEYS_BOT")
+GROQ_LLM_MODELS = _csv("GROQ_LLM_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b")
+# Groq descuenta max_tokens del límite por minuto: las respuestas de Anay son cortas.
+GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "1200"))
+
+# El presupuesto diario (shared/llm_budget) se lleva por clave; si no hay clave de
+# OpenRouter se usa la primera de Groq.
+BUDGET_KEY = DEEPSEEK_API_KEY or (GROQ_API_KEYS[0] if GROQ_API_KEYS else "")

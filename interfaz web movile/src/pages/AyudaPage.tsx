@@ -3,13 +3,13 @@ interface Props { setPage: (p: string) => void }
 const Step = ({ n, text }: { n: number; text: string }) => (
   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
     <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#5f7a1a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, flexShrink: 0, marginTop: 1 }}>{n}</span>
-    <span style={{ fontSize: 14, color: '#1f2430', lineHeight: 1.6 }}>{text}</span>
+    <span style={{ fontSize: 14, color: 'var(--c-text)', lineHeight: 1.6 }}>{text}</span>
   </div>
 )
 
 const Block = ({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) => (
   <div className="card" style={{ padding: 24, marginBottom: 16 }}>
-    <h2 style={{ fontSize: 17, fontWeight: 700, color: '#1f2430', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
+    <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--c-text)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
       <span style={{ fontSize: 22 }}>{icon}</span> {title}
     </h2>
     {children}
@@ -18,7 +18,7 @@ const Block = ({ icon, title, children }: { icon: string; title: string; childre
 
 export default function AyudaPage({ setPage }: Props) {
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 16px 80px', width: '100%' }}>
         <div className="page-header">
           <div>
@@ -32,7 +32,7 @@ export default function AyudaPage({ setPage }: Props) {
         </div>
 
         <Block icon="🆘" title="Reportar una necesidad (el flujo principal)">
-          <p style={{ fontSize: 14, color: '#6b7280', margin: '0 0 10px' }}>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 10px' }}>
             El botón <strong>🆘 NECESITO AYUDA</strong> está en el mapa (y también puedes usar <strong>📋 Reportes</strong> en el menú). Así funciona:
           </p>
           <Step n={1} text='Toca "🆘 NECESITO AYUDA". El navegador te pedirá permiso de ubicación.' />
@@ -45,7 +45,7 @@ export default function AyudaPage({ setPage }: Props) {
         </Block>
 
         <Block icon="🔑" title="Tu código de edición (PIN)">
-          <p style={{ fontSize: 14, color: '#6b7280', margin: '0 0 10px' }}>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 10px' }}>
             Cada vez que publicas una necesidad, un ofrecimiento, una mascota, una vivienda, un punto de apoyo o un evento, se genera un <strong>código de 4 dígitos</strong>. Los reportes de daños usan un <strong>número de radicado</strong> (ej. DA482913).
           </p>
           <Step n={1} text="Guarda el código que aparece en la pantalla al publicar. Es el único modo de editar o eliminar tu publicación." />
@@ -61,7 +61,7 @@ export default function AyudaPage({ setPage }: Props) {
         </Block>
 
         <Block icon="🤝" title="Ofrecer ayuda">
-          <p style={{ fontSize: 14, color: '#6b7280', margin: '0 0 10px' }}>Tienes dos formas de ayudar:</p>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: '0 0 10px' }}>Tienes dos formas de ayudar:</p>
           <Step n={1} text='Desde el detalle de cualquier reporte toca "🤝 Yo te ayudo": deja tu nombre y teléfono. Queda registrado quién va a ayudar, el reporte cambia de estado (por ejemplo, la necesidad pasa a «En proceso») y quien publicó recibe tu contacto.' />
           <Step n={2} text='O publica un ofrecimiento: ve a "🤝 Ofrecimientos" y toca "+ Publicar ofrecimiento". Elige el tipo (comida, transporte, atención psicosocial, alojamiento…), la cantidad, la descripción, tu nombre y teléfono, una foto opcional y, si quieres, ubícalo en el mapa con "🗺️ Ubicación".' />
           <Step n={3} text="Cualquier persona puede «Coordinar / reservar» tu ofrecimiento. Cuando ya se entregó, actualízalo a «Entregado» con tu PIN." />
@@ -76,7 +76,7 @@ export default function AyudaPage({ setPage }: Props) {
         </Block>
 
         <Block icon="🔔" title="Reportes y actividad reciente">
-          <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: 0 }}>
             El panel <strong>📋 Reportes</strong> (botón sobre el mapa) muestra la <strong>actividad reciente</strong>: los 3 reportes más recientes de la plataforma (necesidades, ofrecimientos, mascotas, viviendas, daños, noticias y eventos) en tiempo real. Al tocar uno se abre su detalle. También llegará una notificación cuando alguien publique algo nuevo.
           </p>
         </Block>
@@ -126,13 +126,13 @@ export default function AyudaPage({ setPage }: Props) {
         </Block>
 
         <Block icon="📊" title="Impacto">
-          <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: 0 }}>
             Ve a <strong>📊 Impacto</strong> para ver los datos de la ciudad en tiempo real (se actualiza cada 30 segundos): sectores activos, necesidades reportadas, sin asignar, en proceso y atendidas, ofrecimientos disponibles, y un desglose por tipo de necesidad y por sector.
           </p>
         </Block>
 
         <Block icon="📰" title="Noticias">
-          <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: 0 }}>
             En <strong>📰 Noticias</strong> se publican los comunicados oficiales de la emergencia.
           </p>
         </Block>

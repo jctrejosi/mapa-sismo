@@ -3,6 +3,8 @@ import { useStore } from './store'
 import Header from './components/Header'
 import NotificationToasts from './components/NotificationToasts'
 import MapPage from './pages/MapPage'
+import SaverToggle from './components/SaverToggle'
+import EmergencyBadge from './components/EmergencyBadge'
 import OfrecimientosPage from './pages/OfrecimientosPage'
 import MascotasPage from './pages/MascotasPage'
 import DanosPage from './pages/DanosPage'
@@ -10,6 +12,7 @@ import PuntosApoyoPage from './pages/PuntosApoyoPage'
 import EventosPage from './pages/EventosPage'
 import DashboardPage from './pages/DashboardPage'
 import AyudaPage from './pages/AyudaPage'
+import ChatbotWidget from './components/ChatbotWidget'
 
 const MAP_PAGES = new Set(['mapa'])
 
@@ -56,7 +59,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: '#f4f5f7' }}>
+    <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: 'var(--c-bg)' }}>
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
 
       <main style={{
@@ -98,13 +101,14 @@ export default function App() {
       {drawerOpen && (
         <div className="nav-drawer-backdrop" onClick={() => setDrawerOpen(false)}>
           <nav className="nav-drawer" onClick={e => e.stopPropagation()}>
-            <div style={{ padding: '20px 20px 10px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ padding: '20px 20px 10px', borderBottom: '1px solid var(--c-border-soft)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 16, color: '#5f7a1a' }}>🇨🇴 Monitor sísmico</div>
-                <div style={{ fontSize: 11, color: '#9AA0AC', marginTop: 2 }}>Ciudad: {store.ciudad}</div>
+                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 16, color: 'var(--c-brand-text)' }}>🇨🇴 Monitor sísmico</div>
+                <div style={{ fontSize: 11, color: 'var(--c-subtle)', marginTop: 2 }}>Ciudad: {store.ciudad}</div>
+                <div style={{ marginTop: 6 }}><EmergencyBadge /></div>
               </div>
               <button onClick={() => setDrawerOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6 }} aria-label="Cerrar">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--c-muted)" strokeWidth="2" strokeLinecap="round">
                   <line x1="4" y1="4" x2="16" y2="16" /><line x1="16" y1="4" x2="4" y2="16" />
                 </svg>
               </button>
@@ -117,8 +121,8 @@ export default function App() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
                     width: '100%', textAlign: 'left',
-                    background: page === n.id ? '#eef3df' : 'none',
-                    color: page === n.id ? '#5f7a1a' : '#1f2430',
+                    background: page === n.id ? 'var(--c-tint-1)' : 'none',
+                    color: page === n.id ? 'var(--c-brand-text)' : 'var(--c-text)',
                     border: 'none',
                     borderLeft: page === n.id ? '3px solid #5f7a1a' : '3px solid transparent',
                     padding: '13px 20px',
@@ -130,6 +134,7 @@ export default function App() {
                   {n.label}
                 </button>
               ))}
+              <div className="drawer-prefs"><SaverToggle variant="row" /></div>
             </div>
           </nav>
         </div>
@@ -138,6 +143,9 @@ export default function App() {
       {store.toasts.length > 0 && (
         <NotificationToasts toasts={store.toasts} onDismiss={store.dismissToast} />
       )}
+
+      {/* Anay: disponible en todas las secciones; por chat o voz puede navegar y cambiar de ciudad. */}
+      <ChatbotWidget ciudad={store.ciudad} onNavigate={navigate} onCiudad={store.setCiudad} />
     </div>
   )
 }

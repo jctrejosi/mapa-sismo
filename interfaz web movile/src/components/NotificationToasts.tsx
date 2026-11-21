@@ -60,14 +60,14 @@ function Toast({ t, onDismiss }: { t: Notificacion; onDismiss: (id: string) => v
             PATENTE UNAL NC2022-0005468 · IONOSFERA CO₂
           </div>
         )}
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: '#1f2430', fontVariantNumeric: 'tabular-nums' }}>{t.mensaje}</p>
-        <p style={{ margin: '2px 0 0', fontSize: 11, color: '#9AA0AC', fontVariantNumeric: 'tabular-nums' }}>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--c-text)', fontVariantNumeric: 'tabular-nums' }}>{t.mensaje}</p>
+        <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)', fontVariantNumeric: 'tabular-nums' }}>
           {t.ciudad ?? 'Todas las ciudades'} · {new Date(t.at).toLocaleTimeString()}
         </p>
       </div>
       <button
         onClick={() => onDismiss(t.id)}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9AA0AC', fontSize: 14, padding: 0, lineHeight: 1 }}
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--c-subtle)', fontSize: 14, padding: 0, lineHeight: 1 }}
         aria-label="Cerrar notificación"
       >✕</button>
     </div>

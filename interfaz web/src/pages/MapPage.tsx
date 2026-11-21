@@ -7,8 +7,9 @@ import { TIPOS_NECESIDAD, TIPOS_NECESIDAD_GRUPOS, ICONO_PUNTO_APOYO, TIPOS_AYUDA
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
-import ChatbotWidget from '../components/ChatbotWidget'
 import MiniMapPicker from '../components/MiniMapPicker'
+import SaverImg from '../components/SaverImg'
+import { isSaverOn, mapPerformanceOptions } from '../saver'
 import { uploadImage, listVoluntarios, buscarReportes, validarEdicionNecesidad } from '../api'
 
 // Todos los marcadores usan divIcon con la paleta UN (no se usa el pin por defecto).
@@ -217,8 +218,8 @@ function DetailImageCarousel({ images }: { images: string[] }) {
   const current = images[Math.min(idx, images.length - 1)]
   return (
     <div style={{ margin: '0 0 12px' }}>
-      <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', background: '#f4f5f7' }}>
-        <img src={current} alt="Imagen del reporte" style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }} />
+      <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', background: 'var(--c-bg)' }}>
+        <SaverImg src={current} alt="Imagen del reporte" style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }} />
         {images.length > 1 && (
           <>
             <button
@@ -243,7 +244,7 @@ function DetailImageCarousel({ images }: { images: string[] }) {
       {images.length > 1 && (
         <div style={{ display: 'flex', gap: 5, justifyContent: 'center', marginTop: 6 }}>
           {images.map((_, i) => (
-            <span key={i} style={{ width: 6, height: 6, borderRadius: 999, background: i === idx ? '#5f7a1a' : '#D1D5DB' }} />
+            <span key={i} style={{ width: 6, height: 6, borderRadius: 999, background: i === idx ? '#5f7a1a' : 'var(--c-border-strong)' }} />
           ))}
         </div>
       )}
@@ -513,11 +514,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
 
   useEffect(() => {
     if (!mapRef.current || mapInstance.current) return
-    const map = L.map(mapRef.current, { zoomControl: false }).setView(center, zoomForCiudad)
+    const perf = mapPerformanceOptions()
+    const map = L.map(mapRef.current, { zoomControl: false, ...perf.map }).setView(center, zoomForCiudad)
     // Zoom (+/-) al lado derecho
     L.control.zoom({ position: 'topright' }).addTo(map)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+      attribution: '© OpenStreetMap contributors',
+      ...perf.tiles,
     }).addTo(map)
     mapInstance.current = map
     setMapReady(true)
@@ -570,19 +573,19 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       if (!layers[key]) return
       const icon = L.divIcon({
         className: '',
-        html: `<div style="width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid ${color};box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:15px">${emoji}</div>`,
+        html: `<div style="width:30px;height:30px;border-radius:50%;background:var(--c-surface);border:3px solid ${color};box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:15px">${emoji}</div>`,
         iconSize: [30, 30], iconAnchor: [15, 15],
       })
       const marker = L.marker([sector.lat, sector.lng], { icon }).addTo(mapInstance.current)
       const contacto = sector.contactos[0]
 
       const statusBadge = estado === 'requiere'
-        ? '<span style="background:#eef3df;color:#5f7a1a;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">⚪ REQUIERE AYUDA</span>'
+        ? '<span style="background:var(--c-tint-1);color:var(--c-brand-text);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">⚪ REQUIERE AYUDA</span>'
         : estado === 'en_proceso'
-          ? '<span style="background:#f3f6e9;color:#647e1e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">🟢 EN PROCESO</span>'
+          ? '<span style="background:var(--c-tint-2);color:var(--c-brand-text);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">🟢 EN PROCESO</span>'
           : estado === 'atendido'
-            ? '<span style="background:#eef3df;color:#647e1e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">✅ ATENDIDO</span>'
-            : '<span style="background:#f1f3f5;color:#6b7280;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">⬜ SIN REPORTES</span>'
+            ? '<span style="background:var(--c-tint-1);color:var(--c-brand-text);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">✅ ATENDIDO</span>'
+            : '<span style="background:var(--c-gray-bg);color:var(--c-muted);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">⬜ SIN REPORTES</span>'
 
       const needsHtml = ns.length
         ? ns.slice(0, 4).map(n => {
@@ -596,24 +599,24 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             editable: { tipo: 'necesidad', id: n.id, sectorId: n.sector_id },
           }
           return `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0f0;gap:6px">
-              <span style="font-size:12px;font-weight:600;color:#1f2430;flex:1">${needIcon(n.tipo)} ${n.tipo}${n.cantidad ? ' — ' + n.cantidad : ''}</span>
-              <span style="font-size:10px;font-weight:800;border-radius:999px;padding:2px 6px;flex-shrink:0;${n.estado === 'atendida' ? 'background:#eef3df;color:#647e1e' : n.responsable ? 'background:#f3f6e9;color:#647e1e' : 'background:#eef3df;color:#5f7a1a'}">${n.estado === 'atendida' ? '✅' : n.responsable ? '🟢' : '⚪'}</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--c-border-soft);gap:6px">
+              <span style="font-size:12px;font-weight:600;color:var(--c-text);flex:1">${needIcon(n.tipo)} ${n.tipo}${n.cantidad ? ' — ' + n.cantidad : ''}</span>
+              <span style="font-size:10px;font-weight:800;border-radius:999px;padding:2px 6px;flex-shrink:0;${n.estado === 'atendida' ? 'background:var(--c-tint-1);color:var(--c-brand-text)' : n.responsable ? 'background:var(--c-tint-2);color:var(--c-brand-text)' : 'background:var(--c-tint-1);color:var(--c-brand-text)'}">${n.estado === 'atendida' ? '✅' : n.responsable ? '🟢' : '⚪'}</span>
               <div style="display:flex;gap:4px;flex-shrink:0">
-                ${!n.responsable && n.estado !== 'atendida' ? `<button onclick="window.__helpNeed('${n.id}')" style="background:#5f7a1a;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:Nunito,sans-serif">🙋 Yo ayudo</button>` : '<span style="font-size:11px;color:#647e1e;white-space:nowrap">🙋 En proceso</span>'}
-                <button onclick="window.__openDetail('n${n.id}')" style="background:#f3f6e9;color:#5f7a1a;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:Nunito,sans-serif">Ver detalle</button>
+                ${!n.responsable && n.estado !== 'atendida' ? `<button onclick="window.__helpNeed('${n.id}')" style="background:#5f7a1a;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:Nunito,sans-serif">🙋 Yo ayudo</button>` : '<span style="font-size:11px;color:var(--c-brand-text);white-space:nowrap">🙋 En proceso</span>'}
+                <button onclick="window.__openDetail('n${n.id}')" style="background:var(--c-tint-2);color:var(--c-brand-text);border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:Nunito,sans-serif">Ver detalle</button>
               </div>
             </div>`
         }).join('')
-          + (ns.length > 4 ? `<div style="font-size:12px;color:#5f7a1a;padding:4px 0">+${ns.length - 4} más...</div>` : '')
-        : '<p style="font-size:12px;color:#6b7280;margin:4px 0">Sin necesidades activas</p>'
+          + (ns.length > 4 ? `<div style="font-size:12px;color:var(--c-brand-text);padding:4px 0">+${ns.length - 4} más...</div>` : '')
+        : '<p style="font-size:12px;color:var(--c-muted);margin:4px 0">Sin necesidades activas</p>'
 
       marker.bindPopup(`
         <div style="min-width:210px;max-width:270px">
           <div style="margin-bottom:6px">${statusBadge}</div>
-          <h4 style="margin:0 0 6px;font-size:15px;font-weight:700;color:#1f2430">${sector.nombre}</h4>
-          ${contacto ? `<div style="background:#f6f9ee;border:1px solid #94b43b;border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:8px">📞 <strong>${contacto.nombre}</strong> · ${contacto.telefono}</div>` : ''}
-          <div style="margin-bottom:4px;font-size:11px;font-weight:700;color:#9AA0AC;text-transform:uppercase;letter-spacing:.5px">Necesidades activas</div>
+          <h4 style="margin:0 0 6px;font-size:15px;font-weight:700;color:var(--c-text)">${sector.nombre}</h4>
+          ${contacto ? `<div style="background:var(--c-tint-3);border:1px solid #94b43b;border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:8px">📞 <strong>${contacto.nombre}</strong> · ${contacto.telefono}</div>` : ''}
+          <div style="margin-bottom:4px;font-size:11px;font-weight:700;color:var(--c-subtle);text-transform:uppercase;letter-spacing:.5px">Necesidades activas</div>
           ${needsHtml}
         </div>
       `, { maxWidth: 290 })
@@ -626,7 +629,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     if (layers.danos) {
       const nivelColor: Record<string, string> = { leve: '#647e1e', moderado: '#5f7a1a', severo: '#3f5410', colapso: '#1f2430' }
       danos.filter(d => matchesCiudad(d.ciudad)).forEach(d => {
-        const color = nivelColor[d.nivel_percibido] || '#5f7a1a'
+        const color = nivelColor[d.nivel_percibido] || 'var(--c-brand-text)'
         const icon = L.divIcon({
           className: '',
           html: `<div style="width:22px;height:22px;border-radius:4px;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:11px">🏚</div>`,
@@ -644,12 +647,12 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         }
         mk.bindPopup(`
           <div style="min-width:180px">
-            <span style="background:#eef3df;color:#5f7a1a;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">🏚 ${d.nivel_percibido.toUpperCase()}</span>
-            <span style="font-size:10px;font-weight:800;border-radius:999px;padding:2px 6px;margin-left:4px;${d.estado === 'pendiente' ? 'background:#eef3df;color:#5f7a1a' : d.estado === 'visita_programada' ? 'background:#f3f6e9;color:#647e1e' : 'background:#eef3df;color:#647e1e'}">${d.estado === 'pendiente' ? '⚪ Pendiente' : d.estado === 'visita_programada' ? '🟢 Visita' : '✅ Visitado'}</span>
+            <span style="background:var(--c-tint-1);color:var(--c-brand-text);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">🏚 ${d.nivel_percibido.toUpperCase()}</span>
+            <span style="font-size:10px;font-weight:800;border-radius:999px;padding:2px 6px;margin-left:4px;${d.estado === 'pendiente' ? 'background:var(--c-tint-1);color:var(--c-brand-text)' : d.estado === 'visita_programada' ? 'background:var(--c-tint-2);color:var(--c-brand-text)' : 'background:var(--c-tint-1);color:var(--c-brand-text)'}">${d.estado === 'pendiente' ? '⚪ Pendiente' : d.estado === 'visita_programada' ? '🟢 Visita' : '✅ Visitado'}</span>
             <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${d.tipo_inmueble}</h4>
-            <p style="font-size:12px;color:#6b7280;margin:0 0 4px">📍 ${d.direccion}</p>
-            <p style="font-size:12px;color:#6b7280;margin:0 0 8px">${d.descripcion}</p>
-            <button onclick="window.__openDetail('d${d.id}')" style="width:100%;background:#f3f6e9;color:#5f7a1a;border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">👁 Ver detalle</button>
+            <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${d.direccion}</p>
+            <p style="font-size:12px;color:var(--c-muted);margin:0 0 8px">${d.descripcion}</p>
+            <button onclick="window.__openDetail('d${d.id}')" style="width:100%;background:var(--c-tint-2);color:var(--c-brand-text);border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">👁 Ver detalle</button>
           </div>
         `)
         danoMarkersRef.current.push(mk)
@@ -680,12 +683,12 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         }
         mk.bindPopup(`
           <div style="min-width:200px">
-            <span style="background:#eef3df;color:#5f7a1a;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${emoji} ${p.tipo}</span>
-            ${img ? `<img src="${img}" alt="${p.nombre}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin:6px 0" />` : ''}
+            <span style="background:var(--c-tint-1);color:var(--c-brand-text);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${emoji} ${p.tipo}</span>
+            ${img && !isSaverOn() ? `<img src="${img}" alt="${p.nombre}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin:6px 0" />` : ''}
             <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${p.nombre}</h4>
-            <p style="font-size:12px;color:#6b7280;margin:0 0 4px">📍 ${p.direccion}</p>
+            <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${p.direccion}</p>
             ${p.telefono ? `<p style="font-size:12px;margin:0 0 8px">📞 ${p.telefono}</p>` : ''}
-            <button onclick="window.__openDetail('p${p.id}')" style="width:100%;background:#f3f6e9;color:#5f7a1a;border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">👁 Ver detalle</button>
+            <button onclick="window.__openDetail('p${p.id}')" style="width:100%;background:var(--c-tint-2);color:var(--c-brand-text);border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">👁 Ver detalle</button>
           </div>
         `)
         puntoMarkersRef.current.push(mk)
@@ -704,7 +707,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         return now >= ini && now <= fin
       })
       vigentes.forEach(e => {
-        const color = e.punto?.color ?? '#5f7a1a'
+        const color = e.punto?.color ?? 'var(--c-brand-text)'
         const img = e.punto?.imagen ?? ''
         const icon = L.divIcon({
           className: '',
@@ -729,12 +732,12 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         }
         mk.bindPopup(`
           <div style="min-width:190px">
-            <span style="background:#f0f5e4;color:#647e1e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">📅 EVENTO ACTIVO</span>
+            <span style="background:var(--c-tint-1);color:var(--c-brand-text);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">📅 EVENTO ACTIVO</span>
             <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${e.titulo}</h4>
-            <p style="font-size:12px;color:#6b7280;margin:0 0 4px">🏪 ${e.punto?.nombre ?? 'Punto de apoyo'}</p>
-            ${e.direccion ? `<p style="font-size:12px;color:#6b7280;margin:0 0 4px">📍 ${e.direccion}</p>` : ''}
-            ${e.descripcion ? `<p style="font-size:12px;color:#6b7280;margin:0 0 8px">${e.descripcion}</p>` : ''}
-            <button onclick="window.__openDetail('ev${e.id}')" style="width:100%;background:#f3f6e9;color:#5f7a1a;border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">👁 Ver detalle</button>
+            <p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">🏪 ${e.punto?.nombre ?? 'Punto de apoyo'}</p>
+            ${e.direccion ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">📍 ${e.direccion}</p>` : ''}
+            ${e.descripcion ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 8px">${e.descripcion}</p>` : ''}
+            <button onclick="window.__openDetail('ev${e.id}')" style="width:100%;background:var(--c-tint-2);color:var(--c-brand-text);border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Nunito,sans-serif">👁 Ver detalle</button>
           </div>
         `)
         eventoMarkersRef.current.push(mk)
@@ -1326,11 +1329,11 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         lat: sector?.lat, lng: sector?.lng,
         imagenes: n.imagen ? [n.imagen] : undefined,
         editable: { tipo: 'necesidad', id: n.id, sectorId: n.sector_id },
-      })} style={{ display: 'flex', gap: 8, padding: '8px 0', borderBottom: '1px solid #f5f5f5', alignItems: 'flex-start', cursor: 'pointer' }}>
+      })} style={{ display: 'flex', gap: 8, padding: '8px 0', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'flex-start', cursor: 'pointer' }}>
         <span style={{ fontSize: 15 }}>🆘</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: '#1f2430' }}>{needIcon(n.tipo)} {n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</p>
-          <p style={{ margin: '2px 0 0', fontSize: 11, color: '#9AA0AC' }}>📍 {sector?.nombre ?? 'Sector'}{n.fecha ? ` · ${timeAgo(n.fecha)}` : ''}</p>
+          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--c-text)' }}>{needIcon(n.tipo)} {n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</p>
+          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}>📍 {sector?.nombre ?? 'Sector'}{n.fecha ? ` · ${timeAgo(n.fecha)}` : ''}</p>
         </div>
         <span className="tag tag-red" style={{ fontSize: 9, flexShrink: 0 }}>PENDIENTE</span>
       </div>
@@ -1351,7 +1354,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
   const ReportSection = ({ id, icon, title, count, badge, children }: { id: string; icon: string; title: string; count: number; badge?: React.ReactNode; children: React.ReactNode }) => {
     const open = openSection === id
     return (
-      <div style={{ borderBottom: '1px solid #f0f0f0' }}>
+      <div style={{ borderBottom: '1px solid var(--c-border-soft)' }}>
         <button
           onClick={() => setOpenSection(prev => {
             const next = prev === id ? null : id
@@ -1361,10 +1364,10 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
           style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Nunito, sans-serif', textAlign: 'left' }}
         >
           <span style={{ fontSize: 15 }}>{icon}</span>
-          <span style={{ flex: 1, fontWeight: 700, fontSize: 13.5, color: '#1f2430' }}>{title}</span>
+          <span style={{ flex: 1, fontWeight: 700, fontSize: 13.5, color: 'var(--c-text)' }}>{title}</span>
           {badge}
-          <span style={{ color: '#9AA0AC', fontSize: 12, fontWeight: 700 }}>{count}</span>
-          <span style={{ color: '#9AA0AC', fontSize: 11, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', display: 'inline-block' }}>▼</span>
+          <span style={{ color: 'var(--c-subtle)', fontSize: 12, fontWeight: 700 }}>{count}</span>
+          <span style={{ color: 'var(--c-subtle)', fontSize: 11, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', display: 'inline-block' }}>▼</span>
         </button>
         {open && <div style={{ padding: '0 16px 12px' }}>{children}</div>}
       </div>
@@ -1419,13 +1422,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         {/* Filtro por estado: solo en el popup de reportes, no en el panel lateral */}
         {conFiltro && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '4px 0 10px', borderBottom: '1px solid #eef0f3', marginBottom: 6 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Filtrar por estado:</span>
+          <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-muted)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Filtrar por estado:</span>
           {[
             { id: 'pendientes', label: '⚪ Pendientes' },
             { id: 'proceso', label: '🟢 En proceso' },
             { id: 'resueltos', label: '✅ Resueltos' },
           ].map(c => (
-            <label key={c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 600, cursor: 'pointer', color: '#1f2430', userSelect: 'none' }}>
+            <label key={c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 600, cursor: 'pointer', color: 'var(--c-text)', userSelect: 'none' }}>
               <input
                 type="checkbox"
                 checked={nEstado[c.id as keyof typeof nEstado]}
@@ -1442,7 +1445,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         <ReportSection id="actividad" icon="🔔" title="Actividad reciente" count={reciente.length}
           badge={unread > 0 ? <span className="tag tag-red" style={{ fontSize: 10 }}>{unread} nuevas</span> : null}>
           {reciente.length === 0 ? (
-            <p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '6px 0' }}>
               Sin actividad todavía. Cuando alguien reporte una necesidad, una mascota, un ofrecimiento,
               una vivienda o un daño —o se publique una noticia— aparecerá aquí en tiempo real.
             </p>
@@ -1454,12 +1457,12 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                   if (n.type === 'noticia') setPage('noticias')
                   else if (n.detail) openDetail(n.detail)
                 }}
-                style={{ display: 'flex', gap: 8, padding: '8px 0', borderBottom: '1px solid #f5f5f5', alignItems: 'flex-start', cursor: 'pointer' }}
+                style={{ display: 'flex', gap: 8, padding: '8px 0', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'flex-start', cursor: 'pointer' }}
               >
                 <span style={{ fontSize: 16 }}>{NOTIF_ICONS[n.type] ?? '🔔'}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: '#1f2430' }}>{n.mensaje}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 11, color: '#9AA0AC' }}>{n.ciudad ?? 'Todas las ciudades'} · {timeAgo(n.at)}</p>
+                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--c-text)' }}>{n.mensaje}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}>{n.ciudad ?? 'Todas las ciudades'} · {timeAgo(n.at)}</p>
                 </div>
               </div>
             ))
@@ -1542,7 +1545,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
 
         {/* 🆘 Necesidades (alimentos y demás) */}
         <ReportSection id="necesidades" icon="🆘" title="Necesidades" count={nsDeCiudad.length}>
-          {nsFiltered.length === 0 && <p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0' }}>Sin necesidades con este filtro.</p>}
+          {nsFiltered.length === 0 && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '6px 0' }}>Sin necesidades con este filtro.</p>}
           {(() => {
             // Agrupa por tipo (canónico) para mostrar cada familia junta, separada por una línea gris
             const grupos = new Map<string, typeof nsFiltered>()
@@ -1553,8 +1556,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               else grupos.set(k, [n])
             }
             return Array.from(grupos.entries()).map(([tipo, items], idx) => (
-              <div key={tipo} style={{ borderTop: idx === 0 ? 'none' : '1px solid #d1d5db', marginTop: idx === 0 ? 0 : 10, paddingTop: idx === 0 ? 0 : 10 }}>
-                <p style={{ fontSize: 11, fontWeight: 800, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 4px' }}>
+              <div key={tipo} style={{ borderTop: idx === 0 ? 'none' : '1px solid var(--c-border-strong)', marginTop: idx === 0 ? 0 : 10, paddingTop: idx === 0 ? 0 : 10 }}>
+                <p style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 4px' }}>
                   {needIcon(items[0]?.tipo)} {tipo} ({items.length})
                 </p>
                 {items.map(n => {
@@ -1569,14 +1572,14 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                       lat: sector?.lat, lng: sector?.lng,
                       imagenes: n.imagen ? [n.imagen] : undefined,
                       editable: { tipo: 'necesidad', id: n.id, sectorId: n.sector_id },
-                    })} style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', cursor: 'pointer' }}>
+                    })} style={{ padding: '10px 0', borderBottom: '1px solid var(--c-border-soft)', cursor: 'pointer' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#1f2430' }}>{needIcon(n.tipo)} {n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-text)' }}>{needIcon(n.tipo)} {n.tipo}{n.cantidad ? ` — ${n.cantidad}` : ''}</span>
                         <span className={urgente ? 'tag tag-red' : n.estado === 'atendida' ? 'tag tag-green' : 'tag tag-orange'} style={{ fontSize: 10, flexShrink: 0 }}>
                           {urgente ? '⚪ Urgente' : n.estado === 'atendida' ? '✅ Atendida' : '🟢 En proceso'}
                         </span>
                       </div>
-                      <p style={{ margin: '2px 0', fontSize: 11.5, color: '#6b7280' }}>📍 {sector?.nombre ?? 'Sector'}</p>
+                      <p style={{ margin: '2px 0', fontSize: 11.5, color: 'var(--c-muted)' }}>📍 {sector?.nombre ?? 'Sector'}</p>
                       {urgente && (
                         <button onClick={(e) => { e.stopPropagation(); setHelpTarget({ tabla: 'necesidades', id: n.id, titulo: n.tipo }) }} className="btn btn-primary btn-sm" style={{ marginTop: 4 }}>🙋 Yo ayudo</button>
                       )}
@@ -1585,15 +1588,15 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                         const punto = n.ayuda_punto_apoyo_id ? puntosApoyo.find(p => p.id === n.ayuda_punto_apoyo_id) : null
                         if (punto) {
                           return (
-                            <p style={{ margin: '2px 0 0', fontSize: 11, color: '#5f7a1a', display: 'flex', alignItems: 'center', gap: 5 }}>
+                            <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-brand-text)', display: 'flex', alignItems: 'center', gap: 5 }}>
                               {punto.imagen
-                                ? <img src={punto.imagen} alt={punto.nombre} style={{ width: 18, height: 18, borderRadius: '50%', objectFit: 'cover', border: '1px solid #dfe7c8' }} />
+                                ? <img src={punto.imagen} alt={punto.nombre} style={{ width: 18, height: 18, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--c-tint-line)' }} />
                                 : '🏪'}
                               {punto.nombre}
                             </p>
                           )
                         }
-                        if (n.responsable) return <p style={{ margin: '2px 0 0', fontSize: 11, color: '#647e1e' }}>🙋 {n.responsable.nombre}</p>
+                        if (n.responsable) return <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-brand-text)' }}>🙋 {n.responsable.nombre}</p>
                         return null
                       })()}
                     </div>
@@ -1612,7 +1615,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             { id: 'entregados', label: '✅ Entregados' },
             { id: 'todos', label: 'Todos' },
           ]} />
-          {ofs.length === 0 && <p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0' }}>Sin ofrecimientos con este filtro.</p>}
+          {ofs.length === 0 && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '6px 0' }}>Sin ofrecimientos con este filtro.</p>}
           {ofs.map(o => (
             <div key={o.id} onClick={() => openDetail({
               titulo: `🤝 ${o.tipo}`,
@@ -1620,14 +1623,14 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               telefono: o.telefono_ofrece,
               imagenes: o.imagen ? [o.imagen] : undefined,
               editable: { tipo: 'ofrecimiento', id: o.id },
-            })} style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', cursor: 'pointer' }}>
+            })} style={{ padding: '10px 0', borderBottom: '1px solid var(--c-border-soft)', cursor: 'pointer' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#1f2430' }}>{o.tipo}{o.cantidad ? ` — ${o.cantidad}` : ''}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-text)' }}>{o.tipo}{o.cantidad ? ` — ${o.cantidad}` : ''}</span>
                 <span className={o.estado === 'entregado' ? 'tag tag-gray' : o.reservado_por ? 'tag tag-orange' : 'tag tag-green'} style={{ fontSize: 10, flexShrink: 0 }}>
                   {o.estado === 'entregado' ? '✅ Entregado' : o.reservado_por ? '🟢 Reservado' : '🟢 Disponible'}
                 </span>
               </div>
-              <p style={{ margin: '2px 0 0', fontSize: 11.5, color: '#6b7280' }}>🤝 {o.nombre_ofrece}</p>
+              <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--c-muted)' }}>🤝 {o.nombre_ofrece}</p>
             </div>
           ))}
         </ReportSection>
@@ -1640,7 +1643,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               { id: 'visitados', label: '✅ Visitados' },
               { id: 'todos', label: 'Todos' },
             ]} />
-            {ds.length === 0 && <p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0' }}>Sin reportes con este filtro.</p>}
+            {ds.length === 0 && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '6px 0' }}>Sin reportes con este filtro.</p>}
             {ds.map(d => (
               <div key={d.id} onClick={() => openDetail({
                 titulo: `🏚️ ${d.tipo_inmueble} — ${d.direccion}`,
@@ -1650,25 +1653,25 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                 lat: d.lat, lng: d.lng,
                 imagenes: d.imagen ? [d.imagen] : undefined,
                 editable: { tipo: 'dano', id: d.id },
-              })} style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', cursor: 'pointer' }}>
+              })} style={{ padding: '10px 0', borderBottom: '1px solid var(--c-border-soft)', cursor: 'pointer' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#1f2430' }}>{d.tipo_inmueble} — {d.direccion}</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-text)' }}>{d.tipo_inmueble} — {d.direccion}</span>
                   <span className={d.estado === 'pendiente' ? 'tag tag-red' : d.estado === 'visita_programada' ? 'tag tag-orange' : 'tag tag-green'} style={{ fontSize: 10, flexShrink: 0 }}>
                     {d.estado === 'pendiente' ? '⚪ Pendiente' : d.estado === 'visita_programada' ? '🟢 Visita' : '✅ Visitado'}
                   </span>
                 </div>
-                <p style={{ margin: '2px 0 0', fontSize: 11, color: '#9AA0AC' }}>Nivel: {d.nivel_percibido}</p>
+                <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}>Nivel: {d.nivel_percibido}</p>
               </div>
             ))}
           </ReportSection>
 
         {/* 📰 Noticias */}
         <ReportSection id="noticias" icon="📰" title="Noticias" count={nsNoticias.length}>
-          {nsNoticias.length === 0 && <p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0' }}>Sin comunicados publicados.</p>}
+          {nsNoticias.length === 0 && <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '6px 0' }}>Sin comunicados publicados.</p>}
           {nsNoticias.map(n => (
-            <div key={n.id} onClick={() => setPage('noticias')} style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', cursor: 'pointer' }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#5f7a1a' }}>{n.titulo} <span style={{ fontSize: 11, color: '#9AA0AC', fontWeight: 400 }}>→ ver</span></p>
-              <p style={{ margin: '2px 0 0', fontSize: 11, color: '#9AA0AC' }}>✍️ {n.autor || 'Equipo'} · {timeAgo(n.fecha + 'T00:00:00Z')}</p>
+            <div key={n.id} onClick={() => setPage('noticias')} style={{ padding: '10px 0', borderBottom: '1px solid var(--c-border-soft)', cursor: 'pointer' }}>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--c-brand-text)' }}>{n.titulo} <span style={{ fontSize: 11, color: 'var(--c-subtle)', fontWeight: 400 }}>→ ver</span></p>
+              <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}>✍️ {n.autor || 'Equipo'} · {timeAgo(n.fecha + 'T00:00:00Z')}</p>
             </div>
           ))}
         </ReportSection>
@@ -1695,9 +1698,9 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
     const chipStyle = (active: boolean): CSSProperties => compact
       ? {
           pointerEvents: 'auto',
-          background: active ? '#94b43b' : '#E5E7EB',
-          color: active ? '#1f2430' : '#6B7280',
-          border: '1px solid ' + (active ? '#5f7a1a' : '#D1D5DB'),
+          background: active ? '#94b43b' : 'var(--c-border)',
+          color: active ? '#1f2430' : 'var(--c-muted)',
+          border: '1px solid ' + (active ? '#5f7a1a' : 'var(--c-border-strong)'),
           borderRadius: 18, width: 34, height: 34, padding: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 16, lineHeight: 1, cursor: 'pointer',
@@ -1706,9 +1709,9 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         }
       : {
           pointerEvents: 'auto',
-          background: active ? '#94b43b' : '#E5E7EB',
-          color: active ? '#1f2430' : '#6B7280',
-          border: '1px solid ' + (active ? '#5f7a1a' : '#D1D5DB'),
+          background: active ? '#94b43b' : 'var(--c-border)',
+          color: active ? '#1f2430' : 'var(--c-muted)',
+          border: '1px solid ' + (active ? '#5f7a1a' : 'var(--c-border-strong)'),
           borderRadius: 20, padding: '4px 10px', fontSize: 11, fontWeight: 700,
           cursor: 'pointer', boxShadow: '0 1px 5px rgba(0,0,0,0.18)', backdropFilter: 'blur(4px)',
           fontFamily: 'Nunito, sans-serif', whiteSpace: 'nowrap', opacity: active ? 1 : 0.82,
@@ -1725,11 +1728,12 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               return Object.fromEntries(Object.keys(prev).map(k => [k, next]))
             })}
             title={allOn ? 'Ocultar todas las capas' : 'Mostrar todas las capas'}
+            aria-label={allOn ? 'Ocultar todas las capas' : 'Mostrar todas las capas'}
             style={{
               pointerEvents: 'auto',
-              background: allOn ? '#94b43b' : '#E5E7EB',
-              color: allOn ? '#1f2430' : '#6B7280',
-              border: '1px solid ' + (allOn ? '#5f7a1a' : '#D1D5DB'),
+              background: allOn ? '#94b43b' : 'var(--c-border)',
+              color: allOn ? '#1f2430' : 'var(--c-muted)',
+              border: '1px solid ' + (allOn ? '#5f7a1a' : 'var(--c-border-strong)'),
               borderRadius: compact ? 18 : 20,
               width: compact ? 34 : '100%', height: compact ? 34 : undefined, padding: compact ? 0 : '5px 10px',
               display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
@@ -1744,7 +1748,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
           {buttons.map(btn => {
             const active = layers[btn.key]
             return (
-              <button key={btn.key} onClick={() => toggleLayer(btn.key)} title={allOn ? `${btn.label} (solo este)` : btn.label} style={chipStyle(active)}>
+              <button key={btn.key} onClick={() => { toggleLayer(btn.key); if (compact) showToast(btn.label) }} title={allOn ? `${btn.label} (solo este)` : btn.label} aria-label={btn.label} aria-pressed={active} style={chipStyle(active)}>
                 {compact ? btn.icon : (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                     <span style={{ width: 16, textAlign: 'center', flexShrink: 0 }}>{btn.icon}</span>
@@ -1839,22 +1843,22 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                 onFocus={() => setSearchOpen(true)}
                 onBlur={() => setTimeout(() => setSearchOpen(false), 250)}
                 style={{
-                  background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(4px)',
+                  background: 'var(--c-surface-glass)', backdropFilter: 'blur(4px)',
                   boxShadow: '0 2px 10px rgba(0,0,0,0.2)', borderRadius: 999,
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--c-border-strong)',
                 }}
               />
               {searchOpen && searchQ.trim().length >= 3 && (
                 <div
                   onMouseDown={e => e.preventDefault()}
                   style={{
-                    marginTop: 6, background: '#fff', borderRadius: 12,
-                    boxShadow: '0 6px 24px rgba(0,0,0,0.18)', border: '1px solid #e1e4e9',
+                    marginTop: 6, background: 'var(--c-surface)', borderRadius: 12,
+                    boxShadow: '0 6px 24px rgba(0,0,0,0.18)', border: '1px solid var(--c-border)',
                     maxHeight: 320, overflowY: 'auto', textAlign: 'left',
                   }}
                 >
                   {searchResults.length === 0 ? (
-                    <p style={{ padding: '14px 16px', margin: 0, fontSize: 13, color: '#6b7280' }}>Sin resultados para “{searchQ.trim()}”</p>
+                    <p style={{ padding: '14px 16px', margin: 0, fontSize: 13, color: 'var(--c-muted)' }}>Sin resultados para “{searchQ.trim()}”</p>
                   ) : (
                     searchResults.map((r, i) => (
                       <button
@@ -1862,16 +1866,16 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                         onClick={() => openSearchResult(r)}
                         style={{
                           display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left',
-                          background: 'none', border: 'none', borderBottom: '1px solid #f0f0f0',
+                          background: 'none', border: 'none', borderBottom: '1px solid var(--c-border-soft)',
                           padding: '10px 14px', cursor: 'pointer', fontFamily: 'Nunito, sans-serif',
                         }}
                       >
                         <span style={{ fontSize: 18, flexShrink: 0 }}>{r.tipo === 'necesidad' ? needIcon(r.titulo) : (RESULT_ICONS[r.tipo] ?? '🔍')}</span>
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#1f2430', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--c-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {r.titulo}
                           </span>
-                          <span style={{ display: 'block', fontSize: 11.5, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ display: 'block', fontSize: 11.5, color: 'var(--c-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {r.detalle || r.ciudad}
                           </span>
                         </span>
@@ -1879,8 +1883,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                           style={{
                             flexShrink: 0, fontSize: 10.5, fontWeight: 800, borderRadius: 999,
                             padding: '3px 8px',
-                            color: r.coincidencia === 'pin' ? '#5f7a1a' : r.coincidencia === 'texto' ? '#647e1e' : '#3f5410',
-                            background: r.coincidencia === 'pin' ? '#eef3df' : r.coincidencia === 'texto' ? '#eef3df' : '#eef3df',
+                            color: r.coincidencia === 'pin' ? 'var(--c-brand-text)' : r.coincidencia === 'texto' ? 'var(--c-brand-text)' : 'var(--c-brand-deep-text)',
+                            background: r.coincidencia === 'pin' ? 'var(--c-tint-1)' : r.coincidencia === 'texto' ? 'var(--c-tint-1)' : 'var(--c-tint-1)',
                           }}
                         >
                           {r.coincidencia === 'pin' ? '🔑 PIN' : r.coincidencia === 'texto' ? '💬 Descripción' : '📞 Teléfono'}
@@ -1893,8 +1897,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             </div>
 
             {!mapReady && (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f4f5f7' }}>
-                <span style={{ color: '#5f7a1a', fontWeight: 600 }}>Cargando mapa...</span>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--c-bg)' }}>
+                <span style={{ color: 'var(--c-brand-text)', fontWeight: 600 }}>Cargando mapa...</span>
               </div>
             )}
 
@@ -1924,7 +1928,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               className="notif-bell"
               style={{
                 position: 'absolute', bottom: 60, right: 10, zIndex: 400,
-                background: 'rgba(255,255,255,0.95)', border: '2px solid #5f7a1a',
+                background: 'var(--c-surface-glass)', border: '2px solid #5f7a1a',
                 borderRadius: 999, width: 40, height: 40, cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 boxShadow: '0 2px 10px rgba(0,0,0,0.2)', backdropFilter: 'blur(4px)', fontSize: 17,
@@ -1941,7 +1945,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
 
           {/* ── Desktop Sidebar (centro de reportes) ── */}
           <div className="map-sidebar">
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid #e1e4e9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--c-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h2 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>📋 Reportes</h2>
               {unreadCount > 0 && <span className="tag tag-red" style={{ fontSize: 10 }}>{unreadCount} nuevas</span>}
             </div>
@@ -1964,7 +1968,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             <div className="sheet-handle-pill" />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px 10px', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#1f2430' }}>📋 Reportes</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-text)' }}>📋 Reportes</span>
                 {unreadCount > 0 && <span className="tag tag-red" style={{ fontSize: 10 }}>{unreadCount} nuevas</span>}
                 {ciudadSectores.filter(s => getSectorEstado(s.id) === 'requiere').length > 0 && (
                   <span className="tag tag-red" style={{ fontSize: 10 }}>
@@ -1972,7 +1976,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                   </span>
                 )}
               </div>
-              <span style={{ color: '#9AA0AC', fontSize: 14, userSelect: 'none' }}>
+              <span style={{ color: 'var(--c-subtle)', fontSize: 14, userSelect: 'none' }}>
                 {sheetState === 'collapsed' ? '▲' : sheetState === 'full' ? '▼' : '⋯'}
               </span>
             </div>
@@ -1990,25 +1994,25 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         <>
           <div className="notif-top-backdrop" onClick={() => setNotifPanelOpen(false)} />
           <div className="notif-top-panel">
-            <div style={{ padding: '14px 16px', borderBottom: '1px solid #e1e4e9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: '#1f2430' }}>🔔 Notificaciones</h2>
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--c-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: 'var(--c-text)' }}>🔔 Notificaciones</h2>
               <button onClick={() => setNotifPanelOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6 }} aria-label="Cerrar">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--c-muted)" strokeWidth="2" strokeLinecap="round">
                   <line x1="4" y1="4" x2="16" y2="16" /><line x1="16" y1="4" x2="4" y2="16" />
                 </svg>
               </button>
             </div>
             <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 16px' }}>
-              <h3 style={{ fontSize: 12, fontWeight: 800, color: '#5f7a1a', margin: '10px 0 4px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🆘 Últimos reportes pendientes</h3>
+              <h3 style={{ fontSize: 12, fontWeight: 800, color: 'var(--c-brand-text)', margin: '10px 0 4px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🆘 Últimos reportes pendientes</h3>
               {pendingNeeds.length === 0 ? (
-                <p style={{ fontSize: 13, color: '#6b7280', padding: '8px 0' }}>No hay reportes pendientes.</p>
+                <p style={{ fontSize: 13, color: 'var(--c-muted)', padding: '8px 0' }}>No hay reportes pendientes.</p>
               ) : (
                 pendingNeeds.map(n => renderPendingItem(n))
               )}
 
-              <h3 style={{ fontSize: 12, fontWeight: 800, color: '#5f7a1a', margin: '14px 0 4px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🔔 Actividad reciente</h3>
+              <h3 style={{ fontSize: 12, fontWeight: 800, color: 'var(--c-brand-text)', margin: '14px 0 4px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>🔔 Actividad reciente</h3>
               {reciente.length === 0 ? (
-                <p style={{ fontSize: 13, color: '#6b7280', padding: '8px 0' }}>
+                <p style={{ fontSize: 13, color: 'var(--c-muted)', padding: '8px 0' }}>
                   Sin actividad todavía. Cuando alguien reporte una necesidad, mascota, ofrecimiento,
                   vivienda o daño —o se publique una noticia— aparecerá aquí en tiempo real.
                 </p>
@@ -2020,12 +2024,12 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                       if (n.type === 'noticia') setPage('noticias')
                       else if (n.detail) openDetail(n.detail)
                     }}
-                    style={{ display: 'flex', gap: 8, padding: '10px 0', borderBottom: '1px solid #f5f5f5', alignItems: 'flex-start', cursor: 'pointer' }}
+                    style={{ display: 'flex', gap: 8, padding: '10px 0', borderBottom: '1px solid var(--c-border-soft)', alignItems: 'flex-start', cursor: 'pointer' }}
                   >
                     <span style={{ fontSize: 16 }}>{NOTIF_ICONS[n.type] ?? '🔔'}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#1f2430' }}>{n.mensaje}</p>
-                      <p style={{ margin: '2px 0 0', fontSize: 11, color: '#9AA0AC' }}>{n.ciudad ?? 'Todas las ciudades'} · {timeAgo(n.at)}</p>
+                      <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--c-text)' }}>{n.mensaje}</p>
+                      <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--c-subtle)' }}>{n.ciudad ?? 'Todas las ciudades'} · {timeAgo(n.at)}</p>
                     </div>
                   </div>
                 ))
@@ -2039,13 +2043,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {reportesModalOpen && (
         <div className="reportes-overlay" onClick={() => setReportesModalOpen(false)}>
           <div className="reportes-modal" onClick={e => e.stopPropagation()}>
-            <div style={{ padding: '14px 16px', borderBottom: '1px solid #e1e4e9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: '#1f2430' }}>
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--c-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: 'var(--c-text)' }}>
                 📋 Reportes
                 {unreadCount > 0 && <span className="tag tag-red" style={{ fontSize: 10, marginLeft: 8 }}>{unreadCount} nuevas</span>}
               </h2>
               <button onClick={() => setReportesModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6 }} aria-label="Cerrar">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--c-muted)" strokeWidth="2" strokeLinecap="round">
                   <line x1="4" y1="4" x2="16" y2="16" /><line x1="16" y1="4" x2="4" y2="16" />
                 </svg>
               </button>
@@ -2067,13 +2071,13 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                     onMouseDown={e => e.preventDefault()}
                     style={{
                       position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 30,
-                      marginTop: 6, background: '#fff', borderRadius: 12,
-                      boxShadow: '0 6px 24px rgba(0,0,0,0.18)', border: '1px solid #e1e4e9',
+                      marginTop: 6, background: 'var(--c-surface)', borderRadius: 12,
+                      boxShadow: '0 6px 24px rgba(0,0,0,0.18)', border: '1px solid var(--c-border)',
                       maxHeight: 300, overflowY: 'auto', textAlign: 'left',
                     }}
                   >
                     {searchResults.length === 0 ? (
-                      <p style={{ padding: '14px 16px', margin: 0, fontSize: 13, color: '#6b7280' }}>Sin resultados para “{searchQ.trim()}”</p>
+                      <p style={{ padding: '14px 16px', margin: 0, fontSize: 13, color: 'var(--c-muted)' }}>Sin resultados para “{searchQ.trim()}”</p>
                     ) : (
                       searchResults.map((r, i) => (
                         <button
@@ -2081,16 +2085,16 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                           onClick={() => openSearchResult(r)}
                           style={{
                             display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left',
-                            background: 'none', border: 'none', borderBottom: '1px solid #f0f0f0',
+                            background: 'none', border: 'none', borderBottom: '1px solid var(--c-border-soft)',
                             padding: '10px 14px', cursor: 'pointer', fontFamily: 'Nunito, sans-serif',
                           }}
                         >
                           <span style={{ fontSize: 18, flexShrink: 0 }}>{r.tipo === 'necesidad' ? needIcon(r.titulo) : (RESULT_ICONS[r.tipo] ?? '🔍')}</span>
                           <span style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#1f2430', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: 'var(--c-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {r.titulo}
                             </span>
-                            <span style={{ display: 'block', fontSize: 11.5, color: '#9AA0AC', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <span style={{ display: 'block', fontSize: 11.5, color: 'var(--c-subtle)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {r.coincidencia === 'pin' ? `PIN · ${r.ciudad}` : r.coincidencia === 'texto' ? `Descripción · ${r.ciudad}` : `Teléfono · ${r.ciudad}`}
                             </span>
                           </span>
@@ -2110,10 +2114,10 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {notifModalOpen && (
         <Modal title="🔔 Reportes pendientes" onClose={() => setNotifModalOpen(false)} hideCancel>
           {pendingNotif.length === 0 ? (
-            <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>No hay reportes pendientes de atención en este momento.</p>
+            <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay reportes pendientes de atención en este momento.</p>
           ) : (
             <>
-              <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 8px' }}>
+              <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 8px' }}>
                 {pendingNotif.length} reporte(s) pendiente(s) de atención.
               </p>
               {pendingNotif.map(n => renderPendingItem(n))}
@@ -2219,8 +2223,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         return (
         <Modal title={detailItem.titulo} onClose={() => setDetailItem(null)} hideCancel>
           <DetailImageCarousel images={detailItem.imagenes ?? []} />
-          {detailItem.detalle && <p style={{ fontSize: 14, color: '#1f2430', margin: '0 0 8px' }}>{detailItem.detalle}</p>}
-          {detailItem.ubicacion && <p style={{ fontSize: 12.5, color: '#6b7280', margin: '0 0 12px' }}>📍 {detailItem.ubicacion}</p>}
+          {detailItem.detalle && <p style={{ fontSize: 14, color: 'var(--c-text)', margin: '0 0 8px' }}>{detailItem.detalle}</p>}
+          {detailItem.ubicacion && <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '0 0 12px' }}>📍 {detailItem.ubicacion}</p>}
           {detailItem.telefono && !detailItem.telefono.includes('*') ? (
             <a
               href={`https://wa.me/${waNumber(detailItem.telefono)}`}
@@ -2235,7 +2239,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
               📞 Llamar por WhatsApp
             </a>
           ) : (
-            <p style={{ fontSize: 12.5, color: '#9AA0AC', margin: 0 }}>{detailItem.telefono
+            <p style={{ fontSize: 12.5, color: 'var(--c-subtle)', margin: 0 }}>{detailItem.telefono
               ? '🔒 El teléfono está protegido. Usa «Yo te ayudo» y le avisamos por WhatsApp a quien reportó.'
               : 'No hay teléfono registrado para este reporte.'}</p>
           )}
@@ -2245,7 +2249,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             if (!est) return null
             return (
               <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 12.5, fontWeight: 800, color: '#1f2430' }}>Estado:</span>
+                <span style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--c-text)' }}>Estado:</span>
                 <span className={`tag ${est.cls}`} style={{ fontSize: 11 }}>{est.label}</span>
               </div>
             )
@@ -2257,8 +2261,8 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             const id = detailItem.ayuda?.id ?? detailItem.editable!.id
             return (
               <div style={{ marginTop: 14 }}>
-                <div style={{ padding: '10px 12px', background: '#f4f8ec', border: '1px solid #e3ecd0', borderRadius: 10 }}>
-                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: '#3f5410' }}>
+                <div style={{ padding: '10px 12px', background: 'var(--c-tint-3)', border: '1px solid #e3ecd0', borderRadius: 10 }}>
+                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--c-brand-deep-text)' }}>
                     🤝 {detailHelpers.length > 0
                       ? `${detailHelpers.length} ${detailHelpers.length === 1 ? 'persona va' : 'personas van'} a ayudar`
                       : 'Nadie se ha ofrecido a ayudar todavía'}
@@ -2266,16 +2270,16 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                   {detailHelpers.length > 0 && (
                     <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 3 }}>
                       {detailHelpers.slice(0, 5).map((h: any) => (
-                        <div key={h.id} style={{ fontSize: 12, color: '#3f5410' }}>
+                        <div key={h.id} style={{ fontSize: 12, color: 'var(--c-brand-deep-text)' }}>
                           🙋 {h.nombre} ·{' '}
                           {h.telefono?.includes('*') ? <span>{h.telefono}</span> : (
-                            <a href={`https://wa.me/${waNumber(h.telefono)}`} target="_blank" rel="noreferrer" style={{ color: '#3f5410', fontWeight: 700 }}>
+                            <a href={`https://wa.me/${waNumber(h.telefono)}`} target="_blank" rel="noreferrer" style={{ color: 'var(--c-brand-deep-text)', fontWeight: 700 }}>
                               {h.telefono}
                             </a>
                           )}
                         </div>
                       ))}
-                      {detailHelpers.length > 5 && <span style={{ fontSize: 11, color: '#6b7280' }}>y {detailHelpers.length - 5} más…</span>}
+                      {detailHelpers.length > 5 && <span style={{ fontSize: 11, color: 'var(--c-muted)' }}>y {detailHelpers.length - 5} más…</span>}
                     </div>
                   )}
                 </div>
@@ -2299,18 +2303,18 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             const id = detailItem.ayuda?.id ?? detailItem.editable!.id
             const evs = (liveItem as any).evidencias ?? []
             return (
-              <div style={{ marginTop: 14, borderTop: '1px solid #f0f0f0', paddingTop: 14 }}>
-                <p style={{ fontSize: 12.5, fontWeight: 800, color: '#1f2430', margin: '0 0 8px' }}>🧾 Evidencias</p>
+              <div style={{ marginTop: 14, borderTop: '1px solid var(--c-border-soft)', paddingTop: 14 }}>
+                <p style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--c-text)', margin: '0 0 8px' }}>🧾 Evidencias</p>
                 {evs.length === 0 ? (
-                  <p style={{ fontSize: 12, color: '#9AA0AC', margin: '0 0 10px' }}>
+                  <p style={{ fontSize: 12, color: 'var(--c-subtle)', margin: '0 0 10px' }}>
                     Aún no hay evidencias. El punto de apoyo a cargo puede adjuntar fotos de su gestión.
                   </p>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10 }}>
                     {evs.map((ev: any, i: number) => (
-                      <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#fafbfc', border: '1px solid #e1e4e9', borderRadius: 10, padding: 8 }}>
-                        <img src={ev.url} alt={ev.descripcion} style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
-                        <span style={{ fontSize: 12.5, color: '#1f2430', flex: 1 }}>{ev.descripcion}</span>
+                      <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'var(--c-gray-bg-2)', border: '1px solid var(--c-border)', borderRadius: 10, padding: 8 }}>
+                        <SaverImg src={ev.url} alt={ev.descripcion} style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                        <span style={{ fontSize: 12.5, color: 'var(--c-text)', flex: 1 }}>{ev.descripcion}</span>
                       </div>
                     ))}
                   </div>
@@ -2325,10 +2329,10 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             )
           })()}
           {detailItem.editable && (
-            <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', borderTop: '1px solid #f0f0f0', paddingTop: 14 }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', borderTop: '1px solid var(--c-border-soft)', paddingTop: 14 }}>
               <button className="btn btn-outline btn-sm" onClick={() => openEdit(detailItem.editable!)}>✎ Editar reporte</button>
               <button className="btn btn-red btn-sm" onClick={() => openDelete(detailItem.editable!)}>🗑 Eliminar</button>
-              <span style={{ fontSize: 11, color: '#9AA0AC', alignSelf: 'center' }}>
+              <span style={{ fontSize: 11, color: 'var(--c-subtle)', alignSelf: 'center' }}>
                 Se pedirá el código que recibiste al publicar.
               </span>
             </div>
@@ -2348,7 +2352,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         >
           {editStep === 'pin' ? (
             <>
-              <p style={{ fontSize: 12.5, color: '#6b7280', margin: '0 0 12px' }}>
+              <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '0 0 12px' }}>
                 Ingresa el {editReport.tipo === 'dano' ? 'número de radicado' : 'código de 4 dígitos'} que se te dio al publicar.
               </p>
               <div className="form-group">
@@ -2408,7 +2412,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {/* Eliminar reporte propio (PIN o radicado) */}
       {deleteReport && (
         <Modal title={`🗑 Eliminar: ${deleteReport.titulo}`} onClose={() => setDeleteReport(null)} onConfirm={submitDeleteReport} confirmLabel="Eliminar definitivamente" confirmClass="btn btn-red">
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Esta acción borra el reporte del mapa. Quedará registrada en la auditoría.
           </p>
           <div className="form-group">
@@ -2426,7 +2430,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
           title="📍 Permiso de ubicación necesario"
           onClose={() => setShowLocationWarning(false)}
         >
-          <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: 0 }}>
             El navegador no ha podido obtener tu ubicación. Puedes intentarlo de nuevo o continuar
             e ingresar la dirección manualmente.
           </p>
@@ -2462,7 +2466,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {showReportModal && (
         <Modal title="Realizar reporte" onClose={() => setShowReportModal(false)} onConfirm={submitReport} confirmLabel="Publicar" hideCancel>
           {pickedLatLng && (
-            <p style={{ fontSize: 12.5, color: '#647e1e', fontWeight: 700, margin: '0 0 8px' }}>
+            <p style={{ fontSize: 12.5, color: 'var(--c-brand-text)', fontWeight: 700, margin: '0 0 8px' }}>
               📍 Ubicación capturada correctamente
             </p>
           )}
@@ -2485,7 +2489,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
             </div>
           )}
           <div className="form-group">
-            <label className="form-label">Tipo de ayuda <span style={{ color: '#9AA0AC', fontWeight: 600 }}>(opcional — por defecto "Otro")</span></label>
+            <label className="form-label">Tipo de ayuda <span style={{ color: 'var(--c-subtle)', fontWeight: 600 }}>(opcional — por defecto "Otro")</span></label>
             <select className="form-select" value={rForm.tipoAyuda} onChange={e => setRForm(p => ({ ...p, tipoAyuda: e.target.value }))}>
               {TIPOS_AYUDA.map(g => (
                 <optgroup key={g.group} label={g.group}>
@@ -2514,7 +2518,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {/* Report need in existing sector */}
       {showNeedModal && (
         <Modal title="+ Reportar necesidad" onClose={() => setShowNeedModal(null)} onConfirm={submitNeed} confirmLabel="Publicar">
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Sector: <strong>{sectores.find(s => s.id === showNeedModal)?.nombre}</strong>
           </p>
           <div className="form-group">
@@ -2557,7 +2561,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {/* Help modal: registro de voluntario para cualquier reporte */}
       {helpTarget && (
         <Modal title={`🤝 Yo te ayudo: ${helpTarget.titulo}`} onClose={() => setHelpTarget(null)} onConfirm={submitHelp} confirmLabel="Confirmar ayuda">
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             El reporte pasará a <strong>En proceso</strong> con tu contacto. Quien publicó recibirá tu
             información por WhatsApp para coordinar.
           </p>
@@ -2583,7 +2587,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
                 placeholder="····"
                 style={{ letterSpacing: 8, fontSize: 20 }}
               />
-              <p style={{ fontSize: 11.5, color: '#9AA0AC', margin: '6px 0 0' }}>
+              <p style={{ fontSize: 11.5, color: 'var(--c-subtle)', margin: '6px 0 0' }}>
                 Con este PIN el punto de apoyo quedará a cargo del reporte y podrá editarlo y adjuntar evidencias.
               </p>
             </div>
@@ -2605,7 +2609,7 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
       {/* Adjuntar evidencia a un reporte (pide código de edición) */}
       {evidenciaModal && (
         <Modal title="📎 Adjuntar evidencia" onClose={() => setEvidenciaModal(null)} onConfirm={submitEvidencia} confirmLabel="Adjuntar">
-          <p style={{ fontSize: 12.5, color: '#6b7280', margin: '0 0 12px' }}>
+          <p style={{ fontSize: 12.5, color: 'var(--c-muted)', margin: '0 0 12px' }}>
             Adjunta una foto de la gestión con su descripción. Se pide el código de edición:
             el PIN del reporte, el PIN del punto de apoyo a cargo o la llave de administrador.
           </p>
@@ -2661,8 +2665,6 @@ export default function MapPage({ store, setPage, openReportes = 0 }: Props) {
         </div>
       )}
 
-      {/* Chatbot Anay — popup flotante del bot (pantalla completa en móvil) */}
-      <ChatbotWidget ciudad={ciudad} />
     </div>
   )
 }

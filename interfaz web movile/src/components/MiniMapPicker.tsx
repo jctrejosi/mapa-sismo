@@ -48,9 +48,9 @@ export default function MiniMapPicker({ initial, onPick }: {
   }, [])
 
   return (
-    <div style={{ border: '1.5px solid #e1e4e9', borderRadius: 10, overflow: 'hidden', marginTop: 8 }}>
+    <div style={{ border: '1.5px solid var(--c-border)', borderRadius: 10, overflow: 'hidden', marginTop: 8 }}>
       <div ref={mapRef} style={{ height: 210, width: '100%' }} />
-      <div style={{ padding: 10, background: '#f8f9fb', fontSize: 11.5, color: '#6b7280' }}>
+      <div style={{ padding: 10, background: 'var(--c-gray-bg-2)', fontSize: 11.5, color: 'var(--c-muted)' }}>
         {point ? `📍 ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Haz clic en el mapa para colocar el marcador'}
       </div>
     </div>

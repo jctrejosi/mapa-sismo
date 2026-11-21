@@ -76,7 +76,9 @@ export async function request<T = unknown>(
   }
 
   if (!res.ok) {
-    throw new ApiError(data?.detail ?? data?.error ?? `Error del servidor (${res.status})`, res.status)
+    // NestJS devuelve el motivo en `message`; FastAPI en `detail`; los módulos propios en `error`.
+    const motivo = data?.detail ?? data?.error ?? (typeof data?.message === 'string' ? data.message : undefined)
+    throw new ApiError(motivo ?? `Error del servidor (${res.status})`, res.status)
   }
   return data as T
 }

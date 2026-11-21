@@ -3,6 +3,7 @@ import type { Store } from '../store'
 import Modal from '../components/Modal'
 import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
+import SaverImg from '../components/SaverImg'
 
 interface Props { store: Store }
 
@@ -76,12 +77,12 @@ export default function ViviendaPage({ store }: Props) {
   }
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>🏠 Vivienda y alojamiento</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>Ofertas comunitarias de alojamiento en {ciudad}</p>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🏠 Vivienda y alojamiento</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>Ofertas comunitarias de alojamiento en {ciudad}</p>
           </div>
           <button className="btn btn-primary" onClick={() => setShowPublicar(true)}>+ Publicar oferta</button>
         </div>
@@ -106,7 +107,7 @@ export default function ViviendaPage({ store }: Props) {
         </div>
 
         {items.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 40, color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: 40, color: 'var(--c-muted)' }}>
             <p style={{ fontSize: 32 }}>🏠</p>
             <p>No hay ofertas de vivienda con este filtro en {ciudad}.</p>
           </div>
@@ -119,7 +120,7 @@ export default function ViviendaPage({ store }: Props) {
               <div key={v.id} className="card card-hover" style={{ opacity: isOcupado ? 0.6 : 1 }}>
                 {v.imagen && (
                   <a href={v.imagen} target="_blank" rel="noreferrer">
-                    <img src={v.imagen} alt="Foto" style={{ width: '100%', height: 160, objectFit: 'cover' }} />
+                    <SaverImg src={v.imagen} alt="Foto" style={{ width: '100%', height: 160, objectFit: 'cover' }} />
                   </a>
                 )}
                 <div style={{ padding: 16 }}>
@@ -128,15 +129,15 @@ export default function ViviendaPage({ store }: Props) {
                       {isOcupado ? '⚪ Ocupado' : v.tipo === 'alquiler' ? '💰 Alquiler' : '🏠 Gratis, disponible'}
                     </span>
                     {v.tipo === 'alquiler' && v.precio && !isOcupado && (
-                      <span style={{ fontWeight: 800, color: '#5f7a1a', fontSize: 15 }}>{v.precio}</span>
+                      <span style={{ fontWeight: 800, color: 'var(--c-brand-text)', fontSize: 15 }}>{v.precio}</span>
                     )}
                   </div>
                   <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 6px' }}>📍 {v.sector_referencia}</h3>
-                  <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 6px' }}>
+                  <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 6px' }}>
                     👥 {v.capacidad} · 🕒 {v.tiempo_disponible}
                   </p>
-                  {v.descripcion && <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 8px' }}>{v.descripcion}</p>}
-                  <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 10px' }}>
+                  {v.descripcion && <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 8px' }}>{v.descripcion}</p>}
+                  <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}>
                     📞 Ofrece: <strong>{v.nombre_ofrece}</strong> · {v.telefono_ofrece}
                   </p>
                   {v.interesado && !isOcupado && (
