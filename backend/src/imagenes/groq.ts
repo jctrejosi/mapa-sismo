@@ -3,6 +3,7 @@
  *
  * Variables de entorno:
  *   GROQ_API_KEYS       una o varias claves separadas por coma (si una se agota, prueba la siguiente)
+ *   GROQ_API_KEY        la misma del modo voz de Anay; se usa si GROQ_API_KEYS está vacía
  *   GROQ_VISION_MODEL   modelo con visión (por defecto qwen/qwen3.8-27b)
  *
  * Sin claves no se llama a ningún servicio externo. La foto se envía a Groq:
@@ -32,7 +33,7 @@ export function groqConfigurado(): boolean {
 }
 
 function claves(): string[] {
-  return (process.env.GROQ_API_KEYS ?? '')
+  return (process.env.GROQ_API_KEYS || process.env.GROQ_API_KEY || '')
     .split(',')
     .map((k) => k.trim())
     .filter(Boolean);
