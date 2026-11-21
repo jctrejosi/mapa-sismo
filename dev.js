@@ -480,7 +480,7 @@ CLOUDINARY_API_SECRET=
 
 WHATSAPP_TOKEN=
 WHATSAPP_PHONE_NUMBER_ID=
-FRONTEND_URL=http://localhost:8080
+FRONTEND_URL=https://monitor-sismico.jcti.xyz
 
 BOT_SERVICE_URL=http://localhost:8000
 IA_SERVICE_URL=http://localhost:8100
