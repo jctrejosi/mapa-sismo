@@ -24,3 +24,6 @@ NC2022-0005468_Descripcion.pdf
 # Artefactos de pruebas manuales (capturas y logs de serie en la raíz)
 /*.png
 /*.out
+
+# Salida local de graphify (grafo de conocimiento)
+graphify-out/
