@@ -28,6 +28,7 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/geolocation": "^8.0.0",
     "@capacitor/ios": "^8.6.2",
+    "@capacitor/local-notifications": "^8.3.1",
     "@capgo/capacitor-wifi": "^8.5.12",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.468.0",
