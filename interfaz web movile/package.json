@@ -1,7 +1,7 @@
 {
   "name": "monitor-sismico-movil",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "APK de Monitor sísmico (React + Vite + Capacitor)",
   "engines": {
     "node": ">=22.12.0"

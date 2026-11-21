@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from './Modal'
 import { CITIES } from '../data/mock'
 import logo from '../../assets/logo-sismico.webp'
@@ -27,6 +27,20 @@ const NAV = [
 
 export default function Header({ currentPage, setPage, ciudad, setCiudad }: Props) {
   const [cityOpen, setCityOpen] = useState(false)
+
+  // La URL del APK sale del manifiesto publicado (build-apk.sh): así el botón
+  // descarga la última versión aunque el nombre estable esté cacheado en el CDN.
+  const [apkUrl, setApkUrl] = useState('/apk/monitor-sismico.apk')
+  useEffect(() => {
+    let alive = true
+    fetch('/apk/version.json', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then((j: { url?: string } | null) => {
+        if (alive && j?.url) setApkUrl(String(j.url))
+      })
+      .catch(() => { /* sin manifiesto: se usa el nombre estable */ })
+    return () => { alive = false }
+  }, [])
 
   return (
     <header style={{ background: 'var(--c-surface)', boxShadow: '0 1px 0 var(--c-border)', position: 'sticky', top: 0, zIndex: 200, flexShrink: 0 }}>
@@ -57,7 +71,7 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
             "interfaz web movile/build-apk.sh" en public/apk/. */}
         <a
           className="header-apk-btn"
-          href="/apk/monitor-sismico.apk"
+          href={apkUrl}
           download="monitor-sismico.apk"
           title="Descargar la app para Android (APK)"
         >
