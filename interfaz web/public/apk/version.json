@@ -1,9 +1,9 @@
 {
-  "versionCode": 9,
-  "versionName": "1.2.6",
-  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.6-78bdafe7.apk",
-  "sha256": "78bdafe7f9550973e6726e739cfbc0c3748ddd75f08b4c48fcae02b6de728740",
-  "size": 50571034,
-  "notes": "Voz completa: microfono junto al asistente, modo voz como interruptor, palabra de activacion «ayuda», respuestas habladas del telefono y transcripcion por el servidor (Vosk sin red como respaldo). Notificaciones en la bandeja del sistema.",
-  "publishedAt": "2026-11-21T14:36:22Z"
+  "versionCode": 10,
+  "versionName": "1.2.7",
+  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.7-b235591a.apk",
+  "sha256": "b235591a2acec200b0d3db42a67c1c417e57a4d6b88aaf5e18a5def4c606de28",
+  "size": 62338912,
+  "notes": "Alerta cercana con brujula, distancia y boton para ver el otro dispositivo en el mapa. El mapa ya viene dentro de la APK (Manizales y vista de Colombia), asi que se ve sin conexion desde el primer arranque.",
+  "publishedAt": "2026-11-21T15:19:54Z"
 }
