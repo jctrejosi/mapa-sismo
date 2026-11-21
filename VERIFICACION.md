@@ -170,7 +170,30 @@ reiniciar la base local. Para no repetirlo: generar la migración con `npm run d
 
 ---
 
-## 6. Privacidad de los teléfonos (Ley 1581)
+## 6. Métricas de impacto (para el pitch)
+
+**Código:** `backend/src/metricas/metricas.module.ts` → `GET /api/metricas` (pública: solo números
+agregados, sin datos personales). En el panel admin: bloque **"📈 Impacto medido (en vivo)"** en
+Resumen, que se actualiza cada minuto.
+
+Todas las cifras se calculan **en vivo desde la base de datos**; nada es estimado:
+
+| Métrica | Cómo se calcula |
+|---|---|
+| Reportes recibidos | Necesidades + daños (y cuántos en las últimas 24 h) |
+| Posibles duplicados marcados | Reportes con `posible_duplicado_de`; y cuántas marcas descartó el operador (auditoría) |
+| Fotos sospechosas | `verificacion_imagen`: analizadas, verificadas, sospechosas, repetidas, con marcas de IA |
+| Necesidades atendidas | Estado "atendida" y su porcentaje |
+| Tiempo hasta la atención | **Mediana** entre la creación y la primera vez que la auditoría la marca "atendida" (panel, quien reportó o WhatsApp) |
+| Tiempo hasta el primer voluntario | **Mediana** entre la creación y el primer "Yo te ayudo" |
+| Seguimientos por WhatsApp | Preguntas enviadas y respuestas SÍ/NO (auditoría con `codigo = 'wa-seguimiento'`) |
+
+Las medianas dicen cuántos casos tienen ("mediana de N casos"): con pocos casos no son concluyentes.
+Los datos sembrados desde `bk.sql` no tienen auditoría, así que solo cuentan los casos nuevos.
+
+---
+
+## 7. Privacidad de los teléfonos (Ley 1581)
 
 **Código:** `backend/src/common/privacidad.ts` (pruebas en `privacidad.test.ts`), registrado como
 interceptor global en `app.module.ts` y aplicado también al stream de eventos (`events.module.ts`).
@@ -193,7 +216,7 @@ teléfonos de quienes piden ayuda. Ahora, en toda respuesta **GET pública** y e
 
 ---
 
-## 7. Pruebas
+## 8. Pruebas
 
 ```sh
 cd backend

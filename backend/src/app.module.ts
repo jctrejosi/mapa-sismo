@@ -30,6 +30,7 @@ import { SeguimientoModule } from './seguimiento/seguimiento.module';
 import { Co2Module } from './co2/co2.module';
 import { DuplicadosModule } from './duplicados/duplicados.module';
 import { ImagenesModule } from './imagenes/imagenes.module';
+import { MetricasModule } from './metricas/metricas.module';
 import { AjustesModule } from './ajustes/ajustes.module';
 
 @Module({
@@ -65,6 +66,7 @@ import { AjustesModule } from './ajustes/ajustes.module';
     Co2Module,
     DuplicadosModule,
     ImagenesModule,
+    MetricasModule,
     AjustesModule,
   ],
   providers: [

@@ -94,6 +94,21 @@ export const setNecesidadEstado = (id: number, estado: 'requiere' | 'atendida'):
 export const setResponsable = (id: number, nombre: string, telefono: string): Promise<Necesidad> =>
   request(`/necesidades/${id}/responsable`, { method: 'POST', body: { nombre, telefono } })
 
+/** Cifras de impacto calculadas en vivo por el backend (GET /api/metricas). */
+export interface Metricas {
+  generado_en: string
+  reportes: { necesidades: number; danos: number; ultimas_24h: number }
+  duplicados: { marcados: number; descartados_por_operador: number; porcentaje_marcados: number }
+  fotos: { analizadas: number; verificadas: number; sospechosas: number; sin_verificar: number; repetidas: number; generadas_ia: number }
+  atencion: {
+    necesidades_atendidas: number; porcentaje_atendidas: number
+    mediana_horas_hasta_atencion: { valor: number | null; muestras: number }
+    mediana_horas_hasta_voluntario: { valor: number | null; muestras: number }
+  }
+  seguimiento: { preguntas_enviadas: number; respuestas_si: number; respuestas_no: number }
+}
+export const getMetricas = (): Promise<Metricas> => request('/metricas')
+
 /** El operador descarta la marca de posible duplicado. */
 export const descartarDuplicado = (tabla: 'necesidades' | 'reportes_danos', id: number): Promise<{ ok: boolean }> =>
   request(`/duplicados/${tabla}/${id}/descartar`, { method: 'POST' })
