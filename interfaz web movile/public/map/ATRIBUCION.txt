@@ -1,0 +1,2 @@
+Teselas del mapa: (c) OpenStreetMap contributors (ODbL).
+Generadas con scripts/fetch-map-tiles.mjs para uso sin conexion de la app.
