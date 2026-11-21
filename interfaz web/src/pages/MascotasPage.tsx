@@ -8,6 +8,7 @@ import PinModal from '../components/PinModal'
 import ImageInput from '../components/ImageInput'
 import MiniMapPicker from '../components/MiniMapPicker'
 import { reverseGeocode } from '../api/geo'
+import SaverImg from '../components/SaverImg'
 
 interface Props { store: Store }
 
@@ -47,10 +48,10 @@ function MapaMascotas({ mascotas }: { mascotas: any[] }) {
         <div style="min-width:200px;max-width:260px">
           <span style="background:${encontrada ? '#eef3df' : '#eef3df'};color:${encontrada ? '#647e1e' : '#647e1e'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${encontrada ? '✅ ENCONTRADA' : '🐾 PERDIDA'}</span>
           <h4 style="margin:6px 0 4px;font-size:14px;font-weight:700">${nombre}</h4>
-          ${m.senas ? `<p style="font-size:12px;color:#6b7280;margin:0 0 4px">${m.senas}</p>` : ''}
+          ${m.senas ? `<p style="font-size:12px;color:var(--c-muted);margin:0 0 4px">${m.senas}</p>` : ''}
           ${m.lugar_visto ? `<p style="font-size:12px;margin:0 0 4px">📍 ${m.lugar_visto}</p>` : ''}
           ${m.nombre_reporta ? `<p style="font-size:12px;margin:0 0 8px">📞 ${m.nombre_reporta}${m.telefono_reporta ? ' · ' + m.telefono_reporta : ''}</p>` : ''}
-          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:#f3f6e9;color:#5f7a1a;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
+          <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noreferrer" style="display:inline-block;background:var(--c-tint-2);color:var(--c-brand-text);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none">🗺️ Cómo llegar</a>
         </div>
       `, { maxWidth: 280 })
       bounds.push([lat, lng])
@@ -63,7 +64,7 @@ function MapaMascotas({ mascotas }: { mascotas: any[] }) {
   }, [])
 
   return (
-    <div style={{ border: '1.5px solid #e1e4e9', borderRadius: 10, overflow: 'hidden' }}>
+    <div style={{ border: '1.5px solid var(--c-border)', borderRadius: 10, overflow: 'hidden' }}>
       <div ref={mapRef} style={{ height: 420, width: '100%' }} />
     </div>
   )
@@ -153,12 +154,12 @@ export default function MascotasPage({ store }: Props) {
   }
 
   return (
-    <div style={{ background: '#f4f5f7', minHeight: '100%' }}>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <div className="page-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1f2430', margin: 0 }}>🐾 Mascotas perdidas</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6b7280' }}>Reportes en {ciudad} · Los marcadores aparecen en el Mapa principal</p>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-text)', margin: 0 }}>🐾 Mascotas perdidas</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--c-muted)' }}>Reportes en {ciudad} · Los marcadores aparecen en el Mapa principal</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="btn btn-outline" onClick={() => setShowMapaMascotas(true)}>🗺️ Ver mascotas en el mapa</button>
@@ -177,7 +178,7 @@ export default function MascotasPage({ store }: Props) {
         </div>
 
         {filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 48, color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: 48, color: 'var(--c-muted)' }}>
             <p style={{ fontSize: 36 }}>🐾</p>
             <p>No hay mascotas con este filtro en {ciudad}.</p>
           </div>
@@ -188,7 +189,7 @@ export default function MascotasPage({ store }: Props) {
             <div key={m.id} className="card card-hover" style={{ opacity: m.estado === 'encontrado' ? 0.65 : 1 }}>
               {m.imagen && (
                 <a href={m.imagen} target="_blank" rel="noreferrer">
-                  <img src={m.imagen} alt="Foto mascota" style={{ width: '100%', height: 150, objectFit: 'cover' }} />
+                  <SaverImg src={m.imagen} alt="Foto mascota" style={{ width: '100%', height: 150, objectFit: 'cover' }} />
                 </a>
               )}
               <div style={{ padding: 16 }}>
@@ -196,14 +197,14 @@ export default function MascotasPage({ store }: Props) {
                   <span className={`tag ${m.estado === 'perdido' ? 'tag-red' : 'tag-green'}`}>
                     {m.estado === 'perdido' ? '⚪ Perdida' : '✅ Encontrada'}
                   </span>
-                  <span style={{ fontSize: 12, color: '#9AA0AC' }}>{fmtFecha(m.fecha_visto + 'T00:00:00Z')}</span>
+                  <span style={{ fontSize: 12, color: 'var(--c-subtle)' }}>{fmtFecha(m.fecha_visto + 'T00:00:00Z')}</span>
                 </div>
-                <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 4px', color: '#1f2430' }}>
+                <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 4px', color: 'var(--c-text)' }}>
                   {m.tipo_animal}{m.nombre ? ` — ${m.nombre}` : ''}
                 </h3>
-                <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 4px' }}>{m.senas}</p>
-                <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 10px' }}>📍 {m.lugar_visto}</p>
-                <p style={{ fontSize: 12, color: '#374151', margin: '0 0 10px' }}>
+                <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>{m.senas}</p>
+                <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 10px' }}>📍 {m.lugar_visto}</p>
+                <p style={{ fontSize: 12, color: 'var(--c-text-2)', margin: '0 0 10px' }}>
                   📞 <strong>{m.nombre_reporta}</strong> · {m.telefono_reporta}
                 </p>
                 {m.avistado_por && (
@@ -335,11 +336,11 @@ export default function MascotasPage({ store }: Props) {
       {showMapaMascotas && (
         <Modal title={`🗺️ Mascotas — ${ciudad}`} onClose={() => setShowMapaMascotas(false)} hideCancel wide>
           {filtered.length === 0 ? (
-            <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>No hay mascotas para mostrar con el filtro actual.</p>
+            <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>No hay mascotas para mostrar con el filtro actual.</p>
           ) : (
             <>
               <MapaMascotas mascotas={filtered} />
-              <p style={{ fontSize: 11.5, color: '#9AA0AC', margin: '8px 0 0' }}>
+              <p style={{ fontSize: 11.5, color: 'var(--c-subtle)', margin: '8px 0 0' }}>
                 Los marcadores morados son mascotas perdidas; los verdes están reportadas como encontradas.
               </p>
             </>

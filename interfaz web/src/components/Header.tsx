@@ -2,6 +2,9 @@ import { useState } from 'react'
 import Modal from './Modal'
 import { CITIES } from '../data/mock'
 import logoUn from '../../assets/logo-un.svg'
+import ThemeToggle from './ThemeToggle'
+import SaverToggle from './SaverToggle'
+import EmergencyBadge from './EmergencyBadge'
 
 interface Props {
   currentPage: string
@@ -25,7 +28,7 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
   const [cityOpen, setCityOpen] = useState(false)
 
   return (
-    <header style={{ background: '#fff', boxShadow: '0 1px 0 #e1e4e9', position: 'sticky', top: 0, zIndex: 200, flexShrink: 0 }}>
+    <header style={{ background: 'var(--c-surface)', boxShadow: '0 1px 0 var(--c-border)', position: 'sticky', top: 0, zIndex: 200, flexShrink: 0 }}>
       <div className="brand-band" />
 
       {/* Top bar */}
@@ -36,19 +39,21 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
         >
           <img
             src={logoUn}
+            className="logo-un"
             alt="Universidad Nacional de Colombia"
             style={{ height: 34, width: 34, objectFit: 'contain', flexShrink: 0 }}
           />
-          <span className="header-logo-name" style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 17, color: '#5f7a1a', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span className="header-logo-name" style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 800, fontSize: 17, color: 'var(--c-brand-text)', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             Monitor sísmico
           </span>
         </button>
 
-        <span className="hide-on-mobile" style={{ fontSize: 11, color: '#5f7a1a', fontWeight: 700, background: '#eef3df', padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}>
-          ⚠️ Terremoto 10/08/26
-        </span>
+        <EmergencyBadge className="hide-on-mobile" />
 
         <div style={{ flex: 1, minWidth: 0 }} />
+
+        <ThemeToggle />
+        <SaverToggle variant="icon" />
 
         {/* Selector de ciudad: <select> nativo en escritorio… */}
         <select
@@ -82,13 +87,13 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
             onClick={() => setPage(n.id)}
             style={{
               background: currentPage === n.id ? '#5f7a1a' : 'none',
-              color: currentPage === n.id ? '#fff' : '#374151',
+              color: currentPage === n.id ? '#fff' : 'var(--c-text-2)',
               border: 'none', borderRadius: 6,
               padding: '5px 10px', fontSize: 13, fontWeight: 600,
               cursor: 'pointer', fontFamily: "'Nunito', sans-serif", whiteSpace: 'nowrap',
               transition: 'background 0.12s, color 0.12s',
             }}
-            onMouseEnter={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = '#f3f6e9' }}
+            onMouseEnter={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = 'var(--c-tint-2)' }}
             onMouseLeave={e => { if (currentPage !== n.id) (e.currentTarget as HTMLButtonElement).style.background = 'none' }}
           >
             {n.label}
@@ -107,9 +112,9 @@ export default function Header({ currentPage, setPage, ciudad, setCiudad }: Prop
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   width: '100%', textAlign: 'left', padding: '12px 14px', fontSize: 14, fontWeight: 600,
-                  fontFamily: "'Nunito', sans-serif", color: c === ciudad ? '#5f7a1a' : '#1f2430',
-                  background: c === ciudad ? '#eef3df' : '#fff',
-                  border: c === ciudad ? '1.5px solid #5f7a1a' : '1.5px solid #e1e4e9',
+                  fontFamily: "'Nunito', sans-serif", color: c === ciudad ? 'var(--c-brand-text)' : 'var(--c-text)',
+                  background: c === ciudad ? 'var(--c-tint-1)' : 'var(--c-surface)',
+                  border: c === ciudad ? '1.5px solid #5f7a1a' : '1.5px solid var(--c-border)',
                   borderRadius: 10, cursor: 'pointer',
                 }}
               >
