@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "1.2.4",
-  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.4.apk",
-  "sha256": "e969f536fe80b6bee2961f3668bc2cef9dc9de6d4feb06f9a18afc80518f687d",
-  "size": 46955402,
-  "notes": "Voz sin conexion: di «ayuda» sin internet (modelo Vosk dentro de la app). Emergencias abren «Necesito ayuda».",
-  "publishedAt": "2026-11-21T13:25:19Z"
+  "versionCode": 8,
+  "versionName": "1.2.5",
+  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.5.apk",
+  "sha256": "c06f2cece14251ecc3fb2a5af661522091c7efc5dda0a960d4b9c78622b78e70",
+  "size": 50564144,
+  "notes": "Notificaciones en la bandeja del sistema (alertas CO2, solicitudes y reportes) + permiso al arrancar. Icono y pantalla de inicio de Sismico. Se mantiene la voz sin conexion.",
+  "publishedAt": "2026-11-21T14:16:59Z"
 }
