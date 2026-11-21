@@ -267,6 +267,9 @@ export default function DanosPage({ store }: Props) {
             <label className="form-label">Foto del daño (opcional)</label>
             <ImageInput value={dForm.imagen ?? undefined} onChange={v => setDForm(p => ({ ...p, imagen: v ?? null }))} />
           </div>
+          <p style={{ fontSize: 11.5, color: 'var(--c-muted)', margin: '4px 0 0', lineHeight: 1.45 }}>
+            <LockIcon className="ico" size="1em" aria-hidden /> <strong>Aviso de privacidad (Ley 1581 de 2012):</strong> tu nombre, teléfono y cédula se usan solo para coordinar visitas técnicas y nunca se publican en el mapa abierto.
+          </p>
         </Modal>
       )}
 

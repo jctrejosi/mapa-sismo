@@ -73,7 +73,9 @@ class DanosService {
       descripcion: d.descripcion ?? '',
       imagen: d.imagen ?? '',
       estado: d.estado,
-      nombre_reportante: d.nombreReporta,
+      // Privacidad (Ley 1581): nombre, teléfono y cédula del reportante de daños
+      // no se exponen públicamente (el nombre completo solo viaja en serializeAdmin).
+      nombre_reportante: '',
       telefono_reportante: d.telefonoReporta,
       fecha: asDate(d.fecha),
       fecha_visita: d.fechaVisita ? asDate(d.fechaVisita) : null,
@@ -89,6 +91,7 @@ class DanosService {
   private serializeAdmin(d: typeof reportesDanos.$inferSelect) {
     return {
       ...this.serializePublic(d),
+      nombre_reportante: d.nombreReporta,
       radicado: d.radicado,
       cedula: d.cedulaReporta,
       notas_admin: d.notasAdmin,
