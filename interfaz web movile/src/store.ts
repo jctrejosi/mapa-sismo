@@ -3,6 +3,7 @@ import * as api from './api'
 import { getAdminPass, getVisitorId, imgUrl, setAdminPass } from './api/client'
 import { cityLabel, CITIES as API_CITIES } from './api'
 import { subscribeEvents, type AppEvent } from './api/events'
+import { conMarcas, marcasDelArchivo } from './marcasIa'
 import type {
   CentroAcopio, Evento, Mascota, Necesidad, Noticia, Ofrecimiento, PuntoApoyo,
   ReporteDano, Sector, Vivienda, ZonaCo2,
@@ -29,7 +30,9 @@ export function fmtFechaLarga(iso: string) {
 }
 
 export async function compressImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
+  // Marcas de IA del archivo original: el canvas las borra (ver marcasIa.ts).
+  const marcas = await marcasDelArchivo(file).catch(() => [] as string[])
+  const comprimida = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = (e) => {
       const img = new Image()
@@ -49,6 +52,7 @@ export async function compressImage(file: File): Promise<string> {
     reader.onerror = reject
     reader.readAsDataURL(file)
   })
+  return conMarcas(comprimida, marcas)
 }
 
 // ── Notificaciones en tiempo real (SSE) ─────────────────────────────────────

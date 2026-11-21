@@ -26,6 +26,23 @@ test('foto repetida: sospechosa aunque Groq diga que es real, y aunque no haya G
   assert.equal(decidir(null, rep, 'sin conexión').estado, 'sospechosa');
 });
 
+test('marcas de IA en el archivo: sospechosa aunque Groq diga "foto real", y sin Groq también', () => {
+  const ia = { ia: ['trainedAlgorithmicMedia'], c2pa: true };
+  const a = decidir(real, null, null, ia);
+  assert.equal(a.estado, 'sospechosa');
+  assert.equal(a.tipo_imagen, 'generada_por_ia');
+  assert.equal(a.puntaje, 0.05);
+  assert.match(a.motivos[0], /generada con IA/);
+  const b = decidir(null, null, 'sin conexión', ia);
+  assert.equal(b.estado, 'sospechosa');
+});
+
+test('C2PA sin marcas de IA solo agrega un motivo informativo', () => {
+  const v = decidir(real, null, null, { ia: [], c2pa: true });
+  assert.equal(v.estado, 'verificada');
+  assert.ok(v.motivos.some((m) => /C2PA/.test(m)));
+});
+
 test('sin Groq y sin repetición: sin_verificar (se reintenta)', () => {
   const v = decidir(null, null, 'fetch failed');
   assert.equal(v.estado, 'sin_verificar');

@@ -17,25 +17,36 @@ export type VerificacionImagen = {
 const NOMBRE_TABLA = { necesidades: 'la necesidad', reportes_danos: 'el reporte de daños' };
 export const CONFIANZA_MINIMA = 0.5;
 
+export type MarcasArchivo = { ia: string[]; c2pa: boolean };
+const SIN_MARCAS: MarcasArchivo = { ia: [], c2pa: false };
+
 /**
- * Combina las dos señales. La foto repetida no necesita internet; el análisis
- * de Groq puede faltar (sin conexión o sin claves) y entonces se reintenta.
+ * Combina las señales. La foto repetida y las marcas de IA del archivo no
+ * necesitan internet; el análisis de Groq puede faltar (sin conexión o sin
+ * claves) y entonces se reintenta.
  */
 export function decidir(
   analisis: AnalisisGroq | null,
   repetida: FotoRepetida | null,
   errorGroq: string | null,
+  marcas: MarcasArchivo = SIN_MARCAS,
   ahora = new Date(),
 ): VerificacionImagen {
   const motivos: string[] = [];
+  const esIa = marcas.ia.length > 0;
+  if (esIa) motivos.push(`El archivo original trae marcas de imagen generada con IA: ${marcas.ia.join(', ')}`);
   if (repetida) motivos.push(`La misma foto ya se usó en ${NOMBRE_TABLA[repetida.tabla]} #${repetida.id}`);
+  if (marcas.c2pa && !esIa) motivos.push('Trae credenciales de contenido (C2PA): revisar su origen');
+  // Una señal determinística (IA o repetida) basta para marcarla, con o sin Groq.
+  const alerta = esIa || !!repetida;
+  const tope = esIa ? 0.05 : repetida ? 0.1 : 1;
 
   if (!analisis) {
-    if (!repetida) motivos.push(`Falta el análisis automático: ${errorGroq ?? 'verificador no configurado'}`);
+    if (!alerta) motivos.push(`Falta el análisis automático: ${errorGroq ?? 'verificador no configurado'}`);
     return {
-      estado: repetida ? 'sospechosa' : 'sin_verificar',
-      puntaje: repetida ? 0.1 : null,
-      tipo_imagen: null,
+      estado: alerta ? 'sospechosa' : 'sin_verificar',
+      puntaje: alerta ? tope : null,
+      tipo_imagen: esIa ? 'generada_por_ia' : null,
       motivos,
       repetida_de: repetida,
       modelo: null,
@@ -45,11 +56,11 @@ export function decidir(
 
   motivos.push(...analisis.motivos);
   const sospechosa =
-    !!repetida || analisis.tipo_imagen !== 'foto_real' || !analisis.coherente || analisis.confianza < CONFIANZA_MINIMA;
+    alerta || analisis.tipo_imagen !== 'foto_real' || !analisis.coherente || analisis.confianza < CONFIANZA_MINIMA;
   return {
     estado: sospechosa ? 'sospechosa' : 'verificada',
-    puntaje: repetida ? Math.min(analisis.confianza, 0.1) : analisis.confianza,
-    tipo_imagen: analisis.tipo_imagen,
+    puntaje: Math.min(analisis.confianza, tope),
+    tipo_imagen: esIa ? 'generada_por_ia' : analisis.tipo_imagen,
     motivos,
     repetida_de: repetida,
     modelo: analisis.modelo,

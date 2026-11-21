@@ -22,11 +22,14 @@ import { emitAppEvent } from '../events/events.module';
 import { toInt } from '../common/util';
 import { analizarConGroq, groqConfigurado } from './groq';
 import { decidir, type FotoRepetida, type VerificacionImagen } from './decision';
+import { marcasEnArchivo } from './marcas-ia';
 
 /**
  * Verificación de la foto de necesidades y reportes de daños, en segundo plano:
  *  1. Huella sha256: si la misma foto ya está en otro reporte, es sospechosa (sin internet).
- *  2. Groq (visión): ¿es una foto real del lugar y coherente con el reporte?
+ *  2. Marcas de IA en el archivo (IPTC, nombre del generador; ver marcas-ia.ts), sin internet.
+ *  3. Groq (visión): ¿es coherente con el reporte? Ojo: en pruebas NO distinguió una
+ *     imagen generada con IA muy realista; por eso la IA se detecta por metadatos.
  * Si Groq no responde, queda "sin_verificar" y se reintenta cada 10 minutos.
  * Nunca bloquea ni modifica el reporte: el operador decide.
  */
@@ -106,7 +109,7 @@ export async function verificarImagen(db: Db, tabla: Tabla, id: number): Promise
         errorGroq = (e as Error).message;
       }
     }
-    const v = decidir(analisis, repetida, errorGroq);
+    const v = decidir(analisis, repetida, errorGroq, marcasEnArchivo(buf));
     await db.update(T).set({ imagenHash: hash, verificacionImagen: v }).where(eq(T.id, id));
 
     if (v.estado === 'sospechosa') {

@@ -90,8 +90,17 @@ function Marcas({ r, onDescartar }: { r: MarcasVerificacion; onDescartar: () => 
           style={v.estado === 'sospechosa' ? ALERTA : undefined}
           title={v.motivos.map(m => `• ${m}`).join('\n')}
         >
-          {v.estado === 'verificada' ? '🖼️ Foto verificada' : v.estado === 'sospechosa' ? '⚠️ Foto sospechosa' : '🖼️ Foto sin verificar'}
-          {v.puntaje != null && ` (${Math.round(v.puntaje * 100)} %)`}
+          {v.estado === 'verificada'
+            ? '🖼️ Foto verificada'
+            : v.estado === 'sin_verificar'
+              ? '🖼️ Foto sin verificar'
+              : v.tipo_imagen === 'generada_por_ia'
+                ? '🤖 Imagen generada con IA'
+                : v.repetida_de
+                  ? '⚠️ Foto repetida'
+                  : '⚠️ Foto sospechosa'}
+          {/* El puntaje es la confianza en que la foto es real y del lugar, no el nivel de sospecha. */}
+          {v.puntaje != null && ` · confianza ${Math.round(v.puntaje * 100)} %`}
         </span>
       )}
     </div>
