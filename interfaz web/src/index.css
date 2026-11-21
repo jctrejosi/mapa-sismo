@@ -383,6 +383,35 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 }
 .header-city-btn:active { background: #e6edd4; }
 
+/* Descarga de la APK desde el header (botón siempre visible) */
+.header-apk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #5f7a1a;
+  border: 1.5px solid #5f7a1a;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  letter-spacing: 0.3px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.header-apk-btn:hover { background: #4d6515; border-color: #4d6515; }
+.header-apk-btn:active { background: #42560f; border-color: #42560f; }
+
+@media (max-width: 400px) {
+  /* En pantallas muy estrechas el logo y la ciudad ya ocupan el ancho */
+  .header-apk-btn span { display: none; }
+  .header-apk-btn { padding: 6px 7px; }
+}
+
 @media (max-width: 720px) {
   .header-city-native { display: none !important; }
   .header-city-btn { display: inline-flex; }
@@ -693,10 +722,62 @@ textarea.form-input { resize: vertical; min-height: 80px; }
 }
 .bot-send:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* ── Modo voz de Anay (palabra de activación «ayuda») ── */
+.voice-fab {
+  position: fixed;
+  bottom: 116px; right: 406px;
+  z-index: 850;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid #94b43b;
+  background: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.voice-fab:hover { transform: scale(1.08); }
+.voice-fab:focus-visible, .voice-toggle:focus-visible { outline: 3px solid #94b43b; outline-offset: 2px; }
+.voice-fab-on { background: #5f7a1a; border-color: #fff; }
+.voice-fab-rec { animation: voice-pulse 1s ease-in-out infinite; }
+@keyframes voice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(148,180,59,0.6); }
+  50% { box-shadow: 0 0 0 10px rgba(148,180,59,0); }
+}
+@media (prefers-reduced-motion: reduce) { .voice-fab-rec { animation: none; } }
+.voice-status {
+  position: fixed;
+  bottom: 172px; right: 342px;
+  z-index: 850;
+  max-width: 260px;
+  background: #fff;
+  border: 2px solid #94b43b;
+  border-radius: 14px 14px 4px 14px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5f7a1a;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+}
+.voice-status-error { border-color: #f04438; color: #b42318; }
+.voice-toggle {
+  margin-left: auto;
+  margin-right: 8px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid #94b43b;
+  background: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.voice-toggle-on { background: #5f7a1a; border-color: #5f7a1a; }
+
 /* Móvil: el chat ocupa toda la pantalla */
 @media (max-width: 720px) {
   .bot-fab { bottom: 122px; right: 12px; }
   .bot-hint { bottom: 186px; right: 12px; max-width: 240px; }
+  .voice-fab { bottom: 130px; right: 76px; }
+  .voice-status { bottom: 186px; right: 12px; max-width: 240px; }
   .bot-overlay { align-items: stretch; justify-content: stretch; background: #fff; }
   .bot-panel {
     width: 100%;

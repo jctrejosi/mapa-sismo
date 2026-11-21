@@ -18,6 +18,7 @@ import { StatsModule } from './stats/stats.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { ExportModule } from './export/export.module';
 import { BotModule } from './bot/bot.module';
+import { VozModule } from './voz/voz.module';
 import { VisitasModule } from './visitas/visitas.module';
 import { AuditoriaModule } from './audit/audit.module';
 import { PuntosApoyoModule } from './puntos-apoyo/puntos-apoyo.module';
@@ -26,12 +27,12 @@ import { VoluntariosModule } from './voluntarios/voluntarios.module';
 import { BuscarModule } from './buscar/buscar.module';
 import { ClicsModule } from './clics/clics.module';
 import { PublicoModule } from './publico/publico.module';
-import { SeguimientoModule } from './seguimiento/seguimiento.module';
-import { Co2Module } from './co2/co2.module';
-import { DuplicadosModule } from './duplicados/duplicados.module';
 import { ImagenesModule } from './imagenes/imagenes.module';
 import { MetricasModule } from './metricas/metricas.module';
 import { AjustesModule } from './ajustes/ajustes.module';
+import { Co2Module } from './co2/co2.module';
+import { SeguimientoModule } from './seguimiento/seguimiento.module';
+import { DuplicadosModule } from './duplicados/duplicados.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { AjustesModule } from './ajustes/ajustes.module';
     UploadsModule,
     ExportModule,
     BotModule,
+    VozModule,
     VisitasModule,
     AuditoriaModule,
     PuntosApoyoModule,
@@ -62,12 +64,12 @@ import { AjustesModule } from './ajustes/ajustes.module';
     BuscarModule,
     ClicsModule,
     PublicoModule,
-    SeguimientoModule,
-    Co2Module,
-    DuplicadosModule,
     ImagenesModule,
     MetricasModule,
     AjustesModule,
+    Co2Module,
+    SeguimientoModule,
+    DuplicadosModule,
   ],
   providers: [
     {

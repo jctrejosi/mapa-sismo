@@ -41,6 +41,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Actualización desde la propia app: descarga el APK publicado y abre el
+         instalador del sistema (Android 8+ pide «Instalar apps desconocidas»). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Ubicación: el WebView pide el permiso en tiempo de ejecución cuando se
          usa "Usar mi ubicación". Sin declararlo aquí, Capacitor lo deniega. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

@@ -187,56 +187,49 @@ Para cambiarlos, reemplaza esos archivos y ejecuta `npm run icons`.
 - **iOS**: `CURRENT_PROJECT_VERSION` y `MARKETING_VERSION` en Xcode
   (target *App* → *General*, o `agvtool`).
 
-Ambas deben subir antes de cada entrega.
+Ambas deben subir antes de cada entrega. El actualizador de la APK compara
+**`versionCode`** (entero creciente): si no lo subes, la app instalada no verá la
+nueva versión aunque cambie el `versionName`.
 
 ## Firma del release Android
 
-`npm run apk:release` genera
-`android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para firmarla:
+La firma ya está configurada en `android/app/build.gradle`: lee
+`signing/monitor-signing.properties` (ignorado por git) y firma `release` con
+`signing/monitor-sismico.jks`. Huellas y detalles en `signing/README.md`.
 
 ```bash
-keytool -genkey -v -keystore monitor-sismico.jks -keyalg RSA \
-        -keysize 2048 -validity 10000 -alias monitor
+./build-apk.sh                 # compila + firma + verifica y publica en la web
+./build-apk.sh --install       # además instala en el dispositivo por USB
+./build-apk.sh --no-publish    # no copia nada a interfaz web/public/apk/
 ```
 
-Crea `android/keystore.properties` (ya está ignorado por git):
+El script exige Node 22.12+ (o aborta con un mensaje claro), fuerza un JDK con
+`JAVA_HOME` y el SDK con `ANDROID_HOME`, y vuelve a verificar la firma con
+`apksigner` antes de copiar el APK.
 
-```properties
-storeFile=/ruta/absoluta/monitor-sismico.jks
-storePassword=…
-keyAlias=monitor
-keyPassword=…
+Para Google Play hace falta un AAB: `cd android && ./gradlew bundleRelease`.
+
+## Actualizaciones de la APK
+
+Las apps ya instaladas avisan solas cuando hay una versión nueva:
+
+1. Sube `versionCode` y `versionName` en `android/app/build.gradle`.
+2. Ejecuta `./build-apk.sh`: además del APK, escribe
+   `interfaz web/public/apk/version.json` con `versionCode`, `versionName`,
+   `url`, `sha256`, `size` y `publishedAt`.
+3. Despliega la web. La app consulta `/apk/version.json` al abrirse, al volver
+   del segundo plano y cada 6 h; si el `versionCode` publicado es mayor que el
+   suyo, muestra la barra «Nueva versión disponible».
+
+Al pulsar **Actualizar**, el plugin nativo `AppUpdatePlugin` descarga el APK,
+comprueba el SHA-256 del manifiesto y abre el instalador de Android. La primera
+vez Android pedirá «Instalar apps desconocidas»: actívalo y vuelve a pulsar
+Actualizar. Si la descarga nativa falla, se abre la descarga en el navegador.
+«Ahora no» recuerda el `versionCode` descartado y no vuelve a avisar hasta la
+siguiente versión.
+
+Puedes probar el aviso sin publicar nada apuntando a otro manifiesto:
+
+```bash
+VITE_UPDATE_URL=http://localhost:8080/apk/version.json npm run dev
 ```
-
-Y añade el bloque de firma en `android/app/build.gradle`:
-
-```gradle
-def keystoreProps = new Properties()
-def keystoreFile = rootProject.file("keystore.properties")
-if (keystoreFile.exists()) {
-    keystoreProps.load(new FileInputStream(keystoreFile))
-}
-
-android {
-    signingConfigs {
-        release {
-            if (keystoreFile.exists()) {
-                storeFile file(keystoreProps['storeFile'])
-                storePassword keystoreProps['storePassword']
-                keyAlias keystoreProps['keyAlias']
-                keyPassword keystoreProps['keyPassword']
-            }
-        }
-    }
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-        }
-    }
-}
-```
-
-Después `npm run apk:release` produce una APK firmada (para Google Play hace
-falta un AAB: `cd android && ./gradlew bundleRelease`).

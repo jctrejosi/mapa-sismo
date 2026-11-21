@@ -7,6 +7,8 @@ import NotificationToasts from './components/NotificationToasts'
 import SosAlert from './components/SosAlert'
 import EmergencyBanner from './components/EmergencyBanner'
 import EmergencySosButton from './components/EmergencySosButton'
+import PermissionGate from './components/PermissionGate'
+import UpdateBanner from './components/UpdateBanner'
 import { installSosEmitter } from './services/bleTransport'
 import MapPage from './pages/MapPage'
 import OfrecimientosPage from './pages/OfrecimientosPage'
@@ -89,9 +91,11 @@ export default function App() {
   }
 
   return (
+    <PermissionGate>
     <div className="app-root" style={{ display: 'flex', flexDirection: 'column', background: '#f4f5f7' }}>
       <EmergencyBanner />
       <Header currentPage={page} setPage={navigate} ciudad={store.ciudad} setCiudad={store.setCiudad} />
+      <UpdateBanner />
 
       <main style={{
         flex: 1,
@@ -177,5 +181,6 @@ export default function App() {
       <SosAlert />
       <EmergencySosButton />
     </div>
+    </PermissionGate>
   )
 }

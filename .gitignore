@@ -13,3 +13,7 @@ backups/*.dump
 # Python
 __pycache__/
 *.pyc
+
+# Documentos locales de contexto y patente (no subir al repo)
+CONTEXTO-PROYECTO.hackathon-original.md
+NC2022-0005468_Descripcion.pdf

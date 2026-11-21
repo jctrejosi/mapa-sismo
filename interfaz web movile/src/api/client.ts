@@ -17,6 +17,9 @@ export const API_URL: string = RAW_API_URL.endsWith('/api')
 
 const ORIGIN = API_URL.replace(/\/api$/, '')
 
+/** Origen público del sitio (sin /api): sirve también las descargas de /apk/. */
+export const SITE_ORIGIN = ORIGIN
+
 /** Guarda/lee la contraseña de admin de la sesión (para los endpoints protegidos). */
 export function getAdminPass(): string {
   return sessionStorage.getItem('cr_admin_pass') ?? ''

@@ -124,6 +124,11 @@ function loadEnvFile(rel) {
 }
 loadEnvFile('backend/.env');
 
+// Puerto del bot: configurable (BOT_API_PORT en backend/.env) por si el 8000 está ocupado.
+const BOT_PORT = Number(process.env.BOT_API_PORT) || 8000;
+// La web (Vite) reenvía /bot a este destino.
+process.env.BOT_PROXY_TARGET ??= `http://localhost:${BOT_PORT}`;
+
 // ── Gestores de paquetes / Python ───────────────────────────
 const PM_SHELL = WIN;
 const PKG_MANAGERS = new Set(['npm', 'pnpm', 'yarn']);
@@ -227,8 +232,8 @@ const SERVICES = [
   {
     name: 'bot',
     dir: 'bot',
-    url: 'http://localhost:8000',
-    port: 8000,
+    url: `http://localhost:${BOT_PORT}`,
+    port: BOT_PORT,
     dev: null, // se resuelve en resolveCmd() (intérprete del venv)
     deps: PYTHON_DEPS,
   },
@@ -817,7 +822,7 @@ function startService(svc) {
     cwd: path.join(ROOT, svc.dir),
     stdio: ['ignore', fd, fd],
     detached: DETACHED, // POSIX: grupo propio · Windows: sin consola
-    shell: WIN,
+    shell: PM_SHELL && PKG_MANAGERS.has(cmd[0]), // solo npm/pnpm (.cmd); el Python del venv va sin shell (rutas con espacios)
     // Cada servicio escucha en SU puerto: no debe heredar el PORT del backend
     // que `loadEnvFile` dejó en process.env (p. ej. Vite terminaría en :3000).
     env: { ...process.env, PORT: String(svc.port) },

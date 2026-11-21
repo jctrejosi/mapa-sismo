@@ -418,6 +418,19 @@ export const clics = pgTable(
 
 export type Clic = typeof clics.$inferSelect;
 
+// ── Ajustes administrables desde el panel ───────────────────────────────────
+// Pares clave/valor para configuración que no debe vivir fija en el .env
+// (p. ej. la API key de DeepSeek). Los escribe el panel admin y los leen el
+// bot y el ia-service por el endpoint interno del backend.
+
+export const ajustes = pgTable('ajustes', {
+  clave: varchar('clave', { length: 80 }).primaryKey(),
+  valor: text('valor').notNull(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Ajuste = typeof ajustes.$inferSelect;
+
 // ── Monitoreo ionosférico CO₂ (Patente UNAL NC2022-0005468) ────────────────
 // Sistema diferencial entre Zona 1 (estudio) y Zona 2 (referencia limpia).
 // Mide frecuencia de corte f₀ (1–20 MHz), densidad de electrones Nₑ = f₀²/9
@@ -475,16 +488,3 @@ export const lecturasCo2 = pgTable(
 );
 
 export type LecturaCo2 = typeof lecturasCo2.$inferSelect;
-
-// ── Ajustes administrables desde el panel ───────────────────────────────────
-// Pares clave/valor para configuración que no debe vivir fija en el .env
-// (p. ej. la API key de DeepSeek). Los escribe el panel admin y los leen el
-// bot y el ia-service por el endpoint interno del backend.
-
-export const ajustes = pgTable('ajustes', {
-  clave: varchar('clave', { length: 80 }).primaryKey(),
-  valor: text('valor').notNull(),
-  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
-});
-
-export type Ajuste = typeof ajustes.$inferSelect;

@@ -24,7 +24,7 @@ export default function EmergencyBanner() {
   return (
     <div
       style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 2500,
+        position: 'fixed', top: 'max(env(safe-area-inset-top, 0px), 24px)', left: 0, right: 0, zIndex: 2500,
         background: active ? '#b91c1c' : '#166534',
         color: '#fff', padding: '12px 16px',
         display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',

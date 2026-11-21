@@ -155,18 +155,27 @@ En `backend/drizzle/` (se aplican solas al arrancar el backend):
 
 | Archivo | Qué agrega |
 |---|---|
-| `0013_necesidades_seguimiento.sql` | `necesidades.seguimiento_enviado_at` (ver WHATSAPP.md) |
+| `0015_necesidades_seguimiento.sql` | `necesidades.seguimiento_enviado_at` (ver WHATSAPP.md) |
 | `0016_duplicados.sql` | `posible_duplicado_de`, `similitud_duplicado`, `senales_duplicado` |
 | `0017_verificacion_imagen.sql` | `imagen_hash`, `verificacion_imagen` |
 
 Las tres van en `necesidades` y, las dos últimas, también en `reportes_danos`.
+(En `dev` se renumeraron: `0013_wooden_siren`, `0014_co2_ionosfera`, `0015_necesidades_seguimiento`.)
 
-**Ojo con las migraciones `0013`:** felipe (`0013_co2_ionosfera`), deep-man (`0013_wooden_siren`)
-y Alvaro (`0013_necesidades_seguimiento`) crearon una `0013` cada uno; ya están las tres en el
-journal, ordenadas por fecha. Drizzle **salta** migraciones con fecha anterior a la última aplicada
-en esa base: si a tu base local le faltan tablas (por ejemplo `estaciones_co2`), lo más fácil es
-reiniciar la base local. Para no repetirlo: generar la migración con `npm run db:generate`
-**justo después de hacer pull**, para que tome el número siguiente.
+### ⚠️ Fechas de las migraciones (importante para quien cree una nueva)
+
+Drizzle aplica una migración solo si su fecha (`when` en `drizzle/meta/_journal.json`) es **mayor
+que la de la última migración aplicada** en esa base; si no, la **salta en silencio**.
+
+En `dev`, `0014_co2_ionosfera` quedó con `when = 1795300000000`, que es el **21 de noviembre de
+2026 a las 5:26 p. m. (hora de Colombia)**: una fecha futura. Por eso:
+
+- `0017_verificacion_imagen` tiene `when = 1795300000001` (justo después), para que sí se aplique.
+- **Cualquier migración que generes con `npm run db:generate` antes de esa hora** tendrá una fecha
+  menor y no se aplicará en las bases que ya tienen la de CO₂. Después de generarla, abre
+  `_journal.json` y súbele el `when` a un número mayor que el de la última entrada.
+- Si a tu base local le faltan tablas o columnas, lo más fácil es reiniciarla (se vuelve a crear
+  completa al arrancar el backend).
 
 ---
 

@@ -14,7 +14,7 @@
  *
  * Al cambiar la lógica, sube VERSION para limpiar las cachés viejas.
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL_CACHE = `monitor-shell-${VERSION}`
 const STATIC_CACHE = `monitor-static-${VERSION}`
 const API_CACHE = `monitor-api-${VERSION}`
@@ -54,6 +54,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // Descarga del APK: la maneja el navegador tal cual. Si se interceptara, la
+  // estrategia de navegación guardaría el binario como shell en caché.
+  if (url.pathname.startsWith('/apk/')) return
   if (url.pathname === '/api/events') return
   if (request.headers.get('accept') === 'text/event-stream') return
   if (request.headers.has('x-admin-password')) return
