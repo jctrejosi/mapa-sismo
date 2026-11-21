@@ -25,6 +25,10 @@ export default defineConfig({
     outDir: 'dist',
     assetsInlineLimit: 4096,
     sourcemap: false,
+    // El WebView de iOS usa el Safari del propio sistema y la app admite desde
+    // iOS 15 (ver IPHONEOS_DEPLOYMENT_TARGET). Sin esto Vite apunta a navegadores
+    // más nuevos y el bundle podría no ejecutarse en un iPhone con iOS 15.
+    target: 'safari15',
   },
   server: {
     host: '0.0.0.0',
