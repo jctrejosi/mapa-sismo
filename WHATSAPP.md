@@ -57,7 +57,7 @@ WHATSAPP_WEBHOOK_SECRET=cambia-esta-clave # igual a BOT_WEBHOOK_SECRET de Vassag
 SEGUIMIENTO_ACTIVO=false
 SEGUIMIENTO_DIAS=3
 SEGUIMIENTO_LOTE=20
-FRONTEND_URL=https://monitor-sismico.jcti.xyz  # enlace que va dentro del WhatsApp
+FRONTEND_URL=https://sismico.jcti.xyz  # enlace que va dentro del WhatsApp
 ```
 
 **Vassago, `whatsapp_history/.env`** (viene en su `.env.example`):

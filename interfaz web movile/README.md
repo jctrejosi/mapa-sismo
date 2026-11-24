@@ -194,7 +194,7 @@ El WebView no tiene proxy, así que la URL del backend debe ser absoluta. Se
 define en `.env.production`:
 
 ```env
-VITE_API_URL=https://monitor-sismico.jcti.xyz
+VITE_API_URL=https://sismico.jcti.xyz
 ```
 
 `src/api/client.ts` le agrega el sufijo `/api` si falta. Para apuntar a un

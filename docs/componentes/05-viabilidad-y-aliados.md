@@ -23,7 +23,7 @@ No exige un plan financiero completo; exige demostrar que el equipo sabe qué fa
 | Backend y base de datos | En producción | NestJS + Drizzle + Postgres 16 (`backend/`) |
 | Despliegue reproducible | Sí | `docker-compose.yml` (servicios `db`, `backend`, `web`, `admin`), VPS Debian 12 + Docker |
 | Borde y TLS | Sí | Caddy en la red `shared_edge`, Cloudflare delante |
-| Dominios públicos | Sí | `https://monitor-sismico.jcti.xyz` (web) y `https://monitor-sismico-admin.jcti.xyz` (panel) |
+| Dominios públicos | Sí | `https://sismico.jcti.xyz` (web) y `https://sismico-admin.jcti.xyz` (panel) |
 | Tiempo real | Sí | SSE `GET /api/events` |
 | App Android | Sí | `interfaz web movile/`, APK en `apk/` |
 | App iOS | Proyecto generado, **nunca compilado en Mac** | `interfaz web movile/ios/` |

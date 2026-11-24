@@ -26,7 +26,7 @@ puerto por servicio, así que ambas apps FastAPI se montan en una app ASGI
    |---|---|
    | `DEEPSEEK_API_KEY_BOT` | clave de respaldo (la del panel admin tiene prioridad) |
    | `DEEPSEEK_MODEL` | `deepseek-chat` (default) |
-   | `BACKEND_URL` | `https://monitor-sismico.jcti.xyz` (sin `/api`) |
+   | `BACKEND_URL` | `https://sismico.jcti.xyz` (sin `/api`) |
    | `INTERNAL_TOKEN` | token interno para leer la clave del panel (si falta, `ADMIN_PASSWORD`) |
    | `CORS_ORIGIN` | orígenes de los frontends (default en código) |
 

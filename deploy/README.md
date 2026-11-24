@@ -104,12 +104,15 @@ resto del servidor.
 
 Crear registros **A proxied (naranja)** → `169.58.255.64`:
 
-- `monitor-sismico.jcti.xyz`
-- `monitor-sismico-admin.jcti.xyz`
-- `sismico.jcti.xyz` (dominio nuevo; el sitio también está publicado aquí)
+- `sismico.jcti.xyz` (sitio público)
+- `sismico-admin.jcti.xyz` (panel de administración)
 
 Los hosts deben ser de **un solo nivel** bajo `jcti.xyz` (Universal SSL cubre
 `jcti.xyz` y `*.jcti.xyz`).
+
+Los hosts anteriores (`monitor-sismico.jcti.xyz` y `monitor-sismico-admin.jcti.xyz`)
+se mantienen solo por compatibilidad con las APK ya instaladas: el sitio
+redirige `301` al dominio nuevo y deja pasar `/api`, `/uploads` y `/apk`.
 
 ### 6. Auto-despliegue (CI/CD)
 
@@ -170,7 +173,7 @@ docker logs --tail 100 monitor_api
 docker logs --tail 100 monitor_db
 
 # Salud (por el edge, una vez exista DNS)
-curl -fsS https://monitor-sismico.jcti.xyz/api/stats?ciudad=manizales
+curl -fsS https://sismico.jcti.xyz/api/stats?ciudad=manizales
 
 # Respaldo
 bash deploy/backup-db.sh

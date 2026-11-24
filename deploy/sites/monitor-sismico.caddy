@@ -1,13 +1,15 @@
-# Edge Caddy — Monitor sísmico
+# Edge Caddy — Monitor sísmico · dominios anteriores (solo compatibilidad)
 #
-# Copiar a /home/deploy/edge/sites/monitor-sismico.caddy y recargar:
-#   bash /home/deploy/edge/deploy.sh
+# Todo el sitio vive ya en:
+#   sismico.jcti.xyz        (público)
+#   sismico-admin.jcti.xyz  (panel)
 #
-# DNS (Cloudflare, proxied/naranja): A → 169.58.255.64
-#   monitor-sismico.jcti.xyz        (sitio público)
-#   monitor-sismico-admin.jcti.xyz  (panel admin)
+# Estos hosts se conservan únicamente para no romper las APK ya instaladas, que
+# piden `/api`, `/uploads` y `/apk` al dominio viejo. El resto del tráfico se
+# redirige al dominio nuevo.
 #
-# El TLS usa el certificado de ORIGEN de Cloudflare que ya usa el edge.
+# Cuando no queden APK apuntando al dominio viejo, basta con borrar este archivo
+# (y el registro DNS en Cloudflare) y recargar el edge.
 
 monitor-sismico.jcti.xyz {
 	import edge_headers
@@ -19,7 +21,16 @@ monitor-sismico.jcti.xyz {
 
 	tls /etc/caddy/edge-tls/origin.pem /etc/caddy/edge-tls/origin.key
 
-	reverse_proxy monitor_web:80
+	# Compatibilidad con las apps instaladas: API, descargas y subidas siguen
+	# funcionando aquí (sin redirección, para no convertir POST en GET).
+	@compat path /api/* /apk/* /uploads/*
+	handle @compat {
+		reverse_proxy monitor_web:80
+	}
+
+	handle {
+		redir https://sismico.jcti.xyz{uri} permanent
+	}
 }
 
 monitor-sismico-admin.jcti.xyz {
@@ -32,5 +43,7 @@ monitor-sismico-admin.jcti.xyz {
 
 	tls /etc/caddy/edge-tls/origin.pem /etc/caddy/edge-tls/origin.key
 
-	reverse_proxy monitor_admin:80
+	handle {
+		redir https://sismico-admin.jcti.xyz{uri} permanent
+	}
 }

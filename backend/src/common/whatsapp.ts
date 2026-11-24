@@ -98,7 +98,7 @@ export function notifyReporteWhatsapp(
 ): void {
   const to = toWhatsappNumber(telefono);
   if (!to) return;
-  const web = process.env.FRONTEND_URL ?? 'https://monitor-sismico.jcti.xyz';
+  const web = process.env.FRONTEND_URL ?? 'https://sismico.jcti.xyz';
   const body = [
     `🇨🇴 Monitor sísmico — tu ${tipo} quedó registrado ✔`,
     `Código: ${codigo}`,

@@ -101,7 +101,7 @@ echo "APK:    apk/monitor-sismico-$VERSION_NAME.apk ($(du -h "apk/monitor-sismic
 # 4) Publicación web: APK + manifiesto de versión que consulta la app
 #    instalada para avisar de actualizaciones (ver src/services/appUpdate.ts).
 if [ "$PUBLISH" = "1" ]; then
-  PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-https://monitor-sismico.jcti.xyz}"
+  PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-https://sismico.jcti.xyz}"
   WEB_APK_DIR="../interfaz web/public/apk"
   SHA256="$(sha256sum "$APK" | cut -d' ' -f1)"
   SIZE="$(wc -c < "$APK" | tr -d ' ')"
