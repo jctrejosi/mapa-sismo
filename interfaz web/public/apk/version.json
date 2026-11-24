@@ -1,9 +1,9 @@
 {
-  "versionCode": 12,
-  "versionName": "1.2.9",
-  "url": "https://monitor-sismico.jcti.xyz/apk/monitor-sismico-1.2.9-d04bd866.apk",
-  "sha256": "d04bd86665edf2aec54e07ea2d46bffeff07dcdd9d72eda8e1c4eaa4c53d87a4",
-  "size": 62350440,
-  "notes": "Nuevo: aceptacion de terminos (Ley 1581) al primer uso, tu ubicacion en el mapa y reportes ordenados por cercania. Se mantiene la union automatica a la red sismico sin contrasena, la brujula de alerta cercana y el mapa dentro de la app.",
-  "publishedAt": "2026-11-21T19:59:09Z"
+  "versionCode": 13,
+  "versionName": "1.3.0",
+  "url": "https://sismico.jcti.xyz/apk/monitor-sismico-1.3.0-121e31b9.apk",
+  "sha256": "121e31b930f5987db7050a5835041e6c478c7f994df350904b89a48acc55c435",
+  "size": 62350548,
+  "notes": "Nuevo dominio: la app pasa a usar https://sismico.jcti.xyz. Incluye lo anterior (terminos, cercania, brujula de alerta, mapa dentro de la app y union automatica a la red sismico).",
+  "publishedAt": "2026-11-24T21:39:41Z"
 }
