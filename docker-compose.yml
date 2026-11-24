@@ -53,7 +53,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}
       ADMIN_EDIT: ${ADMIN_EDIT:-}
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz,https://localhost,capacitor://localhost}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://monitor-sismico.jcti.xyz,https://monitor-sismico-admin.jcti.xyz,https://sismico.jcti.xyz,https://localhost,capacitor://localhost}
       FRONTEND_URL: ${FRONTEND_URL:-https://monitor-sismico.jcti.xyz}
       # Las claves de DeepSeek se administran desde el panel web (se guardan en
       # la BD). Estas variables quedan solo como respaldo si el panel está vacío.

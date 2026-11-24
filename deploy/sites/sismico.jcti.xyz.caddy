@@ -1,0 +1,23 @@
+# Edge Caddy — Monitor sísmico · dominio nuevo «sismico.jcti.xyz»
+#
+# El dominio anterior (sites/monitor-sismico.caddy) se mantiene activo para no
+# romper enlaces publicados ni las APK ya instaladas (su .env.production apunta
+# a monitor-sismico.jcti.xyz). Cuando el DNS nuevo esté verificado se puede:
+#   - dejar los dos, o
+#   - redirigir el viejo aquí con `redir https://sismico.jcti.xyz{uri} permanent`.
+#
+# DNS (Cloudflare, proxied/naranja): A → 169.58.255.64
+# El TLS usa el certificado de ORIGEN de Cloudflare (*.jcti.xyz).
+
+sismico.jcti.xyz {
+	import edge_headers
+
+	log {
+		output stdout
+		format json
+	}
+
+	tls /etc/caddy/edge-tls/origin.pem /etc/caddy/edge-tls/origin.key
+
+	reverse_proxy monitor_web:80
+}

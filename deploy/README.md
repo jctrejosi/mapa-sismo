@@ -106,6 +106,7 @@ Crear registros **A proxied (naranja)** → `169.58.255.64`:
 
 - `monitor-sismico.jcti.xyz`
 - `monitor-sismico-admin.jcti.xyz`
+- `sismico.jcti.xyz` (dominio nuevo; el sitio también está publicado aquí)
 
 Los hosts deben ser de **un solo nivel** bajo `jcti.xyz` (Universal SSL cubre
 `jcti.xyz` y `*.jcti.xyz`).
